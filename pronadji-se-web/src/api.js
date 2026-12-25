@@ -1,9 +1,10 @@
 const API_URL = import.meta.env.VITE_API_URL
 
 export class ApiError extends Error {
-  constructor(message, status) {
+  constructor(message, status, fields = {}) {
     super(message)
     this.status = status
+    this.fields = fields // greške po nazivu polja
   }
 }
 
@@ -11,6 +12,12 @@ export class ApiError extends Error {
 function errorMessage(detail) {
   if (typeof detail === 'string') return detail
   return 'Proveri unete podatke i pokušaj ponovo.'
+}
+
+/** Iz liste grešaka uzima nazive polja, da ih forma oboji u crveno. */
+function errorFields(detail) {
+  if (!Array.isArray(detail)) return {}
+  return Object.fromEntries(detail.map((item) => [item.loc?.at(-1), 'Proveri ovo polje.']))
 }
 
 /**
@@ -32,6 +39,8 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
     throw new ApiError('Server trenutno nije dostupan. Pokušaj ponovo za koji minut.', 0)
   }
   const data = response.status === 204 ? null : await response.json().catch(() => null)
-  if (!response.ok) throw new ApiError(errorMessage(data?.detail), response.status)
+  if (!response.ok) {
+    throw new ApiError(errorMessage(data?.detail), response.status, errorFields(data?.detail))
+  }
   return data
 }

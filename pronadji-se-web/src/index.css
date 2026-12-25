@@ -15,6 +15,11 @@
   --green: #2ecc71;
   --violet: #a56cbd;
   --gold: #997c00;
+  --page-soft: #f7f5fb;
+  --purple-soft: #f1edf8;
+  --field-line: #b5aec4;
+  --field-muted: #6b6672;
+  --error: #b3261e;
   --header-height: 80px;
 }
 

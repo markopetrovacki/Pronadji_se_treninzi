@@ -1,0 +1,84 @@
+.field { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 0; border: 0; margin: 0; padding: 0; }
+.label { padding: 0; font-size: 14px; font-weight: 500; line-height: 21px; }
+
+.box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  border: 1px solid var(--field-line);
+  border-radius: 10px;
+  background: #fff;
+}
+/* Okvir se podeblja senkom, pa se polje ne pomera */
+.box:focus-within { border-color: var(--purple); box-shadow: inset 0 0 0 1px var(--purple); }
+.box input, .box select, .box textarea {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  outline: 0;
+  background: none;
+  font-size: 16px; /* manje od 16px bi na iPhone-u zumiralo stranicu */
+}
+.box ::placeholder { color: var(--field-muted); opacity: 1; }
+.box select {
+  appearance: none;
+  padding-right: 42px;
+  background: url('/ikone/strelica-ljubicasta.svg') no-repeat right 14px center / 16px;
+}
+.box select:has(option[value='']:checked) { color: var(--field-muted); }
+.box input[type='number'] { appearance: textfield; }
+.box input[type='number']::-webkit-inner-spin-button { display: none; }
+.area { height: auto; }
+.box textarea { display: block; min-height: 96px; padding: 14px; line-height: 24px; resize: vertical; }
+
+.invalid .box { border-color: var(--error); background: #fff7f6; box-shadow: inset 0 0 0 1px var(--error); }
+
+.reveal { flex: none; height: 100%; padding: 0 14px 0 6px; color: var(--purple); font-size: 14px; font-weight: 500; }
+
+.help { color: var(--field-muted); font-size: 13px; line-height: 19px; }
+.error { color: var(--error); font-size: 13px; line-height: 19px; }
+
+.checkbox { display: flex; align-items: flex-start; gap: 12px; font-size: 15px; line-height: 22px; cursor: pointer; }
+.checkbox input {
+  flex: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 2px solid #8e8896;
+  border-radius: 5px;
+  background: #fff;
+  cursor: pointer;
+}
+.checkbox input:checked {
+  border-color: var(--purple);
+  background: var(--purple) url('/ikone/kvacica.svg') no-repeat center / 14px;
+}
+.invalid .checkbox input { border-color: var(--error); }
+.checkboxError { padding-left: 34px; }
+
+.choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.choice { position: relative; cursor: pointer; }
+.choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice span {
+  display: block;
+  padding: 10px 18px;
+  border: 1px solid var(--field-line);
+  border-radius: 24px;
+  background: #fff;
+  font-size: 15px;
+  line-height: 22px;
+}
+.choice:hover span { border-color: var(--purple); }
+.choice input:checked + span { border-color: var(--purple); background: var(--purple); color: #fff; font-weight: 500; }
+.choice input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
+.invalid .choice span { border-color: var(--error); }
+
+.formError { padding: 12px 16px; border-radius: 10px; background: #fff0ee; color: var(--error); font-size: 15px; line-height: 22px; }
+
+.submit { width: 100%; min-height: 49px; padding: 11px 28px; border-radius: 24px; font-size: 17px; }

@@ -1,5 +1,5 @@
 // Preuzima slike i ikone iz Figma dizajna u folder public.
-// Pokreni jednom: npm run slike
+// Pokreni kad god se ovde doda nova slika: npm run slike
 // Linkovi važe 7 dana (do 31.12.2026), a preuzeti fajlovi ostaju u projektu.
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -9,6 +9,10 @@ const DESKTOP = 'b1f02c92-406a-4700-90b3-74283fbc9572/'
 const PHONE = '10684e58-415f-4cd4-8308-f4205c151834/'
 const MENU = '026c8f75-14d4-49e9-ab92-704dd5544eb2/'
 const FORM = 'dee02e23-5bce-468a-a712-df1e19be1f4f/'
+
+const AUTH = '235f239b-6b0f-407f-8575-9fbf51c216d4/'
+const CONFIRM = '3a751607-bda3-468a-a027-63a2fa1abbb1/'
+const PASSWORD = '146e7492-0024-4f43-8c97-4591e85ad44a/'
 
 const FILES = {
   'slike/moj-plan.png': DESKTOP + '22884b011beef411.png',
@@ -34,6 +38,10 @@ const FILES = {
   'ikone/zatvori-meni.svg': MENU + '024469c335d1a5af.svg',
   'ikone/strelica-gore.svg': MENU + 'eb9985ebdda1eb45.svg',
   'ikone/uspeh.svg': FORM + '85d14ba1c937c8d4.svg',
+  'ikone/kvacica.svg': AUTH + '96b3926476ab5616.svg',
+  'ikone/strelica-ljubicasta.svg': AUTH + '362c7d31d97cb525.svg',
+  'ikone/koverta.svg': CONFIRM + '7fa1dde657b1d265.svg',
+  'ikone/katanac-ljubicasti.svg': PASSWORD + '6774c6b3d725ebf3.svg',
 }
 
 let failed = 0

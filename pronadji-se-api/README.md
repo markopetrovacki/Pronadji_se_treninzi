@@ -1,0 +1,50 @@
+# Pronađi se: backend
+
+FastAPI + PostgreSQL.
+
+## Prvo podešavanje
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate            # Mac i Linux: source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+1. Kopiraj `.env.example` u `.env` i popuni ga.
+2. U PostgreSQL-u napravi praznu bazu sa imenom iz `DATABASE_URL`.
+3. Napravi tabele i upiši početne podatke:
+
+```bash
+alembic upgrade head
+python -m app.seed                # gradovi i specijalnosti
+python -m app.seed_exercises      # vežbe i šabloni
+python -m app.seed_content        # kategorije bloga i sprave
+python -m app.seed_plans          # gotovi planovi (posle seed_exercises)
+```
+
+## Svaki dan
+
+```bash
+uvicorn app.main:app --reload     # http://localhost:8000/docs
+```
+
+Dok je `SMTP_HOST` prazan, emailovi se ne šalju, nego se ispisuju u ovom terminalu. Odatle kopiraj
+link za potvrdu emaila ili novu lozinku.
+
+## Ostale komande
+
+| Komanda | Šta radi |
+|---|---|
+| `alembic revision --autogenerate -m "opis"` | pravi migraciju posle izmene u `models.py` |
+| `alembic upgrade head` | primenjuje migracije |
+| `python -m app.make_admin tvoj@email.com` | daje nalogu pristup admin delu |
+| `python -m app.send_reminders` | podsetnici za merenje, na pravom sajtu jednom dnevno |
+
+## Gde je šta
+
+- `app/routers`: adrese (rute), po jedna oblast u fajlu
+- `app/schemas`: oblik podataka koje rute primaju i vraćaju
+- `app/services`: pravila, na primer šta trener sme da vidi (`sharing.py`)
+- `app/models.py`: tabele u bazi
+- `app/dependencies.py`: ko je prijavljen, da li je trener, administrator ili autor
+- `alembic/versions`: istorija izmena baze; već primenjene fajlove ne menjaj

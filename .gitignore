@@ -1,0 +1,18 @@
+# Lozinke i ključevi nikad ne idu na GitHub
+.env
+.env.*
+!.env.example
+# Izuzetak: u ovom fajlu je samo javna adresa backenda na tvom računaru
+!pronadji-se-web/.env
+
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+dist/
+
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

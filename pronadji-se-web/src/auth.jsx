@@ -10,12 +10,11 @@ const AuthContext = createContext(null)
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(undefined)
 
+  /** Ponovo pita backend ko je prijavljen. Vraća korisnika, ili null za gosta. */
   const refresh = useCallback(async () => {
-    try {
-      setUser(await api('/auth/me'))
-    } catch {
-      setUser(null)
-    }
+    const current = await api('/auth/me').catch(() => null)
+    setUser(current)
+    return current
   }, [])
 
   const logout = useCallback(async () => {
