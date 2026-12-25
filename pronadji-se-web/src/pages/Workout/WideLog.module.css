@@ -1,0 +1,56 @@
+.log { display: flex; flex-direction: column; gap: 14px; }
+.exercise { display: flex; align-items: center; gap: 18px; padding: 14px 16px; border: 1.5px solid transparent; border-radius: 14px; background: var(--page-soft); }
+.active { border-color: var(--planned-dot); background: var(--purple-soft); }
+.info { flex: none; width: 210px; }
+.info h2 { display: flex; gap: 8px; font-size: 16px; line-height: 24px; overflow-wrap: anywhere; }
+.info h2 span { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: var(--purple); font-size: 12px; }
+.info p { margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 19px; }
+.info .note { color: var(--ink); overflow-wrap: anywhere; }
+
+.sets { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.set { position: relative; width: 112px; padding: 8px; border: 1px dashed #cfc6e0; border-radius: 12px; background: #fff; }
+.set > p { color: var(--muted); font-size: 11px; line-height: 18px; text-align: center; white-space: nowrap; }
+.set > p strong { font-weight: 700; }
+.current { border: 2px solid var(--purple); padding: 7px; }
+.current > p strong { color: var(--purple); }
+.done { border: 1px solid #22a65a; background: var(--done-soft); padding: 8px; }
+.done > p { padding-right: 14px; }
+.done > p strong { color: var(--done); }
+.check { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #22a65a; }
+.set fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.main { display: flex; height: 36px; margin-top: 4px; border: 1px solid #ddd6ea; border-radius: 8px; background: #fff; overflow: hidden; }
+.main:focus-within { border-color: var(--purple); }
+.main button { flex: none; width: 28px; color: var(--purple); font-size: 16px; font-weight: 500; }
+.main button:hover:not(:disabled) { background: var(--purple-soft); }
+.main input { flex: 1; width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: none; font-size: 18px; font-weight: 700; text-align: center; }
+.main input::placeholder { color: #a49db0; font-weight: 400; opacity: 1; }
+.below .main input { color: var(--missed); }
+.invalid { border-color: var(--error); box-shadow: inset 0 0 0 1px var(--error); }
+.second { display: flex; align-items: center; justify-content: center; gap: 3px; height: 28px; color: var(--muted); font-size: 12px; }
+.second input { width: 48px; height: 24px; padding: 0 4px; border: 0; border-bottom: 1px solid #ddd6ea; background: none; font-size: 13px; text-align: right; }
+.second input::placeholder { color: var(--field-muted); opacity: 1; }
+.set form > button, .save { display: block; width: 100%; height: 30px; border-radius: 15px; font-size: 13px; font-weight: 500; }
+.save { background: var(--purple); color: #fff; }
+.save:hover { filter: brightness(1.15); }
+.undo { color: var(--done); }
+.undo:hover { background: #fff; }
+.buttons { display: flex; gap: 4px; }
+.buttons button:nth-child(2) { flex: none; width: 28px; color: var(--muted); font-size: 18px; }
+.add button { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 60px; height: 100%; min-height: 128px; border: 1px dashed var(--planned-dot); border-radius: 12px; color: var(--purple); font-size: 11px; }
+.add button:hover { background: #fff; }
+.add span { font-size: 20px; font-weight: 500; line-height: 28px; }
+
+.summary { --bar: var(--line); flex: none; width: 160px; }
+.good { --bar: #22a65a; --tone: var(--done); }
+.less { --bar: var(--coral); --tone: var(--missed); }
+.summary small { color: var(--muted); font-size: 11px; font-weight: 500; text-transform: uppercase; }
+.summary strong { display: block; font-size: 16px; font-weight: 700; line-height: 24px; }
+.summary div { height: 6px; margin: 6px 0; border-radius: 3px; background: #e6e1ef; overflow: hidden; }
+.summary div span { display: block; height: 100%; background: var(--bar); }
+.summary p { color: var(--tone, var(--muted)); font-size: 12px; font-weight: 500; line-height: 18px; }
+
+@media (max-width: 1199px) {
+  .exercise { flex-wrap: wrap; }
+  .info { flex: 1; width: auto; }
+  .sets { order: 3; flex-basis: 100%; }
+}

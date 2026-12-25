@@ -1,0 +1,52 @@
+.panel { flex: none; display: flex; flex-direction: column; gap: 14px; width: 340px; }
+.date { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.date h3 { font-size: 20px; line-height: 30px; }
+.date span { padding: 4px 10px; border-radius: 12px; background: var(--purple); color: #fff; font-size: 12px; font-weight: 500; line-height: 18px; }
+
+.workout { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 14px; background: var(--soft); }
+.done { --soft: var(--done-soft); --badge: var(--done); }
+.partial { --soft: var(--partial-soft); --badge: var(--partial); }
+.planned, .in_progress { --soft: var(--purple-soft); --badge: var(--purple); }
+.missed { --soft: var(--missed-soft); --badge: var(--missed); }
+.title { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.title h4 { margin: 0; font-size: 20px; font-weight: 500; line-height: 30px; overflow-wrap: anywhere; }
+.title span { flex: none; margin-top: 2px; padding: 4px 10px; border-radius: 12px; background: var(--badge); color: #fff; font-size: 12px; font-weight: 500; line-height: 18px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.tags li { padding: 4px 10px; border-radius: 12px; background: #fff; color: var(--muted); font-size: 12px; font-weight: 500; line-height: 18px; }
+.exercises li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid #39393914; font-size: 14px; line-height: 21px; }
+.exercises span { flex: none; color: var(--muted); font-weight: 500; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.actions :global(.button) { flex-grow: 1; padding: 10px 18px; font-size: 15px; }
+.open { background: var(--purple); color: #fff; }
+
+.rest { padding: 18px; border-radius: 14px; background: #f4f4f5; }
+.rest h4 { margin: 0; font-size: 20px; font-weight: 500; line-height: 30px; }
+.rest p { color: var(--muted); font-size: 14px; line-height: 21px; }
+
+.nextTitle { margin-top: 6px; font-size: 18px; line-height: 27px; }
+.next { display: flex; flex-direction: column; gap: 10px; }
+.next li { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 14px; background: var(--purple-soft); }
+.next a { flex: 1; min-width: 0; }
+.next small { display: block; color: var(--purple); font-size: 11px; font-weight: 500; line-height: 16px; text-transform: uppercase; }
+.next strong { display: block; font-size: 17px; font-weight: 500; line-height: 25px; overflow-wrap: anywhere; }
+.next span { color: var(--muted); font-size: 13px; line-height: 19px; }
+
+@media (max-width: 1199px) { .panel { width: 100%; } }
+@media (max-width: 767px) {
+  .panel { gap: 16px; }
+  .workout { padding: 18px 16px; border-radius: 18px; background: #fff; }
+  .title h4 { font-size: 26px; line-height: 38px; }
+  .title span { margin-top: 6px; background: var(--soft); color: var(--badge); font-size: 14px; }
+  .tags li { background: var(--page-soft); font-size: 14px; }
+  .exercises li { font-size: 15px; }
+  .open { flex-basis: 100%; background: var(--coral); }
+  .actions :global(.button) { flex-grow: 1; min-height: 49px; font-size: 17px; }
+  .rest { background: #fff; }
+  .add { min-height: 49px; font-size: 17px; }
+  .nextTitle { font-size: 20px; line-height: 30px; }
+  .next li { padding: 14px; background: #fff; }
+  .next small { font-size: 14px; line-height: 21px; }
+  .next strong { font-size: 18px; }
+  .next span { font-size: 14px; }
+  .next button { min-height: 44px; }
+}

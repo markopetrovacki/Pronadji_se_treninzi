@@ -10,6 +10,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+.small { width: min(520px, 100% - 32px); }
 .modal::backdrop { background: #1f144099; }
 
 .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
@@ -21,5 +22,6 @@
 @media (max-width: 767px) {
   /* Na telefonu preko celog ekrana */
   .modal { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 20px 16px 32px; border-radius: 0; }
+  .small { width: calc(100% - 32px); height: fit-content; margin: auto; padding: 20px 16px; border-radius: 20px; }
   .head h2 { font-size: 26px; line-height: 36px; }
 }

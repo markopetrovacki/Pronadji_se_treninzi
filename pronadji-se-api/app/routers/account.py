@@ -12,6 +12,7 @@ from app.schemas.auth import (
     DeleteAccountIn,
     ForgotPasswordIn,
     ResetPasswordIn,
+    SecurityOut,
     TokenIn,
 )
 from app.security import (
@@ -21,8 +22,9 @@ from app.security import (
     read_token,
     verify_password,
 )
-from app.services import emails, limits
+from app.services import emails, limits, my_data
 from app.services.accounts_delete import delete_account
+from app.services.google import PROVIDER
 
 router = APIRouter(prefix="/auth", tags=["Bezbednost naloga"])
 
@@ -114,6 +116,28 @@ def change_password(
     db.commit()
     set_login_cookie(response, user)
     tasks.add_task(emails.send_email, *emails.password_changed_email(user))
+
+
+# ---------- PODEŠAVANJA NALOGA ----------
+
+
+@router.get("/security")
+def get_security(user: CurrentUser, db: DbSession) -> SecurityOut:
+    google = db.scalar(
+        select(SocialAccount.id).where(
+            SocialAccount.user_id == user.id, SocialAccount.provider == PROVIDER
+        )
+    )
+    return SecurityOut(
+        has_password=user.password_hash is not None, google_connected=google is not None
+    )
+
+
+@router.get("/my-data")
+def download_my_data(user: CurrentUser, db: DbSession) -> dict:
+    """Sve što čuvamo o korisniku. Lozinka se ne šalje ni u zaštićenom obliku."""
+    limits.require(db, "my-data", str(user.id), limit=5, minutes=60)
+    return my_data.collect(db, user)
 
 
 # ---------- ODJAVA I BRISANJE ----------

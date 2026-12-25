@@ -1,0 +1,7 @@
+.text { margin-bottom: 20px; color: var(--muted); font-size: 17px; line-height: 26px; }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 12px; }
+.actions button { min-height: 49px; font-size: 17px; }
+
+@media (max-width: 479px) {
+  .actions { flex-direction: column-reverse; }
+}

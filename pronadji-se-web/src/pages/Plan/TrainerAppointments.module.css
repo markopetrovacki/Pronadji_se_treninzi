@@ -1,0 +1,16 @@
+.box { margin-top: 24px; margin-bottom: 24px; padding: 20px 24px; border: 1px solid var(--purple-light); border-radius: 16px; background: #fff; }
+.box h2 { font-size: 20px; line-height: 30px; }
+.box li { display: flex; align-items: center; gap: 12px 20px; padding: 12px 0; }
+.box li + li { border-top: 1px solid var(--card-line); }
+.box li > div { flex: 1; min-width: 0; }
+.box strong { font-size: 17px; font-weight: 500; line-height: 25px; }
+.box li > div > p { color: var(--muted); font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
+.box li > span { padding: 3px 12px; border-radius: 12px; background: var(--mint); color: #15703c; font-size: 14px; font-weight: 500; line-height: 21px; }
+.box li > :global(.button) { min-height: 44px; }
+.more { padding: 8px 0; color: var(--purple); font-size: 15px; font-weight: 500; }
+
+@media (max-width: 767px) {
+  .box { margin-top: 16px; margin-bottom: 16px; padding: 16px; }
+  .box li { flex-wrap: wrap; }
+  .box li > div { flex-basis: 100%; }
+}

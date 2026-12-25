@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react'
 import Icon from './Icon.jsx'
 import styles from './Modal.module.css'
 
-/** Prozor preko stranice. Zatvara se dugmetom ili tasterom Escape, a ne klikom sa strane, da se ne izgubi upisano. */
-export default function Modal({ title, text, onClose, children }) {
+/** Prozor preko stranice. small: kratko pitanje, koje ni na telefonu ne zauzima ceo ekran. Zatvara se dugmetom ili tasterom Escape, a ne klikom sa strane, da se ne izgubi upisano. */
+export default function Modal({ title, text, small, onClose, children }) {
   const ref = useRef(null)
 
   useEffect(() => {
@@ -15,7 +15,7 @@ export default function Modal({ title, text, onClose, children }) {
   }, [])
 
   return (
-    <dialog ref={ref} className={styles.modal} aria-label={title} onClose={onClose}>
+    <dialog ref={ref} className={`${styles.modal} ${small ? styles.small : ''}`} aria-label={title} onClose={onClose}>
       <div className={styles.head}>
         <div>
           <h2>{title}</h2>

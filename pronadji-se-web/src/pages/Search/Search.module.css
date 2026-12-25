@@ -1,0 +1,22 @@
+.page { min-height: 60vh; padding: 40px 0 72px; }
+.page h1 { font-size: 36px; line-height: 53px; }
+.page h2 { margin-bottom: 12px; font-size: 24px; line-height: 36px; }
+.field { margin: 12px 0 28px; }
+.field input { width: 100%; max-width: 560px; height: 48px; border-radius: 24px; }
+.hint { margin-top: 24px; color: var(--muted); font-size: 17px; line-height: 26px; }
+.hint p { margin-bottom: 16px; }
+.hint > a:not(:global(.button)) { color: var(--purple); font-weight: 500; text-decoration: underline; }
+.groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 28px 30px; margin-bottom: 36px; }
+.groups li a { display: flex; flex-direction: column; min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--card-line); }
+.groups li a:hover strong { color: var(--purple); }
+.groups strong { font-size: 17px; font-weight: 500; line-height: 25px; }
+.groups span { color: var(--muted); font-size: 14px; line-height: 21px; }
+.all { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; color: var(--coral); font-size: 15px; font-weight: 500; }
+.all:hover { text-decoration: underline; }
+
+@media (max-width: 767px) {
+  .page { padding: 20px 0 40px; }
+  .page h1 { font-size: 28px; line-height: 42px; }
+  .field { margin: 8px 0 20px; }
+  .groups { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}

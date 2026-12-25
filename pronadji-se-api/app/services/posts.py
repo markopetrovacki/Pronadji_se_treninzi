@@ -5,18 +5,19 @@ import re
 import unicodedata
 
 from fastapi import HTTPException, status
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, exists, func, select, tuple_
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import Post, PostCategory, PostStatus, PostTag, Tag, User
+from app.models import Post, PostCategory, PostStatus, PostTag, SavedPost, Tag, User
 from app.schemas.content import (
+    AuthorOut,
     CategoryOut,
     EditorPostOut,
     PostCard,
     PostCreate,
-    PostOut,
+    PostPage,
     PostUpdate,
 )
 from app.services.notifications import full_name
@@ -41,6 +42,15 @@ def _free_slug(db: Session, title: str) -> str:
 def is_public():
     """Uslov za upit: objavljeno, a zakazano vreme je prošlo."""
     return (Post.status == PostStatus.published) & (Post.published_at <= func.now())
+
+
+def with_tag(name: str):
+    """Uslov za upit: objava ima ovaj tag."""
+    return Post.id.in_(
+        select(PostTag.post_id)
+        .join(Tag, Tag.id == PostTag.tag_id)
+        .where(func.lower(Tag.name) == name.lower())
+    )
 
 
 def _set_tags(db: Session, post: Post, names: list[str]) -> None:
@@ -97,6 +107,14 @@ def to_cards(db: Session, posts: list[Post]) -> list[PostCard]:
         u.id: full_name(u)
         for u in db.scalars(select(User).where(User.id.in_({p.author_id for p in posts})))
     }
+    tags: dict[int, list[str]] = {p.id: [] for p in posts}
+    for post_id, name in db.execute(
+        select(PostTag.post_id, Tag.name)
+        .join(Tag, Tag.id == PostTag.tag_id)
+        .where(PostTag.post_id.in_(tags))
+        .order_by(Tag.name)
+    ):
+        tags[post_id].append(name)
     return [
         PostCard(
             id=p.id,
@@ -109,24 +127,72 @@ def to_cards(db: Session, posts: list[Post]) -> list[PostCard]:
             is_featured=p.is_featured,
             reading_minutes=max(1, math.ceil(len(p.body.split()) / 200)),
             published_at=p.published_at,
+            tags=tags[p.id],
         )
         for p in posts
     ]
 
 
-def _full_fields(db: Session, post: Post) -> dict:
-    tags = db.scalars(
-        select(Tag.name)
-        .join(PostTag, PostTag.tag_id == Tag.id)
-        .where(PostTag.post_id == post.id)
-        .order_by(Tag.name)
+def _neighbour(db: Session, post: Post, newer: bool) -> Post | None:
+    """Prva novija ili starija objava iz iste kategorije."""
+    position = tuple_(Post.published_at, Post.id)
+    here = (post.published_at, post.id)
+    query = select(Post).where(is_public(), Post.category_id == post.category_id)
+    if newer:
+        query = query.where(position > here).order_by(Post.published_at, Post.id)
+    else:
+        query = query.where(position < here).order_by(Post.published_at.desc(), Post.id.desc())
+    return db.scalar(query.limit(1))
+
+
+def _related(db: Session, post: Post, limit: int = 3) -> list[Post]:
+    """Prvo objave sa najviše istih tagova, pa iste kategorije, pa najnovije."""
+    own_tags = select(PostTag.tag_id).where(PostTag.post_id == post.id)
+    shared = (
+        select(func.count())
+        .where(PostTag.post_id == Post.id, PostTag.tag_id.in_(own_tags))
+        .correlate(Post)
+        .scalar_subquery()
+    )
+    same_category = Post.category_id == post.category_id
+    return db.scalars(
+        select(Post)
+        .where(is_public(), Post.id != post.id, same_category | (shared > 0))
+        .order_by(same_category.desc(), shared.desc(), Post.published_at.desc())
+        .limit(limit)
     ).all()
-    return to_cards(db, [post])[0].model_dump() | {"body": post.body, "tags": tags}
 
 
-def to_post_out(db: Session, post: Post) -> PostOut:
-    return PostOut(**_full_fields(db, post))
+def _author(db: Session, post: Post) -> AuthorOut | None:
+    user = db.get(User, post.author_id) if post.author_id else None
+    if user is None:
+        return None
+    trainer = user.trainer_profile
+    public = trainer is not None and trainer.is_published and user.is_active
+    return AuthorOut(
+        name=full_name(user),
+        avatar_url=user.profile.avatar_url if public and user.profile else None,
+        trainer_id=trainer.id if public else None,
+        bio=trainer.bio if public else None,
+    )
+
+
+def to_post_page(db: Session, post: Post, user: User | None) -> PostPage:
+    saved = user is not None and db.scalar(
+        select(exists().where(SavedPost.user_id == user.id, SavedPost.post_id == post.id))
+    )
+    return PostPage(
+        **to_cards(db, [post])[0].model_dump(),
+        body=post.body,
+        author_details=_author(db, post),
+        is_saved=saved,
+        previous=_neighbour(db, post, newer=False),
+        next=_neighbour(db, post, newer=True),
+        related=to_cards(db, _related(db, post)),
+    )
 
 
 def to_editor_out(db: Session, post: Post) -> EditorPostOut:
-    return EditorPostOut(**_full_fields(db, post), status=post.status)
+    return EditorPostOut(
+        **to_cards(db, [post])[0].model_dump(), body=post.body, status=post.status
+    )

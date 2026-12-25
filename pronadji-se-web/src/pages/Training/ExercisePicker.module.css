@@ -1,0 +1,22 @@
+.picker { display: flex; flex-direction: column; gap: 14px; }
+.groups { display: flex; flex-wrap: wrap; gap: 8px; }
+.groups button { min-height: 36px; padding: 0 14px; border: 1px solid var(--field-line); border-radius: 18px; font-size: 14px; }
+.groups [aria-pressed='true'] { border-color: var(--purple); background: var(--purple); color: #fff; font-weight: 500; }
+.list { min-height: 200px; }
+.list li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--card-line); }
+.list li > div { flex: 1; min-width: 0; }
+.list strong { display: block; font-size: 16px; font-weight: 500; line-height: 24px; overflow-wrap: anywhere; }
+.list small { color: var(--muted); font-size: 13px; line-height: 19px; }
+.list :global(.button) { flex: none; min-height: 40px; }
+.edit { padding: 10px 4px; color: var(--purple); font-size: 14px; font-weight: 500; }
+.nothing, .full { color: var(--muted); font-size: 15px; }
+.bottom { position: sticky; bottom: -32px; display: flex; justify-content: flex-end; gap: 12px; margin: 0 -4px -32px; padding: 14px 4px 24px; background: #fff; }
+.bottom button { min-height: 49px; font-size: 17px; }
+
+@media (max-width: 767px) {
+  /* Grupe u jednom redu koji se prevlači, da ostane mesta za listu */
+  .groups { flex-wrap: nowrap; margin: 0 -16px; padding: 3px 16px; overflow-x: auto; scrollbar-width: none; }
+  .groups button { flex: none; min-height: 44px; border-radius: 22px; }
+  .list :global(.button) { min-height: 44px; }
+  .bottom button { flex: 1; padding-inline: 12px; }
+}

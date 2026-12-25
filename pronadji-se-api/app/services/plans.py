@@ -24,6 +24,7 @@ from app.schemas.plans import (
     DayOut,
     PlanCreate,
     PlanUpdate,
+    PreviousExercise,
     SetDone,
     WeekOut,
     WorkoutCard,
@@ -39,6 +40,8 @@ from app.services.exercises import check_set, load_exercises
 
 TIMEZONE = ZoneInfo("Europe/Belgrade")
 SET_FIELDS = ("reps", "weight_kg", "seconds", "distance_m")
+MAX_SETS = 20
+MAX_RANGE_DAYS = 200
 
 
 @dataclass
@@ -152,6 +155,8 @@ def update_plan(db: Session, access: PlanAccess, plan_id: int, data: PlanUpdate)
             outside.append(Workout.scheduled_on > plan.ends_on)
         if db.scalar(select(Workout.id).where(Workout.plan_id == plan.id, or_(*outside)).limit(1)):
             raise conflict("Neki treninzi bi ostali van datuma plana. Prvo ih premesti.")
+        if new.get("status") == PlanStatus.finished:
+            _delete_upcoming(db, plan)
     # mode="json" pretvara datume u tekst, da mogu da se upišu u istoriju
     as_text = PlanUpdate.model_construct
     log_change(
@@ -166,6 +171,18 @@ def update_plan(db: Session, access: PlanAccess, plan_id: int, data: PlanUpdate)
     )
     db.commit()
     return plan
+
+
+def _delete_upcoming(db: Session, plan: Plan) -> None:
+    """Završen plan više nema budućih treninga. Urađeni i propušteni ostaju."""
+    for workout in db.scalars(
+        select(Workout).where(
+            Workout.plan_id == plan.id,
+            Workout.status == WorkoutStatus.planned,
+            Workout.scheduled_on >= today(),
+        )
+    ):
+        db.delete(workout)
 
 
 def delete_plan(db: Session, access: PlanAccess, plan_id: int) -> None:
@@ -450,15 +467,76 @@ def save_set(
         check_set(item.exercise, data.model_dump())
         if workout.status == WorkoutStatus.planned:
             _start(workout)
-    for name in SET_FIELDS:
-        setattr(row, f"done_{name}", getattr(data, name) if data else None)
-    row.done_at = datetime.now(TIMEZONE) if data else None
+    if data is None and _is_extra(row):
+        item.sets.remove(row)  # dodatna serija bez upisa nema smisla
+    else:
+        for name in SET_FIELDS:
+            setattr(row, f"done_{name}", getattr(data, name) if data else None)
+        row.done_at = datetime.now(TIMEZONE) if data else None
     if workout.status in (WorkoutStatus.done, WorkoutStatus.partial):
         if all(s.done_at is None for e in workout.exercises for s in e.sets):
             raise conflict("Završen trening mora imati bar jednu urađenu seriju.")
         _set_status(workout)
     db.commit()
     return workout
+
+
+def _is_extra(row: WorkoutSet) -> bool:
+    """Serija koju je korisnik uradio preko plana."""
+    return all(getattr(row, f"planned_{name}") is None for name in SET_FIELDS)
+
+
+def add_set(
+    db: Session, access: PlanAccess, workout_id: int, item_id: int, data: SetDone
+) -> Workout:
+    """Upisuje dodatnu seriju, koje nema u planu."""
+    workout = get_workout(db, access, workout_id, lock=True)
+    item = next((e for e in workout.exercises if e.id == item_id), None)
+    if item is None:
+        raise not_found("Vežba ne postoji u ovom treningu.")
+    if len(item.sets) >= MAX_SETS:
+        raise conflict(f"Vežba može imati najviše {MAX_SETS} serija.")
+    check_set(item.exercise, data.model_dump())
+    if workout.status == WorkoutStatus.planned:
+        _start(workout)
+    item.sets.append(
+        WorkoutSet(
+            set_number=max((s.set_number for s in item.sets), default=0) + 1,
+            done_at=datetime.now(TIMEZONE),
+            **{f"done_{name}": getattr(data, name) for name in SET_FIELDS},
+        )
+    )
+    db.commit()
+    return workout
+
+
+def get_previous(db: Session, access: PlanAccess, workout_id: int) -> list[PreviousExercise]:
+    """Šta je korisnik uradio kada je poslednji put radio iste vežbe („Prošli put: 8“)."""
+    workout = get_workout(db, access, workout_id)
+    result = []
+    for exercise_id in {item.exercise_id for item in workout.exercises}:
+        last = db.scalar(
+            select(WorkoutExercise)
+            .join(Workout)
+            .where(
+                Workout.user_id == access.owner.id,
+                Workout.id != workout.id,
+                Workout.scheduled_on <= workout.scheduled_on,
+                WorkoutExercise.exercise_id == exercise_id,
+                WorkoutExercise.sets.any(WorkoutSet.done_at.is_not(None)),
+            )
+            .options(selectinload(WorkoutExercise.sets))
+            .order_by(Workout.scheduled_on.desc(), Workout.id.desc(), WorkoutExercise.id)
+            .limit(1)
+        )
+        if last:
+            sets = [
+                SetDone.model_construct(**{n: getattr(s, f"done_{n}") for n in SET_FIELDS})
+                for s in last.sets
+                if s.done_at is not None
+            ]
+            result.append(PreviousExercise(exercise_id=exercise_id, sets=sets))
+    return result
 
 
 def finish_workout(
@@ -469,6 +547,7 @@ def finish_workout(
         raise conflict("Trening je već završen.")
     sets = [s for item in workout.exercises for s in item.sets]
     if data.as_planned:
+        # Dodatna serija uvek ima upis, pa ovde ostaju samo planirane
         for row in sets:
             if row.done_at is None:
                 for name in SET_FIELDS:
@@ -512,18 +591,28 @@ def to_workout_out(workout: Workout) -> WorkoutOut:
     )
 
 
-def get_week(db: Session, access: PlanAccess, day: date) -> WeekOut:
-    monday = day - timedelta(days=day.weekday())
-    sunday = monday + timedelta(days=6)
+def list_workouts(
+    db: Session, access: PlanAccess, first: date, last: date
+) -> list[WorkoutCard]:
+    """Treninzi od prvog do poslednjeg dana, za mesečni kalendar i pregled."""
+    if not 0 <= (last - first).days <= MAX_RANGE_DAYS:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            f"Period mora imati od 1 do {MAX_RANGE_DAYS} dana.",
+        )
     workouts = db.scalars(
         select(Workout)
-        .where(
-            Workout.user_id == access.owner.id, Workout.scheduled_on.between(monday, sunday)
-        )
+        .where(Workout.user_id == access.owner.id, Workout.scheduled_on.between(first, last))
         .options(selectinload(Workout.exercises).selectinload(WorkoutExercise.sets))
         .order_by(Workout.scheduled_on, Workout.scheduled_time.nulls_last(), Workout.id)
     )
-    cards = [WorkoutCard(**_card_fields(w)) for w in workouts]
+    return [WorkoutCard(**_card_fields(w)) for w in workouts]
+
+
+def get_week(db: Session, access: PlanAccess, day: date) -> WeekOut:
+    monday = day - timedelta(days=day.weekday())
+    sunday = monday + timedelta(days=6)
+    cards = list_workouts(db, access, monday, sunday)
     sets_planned = sum(c.sets_planned for c in cards)
     sets_done = sum(c.sets_done for c in cards)
     days = [monday + timedelta(days=i) for i in range(7)]

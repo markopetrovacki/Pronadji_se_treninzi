@@ -1,0 +1,24 @@
+.card { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 40px 48px; border-radius: 20px; background: var(--mint); }
+.card > div { max-width: 460px; }
+.total { color: var(--purple); font-size: 64px; font-weight: 700; line-height: 95px; }
+.card h2 { font-size: 24px; line-height: 36px; }
+.card p:not(.total) { margin-top: 6px; color: var(--muted); font-size: 17px; line-height: 25px; }
+.card small { display: block; margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 19px; }
+.card ol { display: flex; }
+.card li { position: relative; width: 150px; padding-top: 38px; color: var(--muted); font-size: 14px; line-height: 21px; }
+.card li:last-child { width: 80px; }
+.card li::before { content: ''; position: absolute; top: 0; left: 0; z-index: 1; width: 28px; height: 28px; border: 2px solid var(--purple-light); border-radius: 50%; background: #fff; }
+.card li:not(:last-child)::after { content: ''; position: absolute; top: 12px; left: 28px; right: 0; height: 4px; background: #cfe3d5; }
+.card .reached::before { border-color: var(--purple); background: var(--purple); }
+.card li.passed:not(:last-child)::after { background: var(--purple); }
+.card li strong { display: block; color: var(--ink); font-size: 19px; font-weight: 500; line-height: 28px; }
+
+@media (max-width: 1199px) { .card { flex-direction: column; align-items: flex-start; } }
+@media (max-width: 767px) {
+  .card { gap: 24px; padding: 24px 16px; }
+  .total { font-size: 44px; line-height: 64px; }
+  .card h2 { font-size: 20px; line-height: 30px; }
+  .card ol { width: 100%; }
+  .card li, .card li:last-child { flex: 1; width: auto; }
+  .card li strong { font-size: 16px; }
+}

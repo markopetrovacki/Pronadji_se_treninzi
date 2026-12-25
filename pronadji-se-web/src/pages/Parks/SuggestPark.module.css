@@ -1,0 +1,28 @@
+.section { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 56px; align-items: start; padding: 64px 0 72px; }
+.badge { display: inline-block; padding: 5px 12px; border-radius: 14px; background: var(--purple-soft); color: var(--purple); font-size: 13px; font-weight: 500; line-height: 19px; }
+.section h2 { margin: 16px 0; font-size: 40px; line-height: 59px; }
+.section > div:first-child > p { color: var(--muted); font-size: 16px; line-height: 24px; }
+.section ul { display: flex; flex-direction: column; gap: 14px; margin-top: 18px; }
+.section li { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 22px; }
+.section li span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--mint); }
+.section li img { width: 12px; height: 12px; }
+.box { padding: 28px; border: 1px solid var(--card-line); border-radius: 20px; background: var(--page-soft); }
+.form { display: flex; flex-direction: column; gap: 18px; }
+.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.send { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.send small { color: var(--field-muted); font-size: 13px; }
+.message { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 40px 16px; text-align: center; }
+.message h3 { font-size: 24px; line-height: 35px; }
+.message p { color: var(--muted); font-size: 16px; line-height: 24px; }
+
+@media (max-width: 1023px) {
+  .section { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
+@media (max-width: 767px) {
+  .section { padding: 32px 0 40px; }
+  .section h2 { margin: 10px 0; font-size: 30px; line-height: 44px; }
+  .box { padding: 16px; border-radius: 16px; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .send button { width: 100%; }
+  .message { padding: 20px 0; }
+}

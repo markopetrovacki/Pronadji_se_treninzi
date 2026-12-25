@@ -1,0 +1,73 @@
+.page { min-height: 60vh; padding: 48px 0 64px; background: var(--page-soft); }
+.page h1 { color: var(--purple); font-size: 40px; line-height: 59px; }
+.intro { margin: 4px 0 20px; color: var(--muted); font-size: 17px; line-height: 25px; }
+.notice { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; padding: 12px 16px; border-radius: 10px; background: var(--mint); color: #15703c; font-size: 16px; line-height: 24px; }
+.columns { display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: start; gap: 24px; margin-top: 4px; }
+.menu { position: sticky; top: calc(var(--header-height) + 16px); display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 16px; background: #fff; }
+.menu a { padding: 10px 14px; border-radius: 10px; font-size: 16px; line-height: 24px; }
+.menu a:hover { background: var(--purple-soft); color: var(--purple); }
+.menu a:last-child { color: var(--error); }
+
+.sections { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.card { padding: 28px 32px 32px; border-radius: 20px; background: #fff; }
+.card h2 { font-size: 24px; line-height: 36px; }
+.card > p { margin-top: 4px; color: var(--muted); font-size: 16px; line-height: 24px; }
+.card > :global(.button) { min-height: 46px; margin-top: 16px; }
+.dangerCard { border: 1px solid #e7b4b1; }
+.dangerCard h2 { color: var(--error); }
+.deleteButton { min-height: 49px; background: var(--error); color: #fff; }
+
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 14px 0; border-bottom: 1px solid var(--card-line); }
+.row:last-child { padding-bottom: 0; border: 0; }
+.row > div:first-child { min-width: 0; }
+.row dt { color: var(--field-muted); font-size: 14px; line-height: 21px; }
+.row dd { font-size: 17px; font-weight: 500; line-height: 25px; overflow-wrap: anywhere; }
+.action { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 15px; }
+.action :is(a, button), .consent button { min-height: 44px; color: var(--purple); font-size: 16px; font-weight: 500; line-height: 44px; }
+.action :is(a, button):hover, .consent button:hover, .link:hover { text-decoration: underline; }
+.action button:disabled { color: var(--field-muted); }
+.good { color: #15703c; }
+.warning { color: var(--partial); }
+.link { color: var(--purple); font-size: 16px; font-weight: 500; }
+
+.scopes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.scopes li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 12px; background: #f6f6f6; font-size: 16px; line-height: 24px; }
+.scopes b { flex: none; color: var(--muted); font-size: 14px; font-weight: 500; }
+.scopes .on { background: var(--mint); }
+.scopes .on b { color: #15703c; }
+
+.consent { display: flex; align-items: center; justify-content: space-between; gap: 8px 24px; margin-top: 16px; padding: 12px 20px; border-radius: 14px; background: var(--mint); }
+.consent strong { display: block; color: #215b37; font-size: 17px; font-weight: 500; line-height: 25px; }
+.consent small { display: block; font-size: 15px; line-height: 22px; }
+.consent button { flex: none; }
+.consent .red { color: var(--error); }
+.missing { background: var(--partial-soft); }
+.missing strong { color: var(--partial); }
+
+.switches { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
+.switches label { display: flex; align-items: center; gap: 14px; min-height: 44px; font-size: 16px; line-height: 24px; cursor: pointer; }
+.switches input { flex: none; appearance: none; position: relative; width: 46px; height: 26px; margin: 0; border-radius: 13px; background: #8e8896; cursor: pointer; transition: background-color 0.15s; }
+.switches input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: translate 0.15s; }
+.switches input:checked { background: var(--purple); }
+.switches input:checked::after { translate: 20px 0; }
+
+.consequences { display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px; padding: 16px 20px 16px 36px; border-radius: 14px; background: #feeceb; font-size: 16px; line-height: 24px; list-style: disc; }
+form .consequences { margin: 0; }
+
+@media (max-width: 1199px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+  /* Na manjim ekranima celine su jedna ispod druge, pa meni samo zauzima mesto */
+  .menu { display: none; }
+}
+@media (max-width: 767px) {
+  .page { padding: 20px 0 32px; }
+  .page h1 { font-size: 30px; line-height: 44px; }
+  .intro { margin-bottom: 14px; font-size: 16px; line-height: 24px; }
+  .sections { gap: 14px; }
+  .card { padding: 20px 16px; border-radius: 16px; }
+  .card h2 { font-size: 21px; line-height: 31px; }
+  .card > :global(.button) { width: 100%; min-height: 49px; font-size: 17px; }
+  .row { flex-wrap: wrap; }
+  .scopes { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .consent { flex-wrap: wrap; padding: 12px 16px; }
+}

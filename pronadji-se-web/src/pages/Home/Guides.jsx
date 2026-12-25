@@ -1,22 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { api } from '../../api.js'
+import { getPosts } from '../../blogApi.js'
+import { SPORT_COLORS, coverOf } from '../../posts.js'
 import styles from './Guides.module.css'
 import Section from './Section.jsx'
 
 const TABS = [
-  { label: 'Sve', query: '' },
-  { label: 'Kod kuće', query: '&category=kod-kuce' },
-  { label: 'U teretani', query: '&category=teretana' },
-  { label: 'Početnici', query: '&tag=Početnici' },
+  { label: 'Sve', filter: {} },
+  { label: 'Kod kuće', filter: { category: 'kod-kuce' } },
+  { label: 'U teretani', filter: { category: 'teretana' } },
+  { label: 'Početnici', filter: { tag: 'Početnici' } },
 ]
-
-const COLORS = {
-  'kod-kuce': '#2ecc71',
-  teretana: '#0088ff',
-  'street-workout': '#a56cbd',
-  trcanje: '#997c00',
-}
 
 // Primeri iz dizajna. Prikazuju se samo dok u bazi nema nijedne objavljene objave.
 const EXAMPLES = [
@@ -30,7 +24,7 @@ const exampleCards = (tab) =>
     ...post,
     to: '/blog',
     label: post.tab,
-    color: COLORS[post.slug],
+    color: SPORT_COLORS[post.slug],
     image: `/slike/${post.image}.png`,
     author: 'Tim Pronađi se',
     minutes: 6,
@@ -42,8 +36,8 @@ const postCard = (post) => ({
   title: post.title,
   excerpt: post.excerpt,
   label: post.category.name,
-  color: COLORS[post.category.slug] ?? '#4f378a',
-  image: post.cover_url ?? '/slike/teretana.png',
+  color: SPORT_COLORS[post.category.slug] ?? 'var(--purple)',
+  image: coverOf(post),
   author: post.author ?? 'Tim Pronađi se',
   minutes: post.reading_minutes,
 })
@@ -53,13 +47,12 @@ function usePosts(tab) {
   const [cards, setCards] = useState(() => exampleCards('Sve'))
   useEffect(() => {
     const controller = new AbortController()
+    const options = { signal: controller.signal }
     const load = async () => {
       try {
-        const posts = await api(`/posts?limit=3${tab.query}`, { signal: controller.signal })
-        const blogIsEmpty =
-          posts.length === 0 &&
-          (!tab.query || (await api('/posts?limit=1', { signal: controller.signal })).length === 0)
-        setCards(blogIsEmpty ? exampleCards(tab.label) : posts.map(postCard))
+        const { items } = await getPosts({ limit: 3, ...tab.filter }, options)
+        const blogIsEmpty = !items.length && !(await getPosts({ limit: 1 }, options)).total
+        setCards(blogIsEmpty ? exampleCards(tab.label) : items.map(postCard))
       } catch (error) {
         if (error.name !== 'AbortError') setCards(exampleCards(tab.label))
       }

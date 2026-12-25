@@ -75,12 +75,32 @@ def password_changed_email(user: User) -> tuple[str, str, str]:
     )
 
 
-def new_message_email(user: User) -> tuple[str, str, str]:
+def new_message_email(user: User, from_trainer: bool) -> tuple[str, str, str]:
     """Bez sadržaja poruke, jer u njoj može biti nešto lično."""
+    page = "poruke" if from_trainer else "trener/poruke"
     return (
         user.email,
         "Imaš novu poruku",
-        f"Zdravo!\n\nStigla ti je nova poruka: {FRONTEND_URL}/poruke\n\n"
+        f"Zdravo!\n\nStigla ti je nova poruka: {FRONTEND_URL}/{page}\n\n"
+        "Ova obaveštenja možeš da isključiš u podešavanjima.\n\nPronađi se",
+    )
+
+
+def request_received_email(trainer: User) -> tuple[str, str, str]:
+    return (
+        trainer.email,
+        "Novi zahtev za saradnju",
+        f"Zdravo!\n\nStigao ti je novi zahtev za saradnju: {FRONTEND_URL}/trener/zahtevi\n\n"
+        "Ova obaveštenja možeš da isključiš u podešavanjima.\n\nPronađi se",
+    )
+
+
+def request_answered_email(client: User) -> tuple[str, str, str]:
+    """Bez samog odgovora, da ga vidi samo onaj ko se prijavi."""
+    return (
+        client.email,
+        "Trener je odgovorio na tvoj zahtev",
+        f"Zdravo!\n\nPogledaj odgovor trenera: {FRONTEND_URL}/moji-zahtevi\n\n"
         "Ova obaveštenja možeš da isključiš u podešavanjima.\n\nPronađi se",
     )
 

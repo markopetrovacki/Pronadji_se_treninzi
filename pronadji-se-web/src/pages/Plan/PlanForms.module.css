@@ -1,0 +1,20 @@
+.templates { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.templates legend { margin-bottom: 8px; padding: 0; font-size: 14px; font-weight: 500; line-height: 21px; }
+.templates label { position: relative; display: block; cursor: pointer; }
+.templates input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.templates span { display: block; padding: 10px 14px 10px 26px; border: 1px solid var(--field-line); border-radius: 12px; }
+.templates span::before { content: ''; position: absolute; top: 14px; bottom: 14px; left: 13px; width: 4px; border-radius: 2px; background: var(--type); }
+.templates label:hover span { border-color: var(--purple); }
+.templates input:checked + span { border-color: var(--purple); background: var(--purple-soft); box-shadow: inset 0 0 0 1px var(--purple); }
+.templates input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
+.templates strong { display: block; font-size: 16px; font-weight: 500; line-height: 24px; }
+.templates small { color: var(--muted); font-size: 13px; line-height: 19px; }
+.error { color: var(--error); font-size: 13px; }
+.link { align-self: flex-start; padding: 6px 0; color: var(--purple); font-size: 15px; font-weight: 500; }
+
+.days { display: flex; flex-wrap: wrap; gap: 8px; }
+.days button { min-height: 44px; padding: 0 16px; border: 1px solid var(--field-line); border-radius: 22px; font-size: 15px; }
+.days button:hover { border-color: var(--purple); }
+.days [aria-pressed='true'] { border-color: var(--purple); background: var(--purple); color: #fff; font-weight: 500; }
+
+.danger { display: flex; flex-wrap: wrap; gap: 4px 28px; padding-top: 12px; border-top: 1px solid var(--card-line); }

@@ -14,13 +14,16 @@ export const SPORTS = [
   { to: '/sportovi/trcanje', label: 'Trčanje', text: 'Od prvog kilometra do maratona', color: '#997c00' },
 ]
 
-/** Stavke korisničkog menija. Trenerski panel vide samo treneri. */
-export const userLinks = (user) => [
+export const totalUnread = (unread) => Object.values(unread).reduce((all, number) => all + number, 0)
+
+/** Stavke korisničkog menija. Trenerski panel vide samo treneri. badge: broj nepročitanog */
+export const userLinks = (user, unread) => [
   { to: '/moj-profil', label: 'Moj profil' },
   { to: '/moj-plan', label: 'Moj plan' },
-  { to: '/poruke', label: 'Poruke' },
+  { to: '/poruke', label: 'Poruke', badge: unread.messages + unread.notifications },
   { to: '/moji-zahtevi', label: 'Moji zahtevi' },
-  ...(user.is_trainer ? [{ to: '/trener', label: 'Trenerski panel' }] : []),
+  { to: '/sacuvane-objave', label: 'Sačuvane objave' },
+  ...(user.is_trainer ? [{ to: '/trener', label: 'Trenerski panel', badge: unread.trainer_messages + unread.trainer_notifications }] : []),
   { to: '/podesavanja', label: 'Podešavanja' },
 ]
 

@@ -1,0 +1,46 @@
+.content { min-height: 60vh; padding: 40px 0 72px; background: var(--page-soft); }
+.columns { display: flex; align-items: flex-start; gap: 20px; }
+.list, .panel { border: 1px solid var(--card-line); border-radius: 16px; background: #fff; box-shadow: var(--card-shadow); }
+.list { flex: none; display: flex; flex-direction: column; gap: 8px; width: 300px; padding: 16px; }
+.list > input { width: 100%; height: 44px; padding: 0 12px; border: 1px solid #ddd6ea; border-radius: 10px; background: var(--page-soft); font-size: 16px; }
+.list > input::placeholder { color: var(--field-muted); opacity: 1; }
+.list > p { padding: 12px; color: var(--muted); }
+.list ul { display: flex; flex-direction: column; gap: 6px; }
+.list li a { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1.5px solid transparent; border-radius: 12px; }
+.list li a:hover { background: var(--page-soft); }
+.list li a[aria-current] { border-color: var(--purple); background: var(--purple-soft); }
+.letter { position: relative; flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; overflow: hidden; color: var(--type); font-weight: 700; }
+.letter::before { content: ''; position: absolute; inset: 0; background: var(--type); opacity: 0.15; }
+.name { flex: 1; min-width: 0; }
+.name strong { display: block; overflow: hidden; font-size: 15px; font-weight: 500; line-height: 22px; text-overflow: ellipsis; white-space: nowrap; }
+.name small { display: block; color: var(--muted); font-size: 12px; line-height: 18px; }
+.badge { flex: none; padding: 4px 10px; border-radius: 12px; background: var(--purple-soft); color: var(--purple); font-size: 12px; font-weight: 500; line-height: 18px; }
+.list > a { min-height: 46px; margin-top: 4px; }
+
+.panel { flex: 1; min-width: 0; padding: 24px; }
+.hint { padding: 80px 20px; text-align: center; }
+.hint h2 { font-size: 24px; line-height: 36px; }
+.hint p { color: var(--muted); font-size: 16px; line-height: 24px; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 18px; }
+.head h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 24px; line-height: 36px; overflow-wrap: anywhere; }
+.head h2 span { padding: 4px 10px; border-radius: 12px; background: var(--purple-soft); color: var(--purple); font-size: 12px; font-weight: 500; line-height: 18px; }
+.head > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.info, .message, .error { margin-bottom: 18px; padding: 12px 16px; border-radius: 10px; font-size: 15px; line-height: 22px; }
+.info { background: var(--purple-soft); color: var(--purple); }
+.message { background: var(--mint); color: #15703c; }
+.error { background: #fff0ee; color: var(--error); }
+
+@media (max-width: 1199px) {
+  /* Lista i trening su jedan ispod drugog; kad je trening otvoren, vidi se samo on */
+  .columns { flex-direction: column; }
+  .list, .panel { width: 100%; }
+  .content:not(.opened) .panel, .opened .list { display: none; }
+}
+@media (max-width: 767px) {
+  .content { padding: 16px 0 32px; }
+  .panel { padding: 16px; }
+  .list > a { min-height: 49px; font-size: 17px; }
+  .name strong { font-size: 17px; line-height: 25px; white-space: normal; }
+  .name small { font-size: 14px; line-height: 21px; }
+  .head :global(.button) { min-height: 44px; }
+}

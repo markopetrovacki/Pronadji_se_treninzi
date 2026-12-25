@@ -1,0 +1,17 @@
+.cta { position: relative; overflow: hidden; padding: 80px 0; background: var(--purple); color: #fff; }
+.cta::before { content: ''; position: absolute; top: -120px; left: -80px; width: 260px; height: 260px; border: 1.5px solid #ffffff40; border-radius: 50%; }
+.track::before { top: -163px; left: calc(50% - 20px); width: 1100px; height: 520px; border: 0; border-radius: 0; background: url('/ikone/staza-poziv.svg') no-repeat; }
+.cta > div { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+.cta h2 { font-size: 52px; font-weight: 700; line-height: 1.48; }
+.cta p { margin-top: 10px; font-size: 19px; line-height: 28px; opacity: 0.88; }
+.cta a { flex: none; gap: 8px; min-height: 51px; padding: 12px 30px; font-size: 18px; }
+
+@media (max-width: 1199px) {
+  .cta h2 { font-size: 38px; line-height: 1.35; }
+}
+@media (max-width: 767px) {
+  .cta { padding: 40px 0; }
+  .cta > div { flex-direction: column; align-items: stretch; gap: 24px; }
+  .cta h2 { font-size: 28px; }
+  .cta p { font-size: 17px; line-height: 25px; }
+}

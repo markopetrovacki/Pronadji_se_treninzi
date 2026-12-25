@@ -1,46 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth.jsx'
-import { PAGES, SPORTS, userLinks } from '../navigation.js'
+import { useUnread } from '../unread.jsx'
+import { PAGES, SPORTS, totalUnread, userLinks } from '../navigation.js'
+import Badge from './Badge.jsx'
 import styles from './Header.module.css'
 import Icon from './Icon.jsx'
 import Logo from './Logo.jsx'
+import { useDropdown } from './useDropdown.js'
 
 const fullName = (user) => `${user.first_name} ${user.last_name}`.trim()
 const initials = (user) => (user.first_name.slice(0, 1) + user.last_name.slice(0, 1)).toUpperCase()
-
-/** Padajući meni: zatvara se klikom sa strane, tasterom Escape i prelaskom na drugu stranicu. */
-function useDropdown() {
-  const [open, setOpen] = useState(false)
-  const ref = useRef(null)
-  const { pathname } = useLocation()
-
-  useEffect(() => setOpen(false), [pathname])
-  useEffect(() => {
-    if (!open) return
-    const onPointer = (event) => !ref.current?.contains(event.target) && setOpen(false)
-    const onKey = (event) => {
-      if (event.key !== 'Escape') return
-      setOpen(false)
-      ref.current?.querySelector('button')?.focus()
-    }
-    document.addEventListener('pointerdown', onPointer)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('pointerdown', onPointer)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open])
-
-  return { open, setOpen, ref }
-}
 
 function Search({ inputRef }) {
   const navigate = useNavigate()
   const submit = (event) => {
     event.preventDefault()
     const text = new FormData(event.currentTarget).get('search').trim()
-    if (text) navigate(`/blog?search=${encodeURIComponent(text)}`)
+    if (text) navigate(`/pretraga?q=${encodeURIComponent(text)}`)
   }
   return (
     <form role="search" className={styles.search} onSubmit={submit}>
@@ -94,6 +71,7 @@ function SportsMenu() {
 }
 
 function UserMenu({ user, onLogout }) {
+  const { unread } = useUnread()
   const { open, setOpen, ref } = useDropdown()
   return (
     <div ref={ref} className={styles.dropdown}>
@@ -105,6 +83,7 @@ function UserMenu({ user, onLogout }) {
       >
         <span className={styles.avatar} aria-hidden="true">{initials(user)}</span>
         <span className={styles.name}>{fullName(user)}</span>
+        <Badge count={totalUnread(unread)} />
         <span className={open ? styles.flipped : undefined}>
           <Icon name="strelica-svetla" size={16} />
         </span>
@@ -116,9 +95,9 @@ function UserMenu({ user, onLogout }) {
             <small>{user.email}</small>
           </p>
           <ul>
-            {userLinks(user).map((link) => (
+            {userLinks(user, unread).map((link) => (
               <li key={link.to}>
-                <Link to={link.to}>{link.label}</Link>
+                <Link to={link.to}>{link.label}<Badge count={link.badge} /></Link>
               </li>
             ))}
           </ul>
@@ -134,6 +113,7 @@ function UserMenu({ user, onLogout }) {
 /** Meni za telefon i tablet, preko celog ekrana. */
 function MobileMenu({ focusSearch, onClose, onLogout }) {
   const { user } = useAuth()
+  const { unread } = useUnread()
   const dialogRef = useRef(null)
   const searchRef = useRef(null)
   const [sportsOpen, setSportsOpen] = useState(true)
@@ -224,9 +204,9 @@ function MobileMenu({ focusSearch, onClose, onLogout }) {
             </span>
           </p>
           <ul>
-            {userLinks(user).map((link) => (
+            {userLinks(user, unread).map((link) => (
               <li key={link.to}>
-                <Link to={link.to}>{link.label}</Link>
+                <Link to={link.to}>{link.label}<Badge count={link.badge} /></Link>
               </li>
             ))}
           </ul>
@@ -246,6 +226,7 @@ function MobileMenu({ focusSearch, onClose, onLogout }) {
 
 export default function Header() {
   const { user, logout } = useAuth()
+  const { unread } = useUnread()
   const navigate = useNavigate()
   // null = zatvoren, 'menu' ili 'search' = otvoren
   const [mobile, setMobile] = useState(null)
@@ -321,10 +302,11 @@ export default function Header() {
           <button
             type="button"
             className={styles.round}
-            aria-label="Otvori meni"
+            aria-label={totalUnread(unread) ? `Otvori meni, nepročitano: ${totalUnread(unread)}` : 'Otvori meni'}
             onClick={() => setMobile('menu')}
           >
             <Icon name="meni" size={22} />
+            {totalUnread(unread) > 0 && <span className={styles.news} aria-hidden="true" />}
           </button>
         </div>
       </div>

@@ -121,6 +121,35 @@ def total_kg_lost(db: Session, trainer_id: int) -> float | None:
     return round(sum(losses.values()), 1)
 
 
+def site_kg_lost(db: Session) -> float | None:
+    """Zbir za ceo sajt: samo zbirovi koji su već javni na profilima trenera.
+
+    Kad bi ušli i treneri sa manje od tri klijenta, oduzimanjem javnih zbirova mogao bi da se
+    otkrije rezultat jednog čoveka.
+    """
+    trainer_ids = db.scalars(
+        select(Collaboration.trainer_id)
+        .join(TrainerProfile, TrainerProfile.id == Collaboration.trainer_id)
+        .join(User, User.id == TrainerProfile.user_id)
+        .where(Collaboration.count_weight_loss, TrainerProfile.is_published, User.is_active)
+        .group_by(Collaboration.trainer_id)
+        .having(func.count(Collaboration.client_id.distinct()) >= MIN_CLIENTS_FOR_TOTAL)
+    ).all()
+    totals = [total for i in trainer_ids if (total := total_kg_lost(db, i)) is not None]
+    return round(sum(totals), 1) if totals else None
+
+
+def _client_counts(db: Session, trainer: TrainerProfile) -> dict:
+    ever, active = db.execute(
+        select(
+            func.count(Collaboration.client_id.distinct()),
+            func.count().filter(Collaboration.ended_at.is_(None)),
+        ).where(Collaboration.trainer_id == trainer.id)
+    ).one()
+    free = None if trainer.max_clients is None else max(trainer.max_clients - active, 0)
+    return {"client_count": ever, "free_places": free}
+
+
 def _page_fields(db: Session, trainer: TrainerProfile) -> dict:
     hours = db.scalars(
         select(TrainerWorkingHours)
@@ -134,7 +163,7 @@ def _page_fields(db: Session, trainer: TrainerProfile) -> dict:
         "youtube": trainer.youtube,
         "total_kg_lost": total_kg_lost(db, trainer.id),
         "working_hours": [WorkingHours.model_validate(h) for h in hours],
-    }
+    } | _client_counts(db, trainer)
 
 
 def _certificates(db: Session, trainer: TrainerProfile):

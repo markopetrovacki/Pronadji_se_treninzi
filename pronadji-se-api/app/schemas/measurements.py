@@ -87,6 +87,12 @@ class MeasurementOut(BaseModel):
     bone_mineral_pct: float | None = None
 
 
+class ClientMeasurementOut(MeasurementOut):
+    """Ono što vidi trener."""
+
+    by_trainer: bool
+
+
 class OwnMeasurementOut(MeasurementOut):
     """Ono što korisnik vidi u svojoj istoriji: i ko je upisao merenje."""
 

@@ -44,27 +44,26 @@ def _notify(db: Session, user_id: int, kind: str, title: str, link: str) -> None
         db.add(Notification(user_id=user_id, type=kind, title=title, link=link))
 
 
-def _wants_request_news(db: Session, user_id: int) -> bool:
-    settings = db.get(NotificationSettings, user_id)
-    return settings is None or settings.request_status
+def wants_request_email(db: Session, user: User) -> bool:
+    """Obaveštenje na sajtu stiže uvek, a email samo ako ga korisnik nije isključio."""
+    settings = db.get(NotificationSettings, user.id)
+    return user.email_verified_at is not None and (settings is None or settings.request_status)
 
 
 def request_received(db: Session, request: CollaborationRequest, client: User) -> None:
     trainer = trainer_user(db, request.trainer_id)
-    if _wants_request_news(db, trainer.id):
-        title = f"Novi zahtev za saradnju: {full_name(client)}"
-        _notify(db, trainer.id, "novi_zahtev", title, f"/trener/zahtevi/{request.id}")
+    title = f"Novi zahtev za saradnju: {full_name(client)}"
+    _notify(db, trainer.id, "novi_zahtev", title, f"/trener/zahtevi/{request.id}")
 
 
 def request_answered(db: Session, request: CollaborationRequest, accepted: bool) -> None:
-    if _wants_request_news(db, request.client_id):
-        name = full_name(trainer_user(db, request.trainer_id))
-        kind, text = (
-            ("zahtev_prihvacen", "Zahtev je prihvaćen")
-            if accepted
-            else ("zahtev_odbijen", "Zahtev je odbijen")
-        )
-        _notify(db, request.client_id, kind, f"{text}: {name}", "/moj-plan/trener")
+    name = full_name(trainer_user(db, request.trainer_id))
+    kind, text = (
+        ("zahtev_prihvacen", "Zahtev je prihvaćen")
+        if accepted
+        else ("zahtev_odbijen", "Zahtev je odbijen")
+    )
+    _notify(db, request.client_id, kind, f"{text}: {name}", "/moj-plan/trener")
 
 
 def collaboration_ended(db: Session, collaboration: Collaboration, ended_by: User) -> None:
@@ -103,6 +102,7 @@ def goal_warning(db: Session, user_id: int, text: str) -> None:
     _notify(db, user_id, "upozorenje_cilj", text, "/moj-profil/ciljevi")
 
 
-def account_deleted(db: Session, user_id: int) -> None:
+def account_deleted(db: Session, user_id: int, is_trainer: bool) -> None:
     title = "Saradnja je završena jer je druga strana obrisala nalog"
-    _notify(db, user_id, "saradnja_zavrsena", title, "/obavestenja")
+    link = "/trener/obavestenja" if is_trainer else "/obavestenja"
+    _notify(db, user_id, "saradnja_zavrsena", title, link)

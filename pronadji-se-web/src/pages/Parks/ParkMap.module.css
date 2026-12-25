@@ -1,0 +1,13 @@
+.map { position: relative; border: 1px solid #bdefd0; border-radius: 20px; background: var(--mint); }
+.map svg { display: block; width: 100%; height: auto; }
+.map path { fill: #d3f5de; stroke: #8fdcab; stroke-width: 1.5; stroke-linejoin: round; }
+.pin { position: absolute; display: grid; place-items: center; width: 30px; height: 30px; margin: -15px 0 0 -15px; border: 3px solid #fff; border-radius: 50%; background: #d93a3a; color: #fff; font-size: 13px; font-weight: 700; box-shadow: 0 3px 8px #0000002e; }
+/* Veća površina za prst */
+.pin::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; }
+.pin:hover { z-index: 2; background: var(--purple); }
+.pin[aria-pressed='true'] { z-index: 2; width: 40px; height: 40px; margin: -20px 0 0 -20px; background: var(--purple); font-size: 15px; }
+.city { position: absolute; margin: -10px 0 0 21px; font-size: 13px; font-weight: 500; line-height: 20px; text-shadow: 0 0 3px #fff, 0 0 3px #fff; white-space: nowrap; }
+.before { margin-left: -21px; transform: translateX(-100%); }
+.bubble { position: absolute; z-index: 3; max-width: 180px; padding: 6px 10px; border-radius: 10px; background: #fff; color: var(--purple); font-size: 12px; font-weight: 500; line-height: 18px; box-shadow: var(--card-shadow); transform: translate(-30%, calc(-100% - 26px)); pointer-events: none; }
+.small { border: 0; border-radius: 16px; background: var(--purple-soft); }
+.small path { fill: #e2d9f3; stroke: var(--purple-light); }

@@ -14,6 +14,9 @@ const ERRORS = {
 }
 const OTHER = 'Prijava preko Google-a nije uspela. Pokušaj ponovo ili se prijavi emailom.'
 
+const LINK_ERRORS = { ...ERRORS, otkazano: 'Povezivanje sa Google-om je otkazano.' }
+const LINK_OTHER = 'Povezivanje sa Google-om nije uspelo. Pokušaj ponovo.'
+
 /** Backend posle Google-a uvek vraća na /?google=... Odavde korisnik ide na pravu stranicu. */
 export default function GoogleReturn() {
   const [params] = useSearchParams()
@@ -27,6 +30,10 @@ export default function GoogleReturn() {
   if (result === 'prihvati_uslove') {
     const notice = 'Još nemaš nalog. Izaberi vrstu naloga i nastavi preko Google-a.'
     return <Navigate to="/registracija" replace state={{ notice }} />
+  }
+  // Ko je već prijavljen, došao je iz podešavanja da poveže Google
+  if (user) {
+    return <Navigate to="/podesavanja" replace state={{ error: LINK_ERRORS[result] ?? LINK_OTHER }} />
   }
   return <Navigate to="/prijava" replace state={{ error: ERRORS[result] ?? OTHER }} />
 }

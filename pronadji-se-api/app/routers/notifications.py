@@ -8,6 +8,7 @@ from sqlalchemy import func, or_, select, update
 from app.dependencies import CurrentUser, DbSession
 from app.models import (
     Conversation,
+    ConversationKind,
     Message,
     Notification,
     NotificationSettings,
@@ -18,15 +19,27 @@ from app.schemas.messages import NotificationOut, SettingsOut, SettingsUpdate, U
 router = APIRouter(prefix="/notifications", tags=["Obaveštenja"])
 
 
+# Obaveštenja za trenerski panel vode na adrese koje ovako počinju
+FOR_TRAINER = Notification.link.startswith("/trener/")
+
+
+def on_side(as_trainer: bool | None) -> tuple:
+    """Uslov za obaveštenja jedne strane: trenerska, korisnička ili (None) sva."""
+    if as_trainer is None:
+        return ()
+    return (FOR_TRAINER,) if as_trainer else (or_(Notification.link.is_(None), ~FOR_TRAINER),)
+
+
 @router.get("")
 def list_notifications(
     user: CurrentUser,
     db: DbSession,
     only_unread: bool = False,
+    as_trainer: bool | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 30,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> list[NotificationOut]:
-    query = select(Notification).where(Notification.user_id == user.id)
+    query = select(Notification).where(Notification.user_id == user.id, *on_side(as_trainer))
     if only_unread:
         query = query.where(Notification.read_at.is_(None))
     return db.scalars(
@@ -38,31 +51,41 @@ def list_notifications(
 
 @router.get("/unread")
 def count_unread(user: CurrentUser, db: DbSession) -> UnreadOut:
-    messages = db.scalar(
-        select(func.count())
+    i_am_client = Conversation.client_id == user.id
+    messages, trainer_messages = db.execute(
+        select(func.count().filter(i_am_client), func.count().filter(~i_am_client))
         .select_from(Message)
         .join(Conversation, Conversation.id == Message.conversation_id)
-        .outerjoin(TrainerProfile, TrainerProfile.id == Conversation.trainer_id)
+        .join(TrainerProfile, TrainerProfile.id == Conversation.trainer_id)
         .where(
-            or_(Conversation.client_id == user.id, TrainerProfile.user_id == user.id),
-            # Poruke tima sajta nemaju pošiljaoca
-            or_(Message.sender_id != user.id, Message.sender_id.is_(None)),
+            Conversation.kind == ConversationKind.trainer,
+            or_(i_am_client, TrainerProfile.user_id == user.id),
+            Message.sender_id != user.id,
             Message.read_at.is_(None),
         )
-    )
-    notifications = db.scalar(
-        select(func.count())
+    ).one()
+    total, trainer_notifications = db.execute(
+        select(func.count(), func.count().filter(FOR_TRAINER))
         .select_from(Notification)
         .where(Notification.user_id == user.id, Notification.read_at.is_(None))
+    ).one()
+    return UnreadOut(
+        messages=messages,
+        notifications=total - trainer_notifications,
+        trainer_messages=trainer_messages,
+        trainer_notifications=trainer_notifications,
     )
-    return UnreadOut(messages=messages, notifications=notifications)
 
 
 @router.post("/read-all", status_code=status.HTTP_204_NO_CONTENT)
-def mark_all_read(user: CurrentUser, db: DbSession) -> None:
+def mark_all_read(user: CurrentUser, db: DbSession, as_trainer: bool | None = None) -> None:
     db.execute(
         update(Notification)
-        .where(Notification.user_id == user.id, Notification.read_at.is_(None))
+        .where(
+            Notification.user_id == user.id,
+            Notification.read_at.is_(None),
+            *on_side(as_trainer),
+        )
         .values(read_at=func.now())
     )
     db.commit()

@@ -1,0 +1,11 @@
+.search input { width: 320px; padding-left: 44px; background: #fff url('/ikone/lupa-siva.svg') no-repeat 18px center; }
+.empty { padding: 32px 0; color: var(--muted); font-size: 17px; }
+.empty button { color: var(--purple); font-weight: 500; text-decoration: underline; }
+.all { display: flex; justify-content: center; margin-top: 36px; }
+.all a { gap: 8px; min-height: 44px; }
+
+@media (max-width: 767px) {
+  .search input { width: 100%; }
+  .all { margin-top: 20px; }
+  .all a { width: 100%; min-height: 49px; font-size: 17px; }
+}

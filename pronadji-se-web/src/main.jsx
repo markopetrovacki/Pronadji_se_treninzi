@@ -10,12 +10,15 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import App from './App.jsx'
 import { AuthProvider } from './auth.jsx'
+import { UnreadProvider } from './unread.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <App />
+        <UnreadProvider>
+          <App />
+        </UnreadProvider>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,

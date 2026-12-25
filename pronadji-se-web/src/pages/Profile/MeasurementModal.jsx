@@ -29,8 +29,9 @@ const SCALE = [
 /**
  * Upis novog merenja, ili izmena postojećeg ako je prosleđeno `measurement`.
  * onSaved se poziva i posle brisanja.
+ * save: drugi način čuvanja, kada merenje klijentu upisuje trener
  */
-export default function MeasurementModal({ data, measurement, onClose, onSaved }) {
+export default function MeasurementModal({ data, measurement, save = saveMeasurement, onClose, onSaved }) {
   const { profile, measurements, consent } = data
   const [date, setDate] = useState(measurement?.measured_on ?? isoDate())
   const [deleting, setDeleting] = useState(false)
@@ -50,7 +51,7 @@ export default function MeasurementModal({ data, measurement, onClose, onSaved }
       await saveConsent(form)
       const height = parseNumber(form.get('height_cm'))
       if (height) await updateProfile({ height_cm: height })
-      await saveMeasurement(measurementFrom(form, measurement), measurement?.id)
+      await save(measurementFrom(form, measurement), measurement?.id)
       await onSaved()
     },
   )
@@ -126,7 +127,7 @@ export default function MeasurementModal({ data, measurement, onClose, onSaved }
         {!measurement && earlier.length > 0 && (
           <p className={styles.hint}>
             <Icon name="kvacica-zelena" />
-            Promene će se automatski uporediti sa prethodnim merenjem i tvojim ciljem.
+            Promene će se automatski uporediti sa prethodnim merenjem.
           </p>
         )}
         <FormError>{error}</FormError>

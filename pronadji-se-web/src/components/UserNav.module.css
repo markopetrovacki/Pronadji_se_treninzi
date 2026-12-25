@@ -1,0 +1,10 @@
+.nav { background: #fff; }
+.nav > div { display: flex; gap: 8px; padding: 12px 0; overflow-x: auto; scrollbar-width: none; }
+.nav a { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 20px; background: var(--page-soft); font-size: 15px; font-weight: 500; line-height: 24px; }
+.nav a:hover { background: var(--purple-pale); }
+.nav a:global(.active) { background: var(--purple); color: #fff; }
+
+@media (max-width: 767px) {
+  /* Na telefonu su ovi linkovi u glavnom meniju */
+  .nav { display: none; }
+}

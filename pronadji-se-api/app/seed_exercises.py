@@ -47,6 +47,7 @@ EXERCISES = [
     ("Preskakanje vijače", "Kondicija", "seconds", "beginner"),
     ("Burpee", "Celo telo", "reps", "intermediate"),
     ("Trčanje", "Kondicija", "distance", "beginner"),
+    ("Trčanje na vreme", "Kondicija", "seconds", "beginner"),
     ("Hodanje", "Kondicija", "distance", "beginner"),
     ("Bicikl", "Kondicija", "distance", "beginner"),
 ]

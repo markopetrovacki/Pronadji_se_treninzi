@@ -127,6 +127,21 @@ class TrainerCard(BaseModel):
     review_count: int
 
 
+class TrainerList(BaseModel):
+    """Jedna strana liste i ukupan broj trenera za izabrane filtere."""
+
+    total: int
+    items: list[TrainerCard]
+
+
+class TrainersSummary(BaseModel):
+    """Brojke na vrhu i na dnu stranice Treneri."""
+
+    trainers: int
+    cities: int
+    total_kg_lost: float | None
+
+
 class TrainerPage(TrainerCard):
     """Javna stranica jednog trenera."""
 
@@ -136,6 +151,10 @@ class TrainerPage(TrainerCard):
     youtube: str | None
     working_hours: list[WorkingHours]
     certificates: list[CertificateOut]
+    # Koliko je klijenata do sada radilo sa trenerom
+    client_count: int
+    # Prazno ako trener nije zadao najveći broj klijenata
+    free_places: int | None
     # Prazno dok bar tri klijenta ne dozvole da se njihov rezultat računa
     total_kg_lost: float | None
 

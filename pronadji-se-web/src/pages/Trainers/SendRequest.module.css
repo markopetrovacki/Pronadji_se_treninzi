@@ -1,0 +1,51 @@
+.page { min-height: 70vh; padding: 48px 0; background: var(--page-soft); }
+.path { color: var(--muted); font-size: 14px; line-height: 21px; }
+.path a:hover { color: var(--purple); }
+.page h1 { margin-top: 24px; color: var(--purple); font-size: 44px; line-height: 65px; }
+.intro { margin-top: 4px; color: var(--muted); font-size: 17px; line-height: 25px; }
+.columns { display: grid; grid-template-columns: minmax(0, 776px) minmax(0, 370px); gap: 24px; align-items: start; margin-top: 24px; }
+.form, .columns aside { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.card { display: flex; flex-direction: column; gap: 20px; padding: 32px; border-radius: 20px; background: #fff; }
+.card h2 { font-size: 24px; line-height: 36px; }
+.card h2 + p { color: var(--muted); font-size: 15px; line-height: 22px; }
+.problem { font-size: 18px; line-height: 27px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
+.actions p { flex: 1; min-width: 200px; color: var(--muted); font-size: 14px; line-height: 21px; }
+.actions a { min-height: 49px; font-size: 17px; }
+
+aside .card { gap: 12px; padding: 28px; font-size: 16px; line-height: 24px; }
+.who { display: flex; align-items: center; gap: 14px; }
+.who > div { min-width: 0; }
+.who strong { font-size: 22px; font-weight: 500; line-height: 33px; overflow-wrap: anywhere; }
+.who p { color: var(--muted); font-size: 15px; line-height: 22px; }
+.avatar { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--purple-soft); color: var(--purple); font-size: 23px; font-weight: 500; }
+.open { color: #215b37; font-weight: 500; }
+.limited { color: var(--partial); font-weight: 500; }
+.next { padding: 28px; border-radius: 20px; background: var(--purple); color: #fff; }
+.next h2 { font-size: 22px; line-height: 33px; }
+.next li { position: relative; margin-top: 12px; padding-left: 14px; font-size: 16px; line-height: 24px; }
+.next li::before { content: '•'; position: absolute; left: 0; }
+
+.sent { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
+.sent span { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--mint); }
+.sent p { color: var(--field-muted); font-size: 17px; line-height: 26px; }
+.sent div { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.sent a { min-height: 46px; }
+
+@media (max-width: 1199px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+  /* Ko je trener vidi se pre forme */
+  .columns aside { order: -1; }
+  .next { display: none; }
+}
+@media (max-width: 767px) {
+  .page { padding: 20px 0 32px; }
+  .page h1 { margin-top: 12px; font-size: 30px; line-height: 44px; }
+  .intro { font-size: 16px; line-height: 24px; }
+  .columns { gap: 16px; margin-top: 16px; }
+  .form { gap: 16px; }
+  .card, aside .card { padding: 20px 16px; border-radius: 16px; }
+  .actions { flex-direction: column-reverse; align-items: stretch; }
+  .actions p { min-width: 0; text-align: center; }
+  .sent div, .sent a { width: 100%; }
+}

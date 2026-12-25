@@ -12,7 +12,7 @@ from app.models import (
     SharingScope,
     User,
 )
-from app.schemas.measurements import MeasurementOut
+from app.schemas.measurements import ClientMeasurementOut, MeasurementOut
 from app.services.consents import active_consent
 from app.services.measurements import to_measurement_out
 
@@ -115,7 +115,7 @@ def filter_measurement(out: MeasurementOut, scopes: set[SharingScope]) -> Measur
 
 def shared_measurements(
     db: Session, client: User, scopes: set[SharingScope], limit: int = 50, offset: int = 0
-) -> list[MeasurementOut]:
+) -> list[ClientMeasurementOut]:
     """Bez dozvole `measurements` trener dobija samo poslednje merenje, a ne istoriju."""
     if not scopes & BODY_SCOPES:
         return []
@@ -129,5 +129,11 @@ def shared_measurements(
         .offset(offset)
     )
     return [
-        filter_measurement(to_measurement_out(m, client.profile.height_cm), scopes) for m in rows
+        ClientMeasurementOut(
+            **filter_measurement(
+                to_measurement_out(m, client.profile.height_cm), scopes
+            ).model_dump(),
+            by_trainer=m.entered_by != client.id,
+        )
+        for m in rows
     ]

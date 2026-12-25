@@ -21,7 +21,7 @@ from app.models import (
 from app.schemas.collaborations import RequestCreate
 from app.services import notifications
 from app.services.consents import active_consent
-from app.services.sharing import BODY_SCOPES, set_scopes
+from app.services.sharing import BODY_SCOPES, granted_scopes, set_scopes
 
 
 def conflict(message: str) -> HTTPException:
@@ -103,6 +103,19 @@ def create_request(db: Session, client: User, data: RequestCreate) -> Collaborat
     db.flush()
     set_scopes(db, request.id, data.share)
     notifications.request_received(db, request, client)
+    db.commit()
+    return request
+
+
+def update_request_share(
+    db: Session, client: User, request_id: int, share: set[SharingScope]
+) -> CollaborationRequest:
+    """Dok trener ne odgovori, korisnik može da promeni šta će deliti."""
+    request = _lock_pending(
+        db, CollaborationRequest.id == request_id, CollaborationRequest.client_id == client.id
+    )
+    require_consent_for(db, client.id, share - granted_scopes(db, request.id))
+    set_scopes(db, request.id, share)
     db.commit()
     return request
 

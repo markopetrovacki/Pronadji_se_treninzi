@@ -1,0 +1,20 @@
+.content { min-height: 50vh; padding: 32px 0 72px; background: var(--page-soft); }
+.filters { display: flex; flex-wrap: wrap; gap: 12px 32px; margin-bottom: 20px; }
+.filters > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters button { min-height: 40px; padding: 0 16px; border: 1px solid var(--field-line); border-radius: 20px; background: #fff; font-size: 14px; }
+.filters [aria-pressed='true'] { border-color: var(--purple); background: var(--purple); color: #fff; font-weight: 500; }
+.list { display: flex; flex-direction: column; gap: 16px; }
+.card { padding: 24px; border: 1px solid var(--card-line); border-radius: 16px; background: #fff; box-shadow: var(--card-shadow); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.row h2 { font-size: 22px; line-height: 33px; }
+.row p { color: var(--muted); font-size: 15px; line-height: 22px; }
+.nothing { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 44px 24px; border-radius: 16px; background: #fff; text-align: center; }
+.nothing h2 { font-size: 22px; line-height: 33px; }
+.nothing p { color: var(--muted); font-size: 16px; line-height: 24px; }
+
+@media (max-width: 767px) {
+  .content { padding: 16px 0 32px; }
+  .card { padding: 16px; }
+  .row { flex-direction: column; align-items: stretch; }
+  .row button { min-height: 49px; font-size: 17px; }
+}

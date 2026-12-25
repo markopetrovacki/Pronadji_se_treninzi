@@ -1,0 +1,75 @@
+.path { margin-bottom: 16px; color: var(--muted); font-size: 15px; line-height: 22px; }
+.path a { color: var(--purple); font-weight: 500; }
+.path a:hover { text-decoration: underline; }
+.head { display: flex; align-items: center; gap: 24px; margin-bottom: 24px; }
+.head > div:not(.headActions) { flex: 1; min-width: 0; }
+.head h1 { font-size: 36px; font-weight: 700; line-height: 50px; overflow-wrap: anywhere; }
+.head p { font-size: 18px; line-height: 27px; }
+.head small { color: var(--field-muted); font-size: 15px; line-height: 24px; }
+.headActions { flex: none; display: flex; flex-wrap: wrap; gap: 12px; }
+.head button { gap: 8px; min-height: 46px; }
+.avatar { flex: none; display: grid; place-items: center; width: 104px; height: 104px; border-radius: 50%; background: #e6def7; color: var(--purple); font-size: 36px; font-weight: 500; }
+
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) 380px; align-items: start; gap: 24px; }
+.columns > * { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.columns aside > section { padding: 24px; }
+.columns aside h2 { font-size: 20px; line-height: 30px; }
+/* Grafikon na strani Istorija ima svoje razmake */
+.columns > div > div { margin: 0; }
+.muted { margin-top: 10px; color: var(--muted); font-size: 15px; line-height: 23px; }
+.wide { width: 100%; min-height: 46px; margin-top: 16px; }
+
+.goal { border-radius: 16px; background: var(--purple); color: #fff; }
+.goal p { color: #e8dff9; font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
+.goal > strong { display: block; margin-top: 8px; font-size: 52px; font-weight: 700; line-height: 72px; }
+.track { display: block; height: 10px; border-radius: 5px; background: #ffffff40; overflow: hidden; }
+.track i { display: block; height: 100%; border-radius: 5px; background: var(--green); }
+.goal dl { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.goal dt { color: #e8dff9; font-size: 14px; line-height: 21px; }
+.goal dd { font-size: 18px; font-weight: 500; line-height: 27px; }
+.goal ul { margin-top: 16px; padding-top: 6px; border-top: 1px solid #ffffff40; }
+.goal li { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
+.goal b { flex: none; font-weight: 500; }
+
+.appointments { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.appointments button { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 12px 14px; border: 1px solid #ececec; border-radius: 12px; text-align: left; }
+.appointments button:hover { border-color: var(--purple); background: var(--page-soft); }
+.appointments strong { color: var(--purple); font-size: 17px; font-weight: 500; line-height: 25px; }
+.appointments span { font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
+.appointments button > span:last-child { margin-top: 6px; font-size: 13px; line-height: 20px; }
+
+.about { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.about dt { color: var(--field-muted); font-size: 14px; line-height: 21px; }
+.about dd { font-size: 16px; line-height: 24px; overflow-wrap: anywhere; }
+.about a { color: var(--purple); font-weight: 500; }
+.end { align-self: flex-start; min-height: 44px; color: var(--error); font-size: 15px; font-weight: 500; }
+.end:hover { text-decoration: underline; }
+
+.scroll { margin-top: 16px; overflow-x: auto; }
+.table { width: 100%; border-spacing: 0; font-size: 15px; white-space: nowrap; }
+.table th { padding: 8px 10px; color: var(--purple); font-size: 13px; font-weight: 500; text-align: left; text-transform: uppercase; }
+.table td { padding: 10px; border-top: 1px solid var(--card-line); }
+.table td:first-child { font-weight: 500; }
+.table tbody tr:first-child td { background: #f6f4fb; font-weight: 500; }
+
+@media (max-width: 1199px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+  .columns aside { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+@media (max-width: 767px) {
+  .path { margin-bottom: 10px; }
+  .head { flex-wrap: wrap; gap: 14px; margin-bottom: 14px; }
+  .head > div:not(.headActions) { flex-basis: calc(100% - 86px); }
+  .avatar { width: 72px; height: 72px; font-size: 25px; }
+  .head h1 { font-size: 26px; line-height: 36px; }
+  .head p { font-size: 16px; line-height: 24px; }
+  .headActions { width: 100%; }
+  .head button { flex: 1; padding: 0 12px; min-height: 49px; font-size: 17px; }
+  /* Plan, cilj, termini i beleške idu pre merenja */
+  .columns { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+  .columns > div, .columns aside { display: contents; }
+  .columns > div > :not(:first-child) { order: 1; }
+  .columns aside > :nth-child(n + 4) { order: 2; }
+  .columns aside > section { padding: 20px 16px; }
+  .wide { min-height: 49px; font-size: 17px; }
+}

@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 
 from app.dependencies import CurrentTrainer, CurrentUser, DbSession
@@ -18,16 +18,18 @@ from app.models import (
 )
 from app.schemas.collaborations import (
     ClientCard,
+    ClientListItem,
     ClientPage,
     FormerClient,
     NoteIn,
     NoteOut,
+    PanelSummary,
     RejectIn,
     TrainerRequestOut,
 )
-from app.schemas.measurements import MeasurementCreate, MeasurementOut
+from app.schemas.measurements import ClientMeasurementOut, MeasurementCreate, MeasurementOut
 from app.services import collaborations as service
-from app.services import notifications
+from app.services import emails, notifications, trainer_panel
 from app.services.consents import active_consent
 from app.services.measurements import check_measurement, to_measurement_out
 from app.services.sharing import (
@@ -40,6 +42,11 @@ from app.services.sharing import (
 router = APIRouter(prefix="/trainer", tags=["Saradnja (trener)"])
 
 
+@router.get("/summary")
+def get_summary(trainer: CurrentTrainer, db: DbSession) -> PanelSummary:
+    return trainer_panel.get_summary(db, trainer)
+
+
 # ---------- ZAHTEVI ----------
 
 
@@ -48,6 +55,11 @@ def to_request_out(db: DbSession, request: CollaborationRequest) -> TrainerReque
     # Povrede su osetljiv podatak: vide se samo dok zahtev čeka i dok saglasnost važi
     show_injuries = request.status == RequestStatus.pending and active_consent(
         db, client.id, ConsentType.body_data
+    )
+    collaboration_id = db.scalar(
+        select(Collaboration.id).where(
+            Collaboration.request_id == request.id, Collaboration.ended_at.is_(None)
+        )
     )
     return TrainerRequestOut(
         id=request.id,
@@ -66,6 +78,7 @@ def to_request_out(db: DbSession, request: CollaborationRequest) -> TrainerReque
         trainer_reply=request.trainer_reply,
         created_at=request.created_at,
         seen_at=request.seen_at,
+        collaboration_id=collaboration_id,
     )
 
 
@@ -102,16 +115,31 @@ def mark_seen(request_id: int, trainer: CurrentTrainer, db: DbSession) -> Traine
     return to_request_out(db, request)
 
 
+def send_answer_email(db: DbSession, request_id: int, tasks: BackgroundTasks) -> None:
+    client = db.get_one(User, db.get_one(CollaborationRequest, request_id).client_id)
+    if notifications.wants_request_email(db, client):
+        tasks.add_task(emails.send_email, *emails.request_answered_email(client))
+
+
 @router.post("/requests/{request_id}/accept", status_code=status.HTTP_201_CREATED)
-def accept_request(request_id: int, trainer: CurrentTrainer, db: DbSession) -> ClientPage:
-    return to_client_page(db, service.accept_request(db, trainer, request_id))
+def accept_request(
+    request_id: int, trainer: CurrentTrainer, db: DbSession, tasks: BackgroundTasks
+) -> ClientPage:
+    collaboration = service.accept_request(db, trainer, request_id)
+    send_answer_email(db, request_id, tasks)
+    return to_client_page(db, collaboration)
 
 
 @router.post("/requests/{request_id}/reject", status_code=status.HTTP_204_NO_CONTENT)
 def reject_request(
-    request_id: int, data: RejectIn, trainer: CurrentTrainer, db: DbSession
+    request_id: int,
+    data: RejectIn,
+    trainer: CurrentTrainer,
+    db: DbSession,
+    tasks: BackgroundTasks,
 ) -> None:
     service.reject_request(db, trainer, request_id, data.reply)
+    send_answer_email(db, request_id, tasks)
 
 
 # ---------- KLIJENTI ----------
@@ -134,13 +162,16 @@ def get_active_client(
 ActiveClient = Annotated[Collaboration, Depends(get_active_client)]
 
 
-def to_client_card(client: User, collaboration: Collaboration) -> ClientCard:
+def to_client_card(
+    client: User, collaboration: Collaboration, request: CollaborationRequest
+) -> ClientCard:
     return ClientCard(
         collaboration_id=collaboration.id,
         first_name=client.first_name,
         last_name=client.last_name,
         avatar_url=client.profile.avatar_url,
-        goal=client.profile.goal,
+        # Dok klijent ne izabere cilj u profilu, važi onaj iz zahteva
+        goal=client.profile.goal or request.goal,
         started_at=collaboration.started_at,
     )
 
@@ -153,7 +184,7 @@ def to_client_page(db: DbSession, collaboration: Collaboration) -> ClientPage:
     request = db.get_one(CollaborationRequest, collaboration.request_id)
     latest = shared_measurements(db, client, scopes, limit=1)
     return ClientPage(
-        **to_client_card(client, collaboration).model_dump(),
+        **to_client_card(client, collaboration, request).model_dump(),
         figure=profile.figure,
         experience=profile.experience,
         days_per_week=profile.days_per_week,
@@ -167,14 +198,8 @@ def to_client_page(db: DbSession, collaboration: Collaboration) -> ClientPage:
 
 
 @router.get("/clients")
-def list_clients(trainer: CurrentTrainer, db: DbSession) -> list[ClientCard]:
-    rows = db.execute(
-        select(User, Collaboration)
-        .join(Collaboration, Collaboration.client_id == User.id)
-        .where(Collaboration.trainer_id == trainer.id, Collaboration.ended_at.is_(None))
-        .order_by(User.first_name, User.last_name, User.id)
-    ).all()
-    return [to_client_card(client, collaboration) for client, collaboration in rows]
+def list_clients(trainer: CurrentTrainer, db: DbSession) -> list[ClientListItem]:
+    return trainer_panel.list_clients(db, trainer)
 
 
 @router.get("/clients/{collaboration_id}")
@@ -188,7 +213,7 @@ def list_client_measurements(
     db: DbSession,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
-) -> list[MeasurementOut]:
+) -> list[ClientMeasurementOut]:
     """Vraća samo ono što je klijent podelio, ostala polja su prazna."""
     client = db.get_one(User, collaboration.client_id)
     return shared_measurements(db, client, visible_scopes(db, collaboration), limit, offset)

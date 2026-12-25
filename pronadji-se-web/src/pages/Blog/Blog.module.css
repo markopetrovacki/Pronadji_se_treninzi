@@ -1,0 +1,77 @@
+.hero { position: relative; overflow: hidden; margin: 28px 0 40px; padding: 44px 56px; border-radius: 20px; background: linear-gradient(90deg, #393939, var(--purple)); color: #fff; }
+.hero > * { position: relative; z-index: 1; }
+.hero::before, .hero::after { content: ''; position: absolute; border-radius: 50%; }
+.hero::before { top: -40px; right: 40px; width: 260px; height: 260px; border: 1.5px solid #ffffff59; }
+.hero::after { top: 120px; right: -20px; width: 220px; height: 220px; background: var(--coral); opacity: 0.55; }
+.path { color: #e8dff9; font-size: 15px; line-height: 22px; }
+.path a:hover { text-decoration: underline; }
+.hero h1 { margin: 12px 0; font-size: 76px; font-weight: 700; line-height: 1.48; }
+.hero p:not(.path) { max-width: 620px; color: #f4eef9; font-size: 19px; line-height: 28px; }
+
+.filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; scroll-margin-top: calc(var(--header-height) + 16px); }
+.sports { display: flex; flex-wrap: wrap; gap: 10px; }
+.sports button, .topic { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid #d9d2ea; border-radius: 20px; background: #fff; font-size: 15px; }
+.sports button:hover, .topic:hover { border-color: var(--purple); }
+.sports span { width: 8px; height: 8px; border-radius: 50%; }
+.sports [aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
+.tools { display: flex; gap: 12px; }
+.topic { margin-top: 16px; background: var(--purple-soft); color: var(--purple); font-weight: 500; }
+
+.found { min-height: 20px; margin: 12px 0; color: var(--muted); font-size: 14px; line-height: 20px; }
+.list { margin-bottom: 40px; }
+.list ~ nav { margin-bottom: 72px; }
+.empty { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 20px 0 72px; padding: 56px 24px; border-radius: 20px; background: var(--page-soft); text-align: center; }
+.empty h2 { font-size: 24px; line-height: 36px; }
+.empty p { color: var(--muted); font-size: 16px; line-height: 24px; }
+
+.featured { position: relative; display: grid; grid-template-columns: 640fr 530fr; grid-column: 1 / -1; min-height: 420px; overflow: hidden; border-radius: 20px; background: var(--purple); color: #fff; }
+.featured > img { position: absolute; inset: 0 auto 0 0; width: 54.7%; height: 100%; object-fit: cover; }
+.featured > div { display: flex; flex-direction: column; align-items: flex-start; grid-column: 2; justify-content: center; gap: 16px; padding: 44px 48px; }
+.flipped { grid-template-columns: 530fr 640fr; }
+.flipped > img { inset: 0 0 0 auto; }
+.flipped > div { grid-column: 1; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.badges > span:first-child { padding: 4px 12px; border-radius: 30px; background: #d93a3a; font-size: 12px; font-weight: 500; line-height: 18px; }
+.tag { color: var(--purple-light); font-size: 12px; font-weight: 500; letter-spacing: 0.06em; line-height: 18px; text-transform: uppercase; }
+.featured h2 { font-size: 38px; line-height: 1.4; }
+.featured h2 a::after { content: ''; position: absolute; inset: 0; border-radius: 20px; }
+.featured h2 a:focus-visible { outline: 0; }
+.featured:has(a:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
+.excerpt { color: #ffffffcc; font-size: 16px; line-height: 24px; }
+.meta { color: #ffffffb3; font-size: 14px; line-height: 21px; }
+.read { gap: 8px; min-height: 48px; border-radius: 24px; }
+.featured:hover .read { filter: brightness(0.93); }
+
+@media (max-width: 1199px) {
+  .featured > div { padding: 32px; }
+  .featured h2 { font-size: 30px; }
+}
+@media (max-width: 767px) {
+  .hero { margin: 16px 0 20px; padding: 24px 16px; }
+  .hero::before { top: -60px; right: -40px; width: 180px; height: 180px; }
+  .hero::after { top: auto; right: -50px; bottom: -80px; width: 140px; height: 140px; }
+  .hero h1 { margin: 8px 0; font-size: 44px; }
+  .hero p:not(.path) { font-size: 16px; line-height: 24px; }
+  /* Sportovi u jednom redu koji se prevlači prstom */
+  .sports { flex-wrap: nowrap; gap: 8px; margin: 0 -16px; padding: 3px 16px; overflow-x: auto; scrollbar-width: none; }
+  .sports button { flex: none; min-height: 44px; border-radius: 22px; }
+  .filters { flex-direction: column; align-items: stretch; gap: 12px; flex-wrap: nowrap; }
+  .tools { flex-direction: column-reverse; gap: 10px; }
+  .list { margin-bottom: 24px; }
+  .list ~ nav { margin-bottom: 40px; }
+  .empty { margin-bottom: 40px; padding: 32px 16px; }
+
+  .featured { display: block; min-height: 0; border-radius: 16px; }
+  .featured > img { position: static; width: 100%; height: 200px; }
+  .featured > div { gap: 10px; padding: 20px 16px; }
+  .featured h2 { font-size: 24px; line-height: 1.35; }
+}
+
+/* Sačuvane objave */
+.saved { min-height: 60vh; padding: 40px 0 72px; }
+.saved h1 { margin-bottom: 24px; font-size: 36px; line-height: 53px; }
+.more { display: flex; margin: 0 auto; }
+@media (max-width: 767px) {
+  .saved { padding: 24px 0 40px; }
+  .saved h1 { margin-bottom: 16px; font-size: 28px; line-height: 42px; }
+}

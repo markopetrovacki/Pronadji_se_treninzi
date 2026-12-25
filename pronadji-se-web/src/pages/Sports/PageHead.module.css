@@ -1,0 +1,23 @@
+.head { position: relative; overflow: hidden; padding: 52px 0; background: var(--purple); color: #fff; }
+.head > div { position: relative; z-index: 1; }
+.head::before, .head::after { content: ''; position: absolute; border-radius: 50%; }
+.head::before { top: -110px; left: calc(50% + 390px); width: 220px; height: 220px; border: 1.5px solid #ffffff59; }
+.head::after { top: 60px; left: calc(50% + 520px); width: 260px; height: 260px; background: var(--coral); opacity: 0.9; }
+.track::before { left: calc(50% + 100px); width: 980px; height: 440px; border: 0; border-radius: 0; background: url('/ikone/staza-naslov.svg') no-repeat; }
+.track::after { display: none; }
+.path { color: #ffffffcc; font-size: 14px; line-height: 21px; }
+.path a:hover { text-decoration: underline; }
+.head h1 { margin: 12px 0; font-size: 56px; font-weight: 700; line-height: 1.1; }
+.head p:not(.path) { font-size: 20px; line-height: 30px; opacity: 0.9; }
+
+@media (max-width: 1199px) {
+  .head:not(.track)::before { right: 80px; left: auto; }
+  .head:not(.track)::after { right: -120px; left: auto; }
+}
+@media (max-width: 767px) {
+  .head { padding: 24px 0 28px; }
+  .head:not(.track)::before { right: 20px; width: 160px; height: 160px; }
+  .head:not(.track)::after { top: 90px; right: -110px; width: 180px; height: 180px; }
+  .head h1 { margin: 8px 0; font-size: 38px; }
+  .head p:not(.path) { max-width: 300px; font-size: 17px; line-height: 25px; }
+}

@@ -1,0 +1,42 @@
+.steps > li { display: grid; grid-template-columns: minmax(0, 1fr) 130px minmax(0, 1fr); align-items: center; min-height: 330px; }
+.steps > li > img { grid-area: 1 / 1; width: 100%; height: 280px; border-radius: 20px; object-fit: cover; }
+.steps > li > div { display: flex; flex-direction: column; grid-area: 1 / 3; gap: 14px; padding: 20px; }
+.steps > li:nth-child(even) > img { grid-column: 3; }
+.steps > li:nth-child(even) > div { grid-column: 1; }
+.steps h3 { font-size: 32px; line-height: 47px; }
+.steps p:not(.label) { color: var(--muted); font-size: 17px; line-height: 1.55; }
+.label { color: var(--purple); font-size: 13px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; }
+
+/* Brojevi su povezani isprekidanom linijom, od prvog do poslednjeg */
+.number { position: relative; display: grid; grid-area: 1 / 2; place-items: center; height: 100%; }
+.number::before { content: ''; position: absolute; top: 0; bottom: 0; left: calc(50% - 1px); border-left: 2px dashed var(--purple-light); }
+.steps > li:first-child .number::before { top: 50%; }
+.steps > li:last-child .number::before { bottom: 50%; }
+.number i { position: relative; display: grid; place-items: center; width: 118px; height: 118px; border: 6px solid var(--mint); border-radius: 50%; background: #fff; color: var(--mint); font-size: 64px; font-style: normal; font-weight: 700; paint-order: stroke fill; -webkit-text-stroke: 4px var(--purple); }
+
+.banner { padding: 58px 0; border-block: 6px solid var(--purple); background: var(--mint); text-align: center; }
+.banner > div { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.banner span { padding: 5px 16px; border-radius: 30px; background: var(--purple); color: #fff; font-size: 14px; font-weight: 500; line-height: 21px; }
+.banner p { color: var(--purple); font-size: 72px; font-weight: 700; line-height: 1.1; text-transform: uppercase; }
+.banner small { color: var(--muted); font-size: 22px; }
+
+@media (max-width: 1199px) {
+  .steps > li { grid-template-columns: minmax(0, 1fr) 90px minmax(0, 1fr); padding: 12px 0; }
+  .steps > li > div { padding: 8px; }
+  .steps h3 { font-size: 26px; line-height: 38px; }
+  .number::before { top: -12px; bottom: -12px; }
+  .number i { width: 80px; height: 80px; font-size: 42px; }
+  .banner p { font-size: 46px; }
+}
+@media (max-width: 767px) {
+  .steps { display: flex; flex-direction: column; gap: 28px; }
+  .steps > li { position: relative; display: block; min-height: 0; padding: 0; }
+  .steps > li > img { height: 200px; border-radius: 16px; }
+  .number { position: absolute; top: 160px; right: 16px; height: auto; }
+  .number::before { display: none; }
+  .steps > li > div { gap: 8px; padding: 14px 0 0; }
+  .steps h3 { padding-right: 90px; font-size: 24px; line-height: 34px; }
+  .banner { padding: 32px 0; }
+  .banner p { font-size: 32px; line-height: 1.2; }
+  .banner small { font-size: 18px; }
+}

@@ -1,0 +1,41 @@
+.tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.tools > div { display: flex; gap: 8px; }
+.tools > div button { min-height: 40px; padding: 0 18px; border: 1px solid #ddd6ea; border-radius: 20px; background: #fff; font-size: 15px; }
+.tools > div button:hover { border-color: var(--purple); }
+.tools > div [aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
+.all { min-height: 40px; color: var(--purple); font-size: 15px; font-weight: 500; }
+.all:hover { text-decoration: underline; }
+
+.group { margin-top: 24px; }
+.group h2 { margin-bottom: 8px; font-size: 20px; line-height: 30px; }
+.group ul { border: 1px solid #ececec; border-radius: 16px; background: #fff; overflow: hidden; }
+.group li { position: relative; display: flex; align-items: center; gap: 16px; padding: 16px 40px 16px 24px; }
+.group li + li { border-top: 1px solid #ececec; }
+.group li:has(a):hover { background: var(--page-soft); }
+.group li > div { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; }
+.group strong { font-size: 17px; font-weight: 400; line-height: 25px; overflow-wrap: anywhere; }
+/* Ceo red otvara obaveštenje */
+.group a::after { content: ''; position: absolute; inset: 0; }
+.group div span { padding: 2px 10px; border-radius: 10px; font-size: 13px; font-weight: 500; line-height: 20px; }
+.group time { flex: none; min-width: 72px; color: var(--field-muted); font-size: 14px; text-align: right; }
+.avatar { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--purple-soft); color: var(--purple); font-size: 17px; font-weight: 500; }
+.action { flex: none; padding: 8px 18px; border: 1px solid var(--purple); border-radius: 20px; color: var(--purple); font-size: 14px; font-weight: 500; line-height: 21px; }
+.unread { background: #faf8fe; }
+.unread strong { font-weight: 500; }
+.unread::after { content: ''; position: absolute; top: calc(50% - 4px); right: 18px; width: 8px; height: 8px; border-radius: 50%; background: var(--coral); }
+.green { background: var(--mint); color: #15703c; }
+.purple { background: var(--purple-soft); color: var(--purple); }
+.blue { background: #e3f1fc; color: #005bb0; }
+.gold { background: #fff4cc; color: #6b5600; }
+.red { background: #ffecec; color: var(--error); }
+.empty { margin-top: 24px; padding: 48px 24px; border-radius: 16px; background: #fff; color: var(--muted); font-size: 17px; text-align: center; }
+.more { min-height: 46px; margin-top: 20px; }
+
+@media (max-width: 767px) {
+  .tools button, .tools > div button { min-height: 44px; border-radius: 22px; }
+  .group li { flex-wrap: wrap; gap: 4px 12px; padding: 14px 32px 14px 14px; }
+  .group li > div { flex-basis: calc(100% - 60px); }
+  .group time { margin-left: 60px; text-align: left; }
+  .action { display: none; }
+  .more { width: 100%; min-height: 49px; }
+}

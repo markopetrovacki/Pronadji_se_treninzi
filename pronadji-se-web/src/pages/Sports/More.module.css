@@ -1,0 +1,12 @@
+.more ul { margin-bottom: 14px; color: var(--ink); font-size: 16px; line-height: 1.5; }
+.more li { position: relative; padding: 3px 0 3px 18px; }
+.more li::before { content: ''; position: absolute; top: 12px; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--coral); }
+.link, .outlined { gap: 8px; }
+.link { display: inline-flex; align-items: center; min-height: 32px; color: var(--coral); font-size: 15px; font-weight: 500; }
+.link:hover { text-decoration: underline; }
+.more button span { display: inline-flex; transition: transform 0.15s; }
+.more .up { transform: rotate(-90deg); }
+
+@media (max-width: 767px) {
+  .link, .outlined { min-height: 44px; font-size: 16px; }
+}

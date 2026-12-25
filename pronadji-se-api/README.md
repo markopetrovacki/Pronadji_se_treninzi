@@ -40,6 +40,42 @@ link za potvrdu emaila ili novu lozinku.
 | `python -m app.make_admin tvoj@email.com` | daje nalogu pristup admin delu |
 | `python -m app.send_reminders` | podsetnici za merenje, na pravom sajtu jednom dnevno |
 
+Gotovi planovi se ne vide na sajtu dok ih ne objaviš: daj svom nalogu admin pristup, prijavi se na
+http://localhost:8000/docs (`POST /auth/login`), pa za svaki plan pokreni
+`PATCH /admin/suggested-plans/{plan_id}` sa `{"is_published": true}`.
+
+### Objave i parkovi
+
+Dok nema stranica za admina, objave i parkovi se uređuju na http://localhost:8000/docs, nalogom sa admin
+pristupom:
+
+| Ruta | Šta radi |
+|---|---|
+| `POST /editor/posts` | nova objava; `"status": "published"` je objavljuje, a `published_at` u budućnosti zakazuje |
+| `PATCH /editor/posts/{post_id}` | izmena objave |
+| `PATCH /admin/posts/{post_id}/featured` | istaknuta objava, veliki blok na blogu |
+| `PATCH /admin/users/{user_id}/writing-right` | daje osobi pravo da piše objave |
+| `GET /admin/parks` | predlozi parkova koji čekaju |
+| `POST /admin/parks/{park_id}/decision` | `{"approve": true}` objavljuje park |
+
+Kako se piše tekst objave opisano je u `pronadji-se-web/README.md`.
+
+### Izmišljeni podaci za probu
+
+Samo na tvom računaru; na pravom sajtu skripta odbija da radi.
+
+| Komanda | Šta radi |
+|---|---|
+| `python -m app.seed_demo` | dodaje 10 trenera |
+| `python -m app.seed_demo prihvati` | treneri prihvataju zahteve koji čekaju |
+| `python -m app.seed_demo odbij` | treneri odbijaju zahteve koji čekaju |
+| `python -m app.seed_demo utisci` | objavljuje utiske o njima |
+| `python -m app.seed_demo klijenti tvoj@email.com` | tvom trenerskom nalogu dodaje 5 klijenata i 3 zahteva |
+| `python -m app.seed_demo objave` | dodaje 25 primera objava |
+| `python -m app.seed_demo parkovi` | dodaje 8 primera parkova |
+| `python -m app.seed_demo obrisi` | briše sve izmišljene naloge, objave i parkove, i sve što je vezano za njih |
+
+
 ## Gde je šta
 
 - `app/routers`: adrese (rute), po jedna oblast u fajlu

@@ -13,7 +13,7 @@ CATEGORIES = [
 ]
 EQUIPMENT = [
     "Vratilo", "Razboj", "Ripstol", "Merdevine", "Karike", "Klupa za trbušnjake",
-    "Niske šipke", "Stepenik", "Konopac",
+    "Niske šipke", "Stepenik", "Konopac", "Paralelke", "Monkey bars", "Klupa",
 ]  # fmt: skip
 
 

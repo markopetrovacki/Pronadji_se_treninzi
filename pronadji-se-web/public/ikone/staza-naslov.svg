@@ -1,0 +1,15 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="980" height="440" viewBox="0 0 980 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Dekor staza" clip-path="url(#clip0_0_472)">
+<path id="Vector" d="M220 1H760C880.95 1 979 99.0496 979 220C979 340.95 880.95 439 760 439H220C99.0496 439 1 340.95 1 220C1 99.0496 99.0496 1 220 1Z" stroke-width="2" stroke="#EBFFEE" stroke-opacity="0.35"/>
+<path id="Vector_2" d="M220 23H760C868.8 23 957 111.2 957 220C957 328.8 868.8 417 760 417H220C111.2 417 23 328.8 23 220C23 111.2 111.2 23 220 23Z" stroke-width="2" stroke="#EBFFEE" stroke-opacity="0.35"/>
+<path id="Vector_3" d="M220 45H760C856.65 45 935 123.35 935 220C935 316.65 856.65 395 760 395H220C123.35 395 45 316.65 45 220C45 123.35 123.35 45 220 45Z" stroke-width="2" stroke="#EBFFEE" stroke-opacity="0.35"/>
+<path id="Vector_4" d="M220 67H760C844.5 67 913 135.5 913 220C913 304.5 844.5 373 760 373H220C135.5 373 67 304.5 67 220C67 135.5 135.5 67 220 67Z" stroke-width="2" stroke="#EBFFEE" stroke-opacity="0.35"/>
+<path id="Vector_5" d="M220 89H760C832.349 89 891 147.651 891 220C891 292.349 832.349 351 760 351H220C147.651 351 89 292.349 89 220C89 147.651 147.651 89 220 89Z" stroke-width="2" stroke="#EBFFEE" stroke-opacity="0.35"/>
+<path id="Vector_6" d="M220 111H760C820.199 111 869 159.801 869 220C869 280.199 820.199 329 760 329H220C159.801 329 111 280.199 111 220C111 159.801 159.801 111 220 111Z" stroke-width="2" stroke="#EBFFEE" stroke-opacity="0.35"/>
+</g>
+<defs>
+<clipPath id="clip0_0_472">
+<rect width="980" height="440" fill="white"/>
+</clipPath>
+</defs>
+</svg>

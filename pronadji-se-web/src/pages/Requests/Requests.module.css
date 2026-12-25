@@ -1,0 +1,65 @@
+.page { min-height: 60vh; padding: 48px 0; background: var(--page-soft); }
+.page h1 { color: var(--purple); font-size: 40px; line-height: 59px; }
+.intro { margin-top: 4px; color: var(--muted); font-size: 17px; line-height: 25px; }
+.error { margin-top: 16px; padding: 12px 16px; border-radius: 10px; background: #fff0ee; color: var(--error); }
+.subtitle { margin-top: 28px; font-size: 24px; line-height: 36px; }
+.card { display: flex; flex-direction: column; gap: 24px; margin-top: 20px; padding: 32px; border-radius: 20px; background: #fff; }
+
+.person { display: flex; align-items: center; gap: 16px; }
+.person > div { flex: 1; min-width: 0; }
+.person h3 { font-size: 24px; line-height: 36px; overflow-wrap: anywhere; }
+.person h3 a:hover { color: var(--purple); }
+.person p { color: var(--muted); font-size: 15px; line-height: 22px; }
+.avatar { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #e6def7; color: var(--purple); font-size: 23px; font-weight: 500; }
+.small h3 { font-size: 19px; line-height: 28px; }
+.small .avatar { width: 48px; height: 48px; font-size: 17px; }
+.status { flex: none; padding: 5px 14px; border-radius: 16px; font-size: 15px; font-weight: 500; line-height: 22px; }
+.waiting { background: var(--partial-soft); color: var(--partial); }
+.good { background: var(--mint); color: #215b37; }
+.bad { background: #feeceb; color: var(--error); }
+.neutral { background: #f6f6f6; color: var(--muted); }
+
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+.columns h4 { margin: 0; font-size: 18px; font-weight: 500; line-height: 27px; }
+.steps li { display: flex; align-items: center; gap: 12px; margin-top: 14px; font-size: 16px; line-height: 24px; }
+.steps span { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid #8e8896; border-radius: 50%; background: #fff; }
+.steps .done { font-weight: 500; }
+.steps .done span { border-color: #215b37; background: #215b37; }
+.steps small { margin-left: auto; color: var(--muted); font-size: 14px; font-weight: 400; white-space: nowrap; }
+.shared { padding: 20px; border-radius: 14px; background: var(--page-soft); }
+.shared p { margin: 12px 0 4px; font-size: 16px; line-height: 24px; }
+.shared button, .link { align-self: flex-start; padding: 8px 0; color: var(--purple); font-size: 15px; font-weight: 500; }
+.shared button:hover, .link:hover { text-decoration: underline; }
+
+.message summary { color: var(--purple); font-size: 15px; font-weight: 500; line-height: 24px; cursor: pointer; }
+.message p { margin-top: 8px; font-size: 16px; line-height: 24px; white-space: pre-line; overflow-wrap: anywhere; }
+.reply { padding: 16px; border-radius: 10px; background: #f6f6f6; }
+.reply strong { color: var(--muted); font-size: 14px; font-weight: 500; line-height: 21px; }
+.reply p { font-size: 16px; line-height: 24px; white-space: pre-line; overflow-wrap: anywhere; }
+.review { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px 20px; border-radius: 14px; background: var(--mint); font-size: 16px; line-height: 24px; }
+.review strong { margin-right: 6px; font-weight: 500; }
+.review small { color: var(--muted); font-size: 14px; line-height: 21px; }
+.reviewText { white-space: pre-line; overflow-wrap: anywhere; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.actions :global(.button), .empty a { min-height: 49px; font-size: 17px; }
+.danger { min-height: 44px; color: var(--error); font-size: 16px; font-weight: 500; }
+.danger:hover { text-decoration: underline; }
+.empty { align-items: center; gap: 12px; padding: 48px 24px; text-align: center; }
+.empty h2 { font-size: 22px; line-height: 33px; }
+.empty p { color: var(--muted); font-size: 16px; line-height: 24px; }
+
+@media (max-width: 767px) {
+  .page { padding: 20px 0 32px; }
+  .page h1 { font-size: 30px; line-height: 44px; }
+  .intro { font-size: 16px; line-height: 24px; }
+  .card { gap: 18px; margin-top: 16px; padding: 18px 16px; border-radius: 16px; }
+  .person { flex-wrap: wrap; gap: 12px; }
+  .person > div { flex-basis: calc(100% - 76px); }
+  .person h3 { font-size: 21px; line-height: 30px; }
+  .avatar { width: 52px; height: 52px; font-size: 19px; }
+  .status { font-size: 14px; }
+  .columns { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .actions { flex-direction: column; align-items: stretch; gap: 8px; }
+  .subtitle { margin-top: 24px; font-size: 20px; line-height: 30px; }
+}

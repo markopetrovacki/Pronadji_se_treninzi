@@ -1,7 +1,7 @@
 """Trajno brisanje naloga."""
 
 from fastapi import HTTPException, status
-from sqlalchemy import delete, exists, func, or_, select
+from sqlalchemy import delete, exists, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from app.models import (
@@ -12,6 +12,7 @@ from app.models import (
     Goal,
     NewsletterSubscriber,
     Notification,
+    Park,
     TemplateExercise,
     TrainerProfile,
     User,
@@ -33,7 +34,8 @@ def delete_account(db: Session, user: User) -> None:
 
     trainer_id = user.trainer_profile.id if user.trainer_profile else 0
     others: set[int] = set()
-    active: set[int] = set()
+    # Ko još sarađuje sa ovim nalogom, i da li je u toj saradnji trener
+    active: dict[int, bool] = {}
     for model in (Collaboration, CollaborationRequest):
         rows = db.execute(
             select(model, TrainerProfile.user_id)
@@ -44,7 +46,7 @@ def delete_account(db: Session, user: User) -> None:
             other = trainer_user_id if item.client_id == user.id else item.client_id
             others.add(other)
             if isinstance(item, Collaboration) and item.ended_at is None:
-                active.add(other)
+                active[other] = item.client_id == user.id
 
     # Ime obrisane osobe ne ostaje u tuđim obaveštenjima
     db.execute(
@@ -53,12 +55,15 @@ def delete_account(db: Session, user: User) -> None:
             Notification.title.endswith(f": {full_name(user)}", autoescape=True),
         )
     )
-    for other in active:
-        account_deleted(db, other)
+    for other, is_trainer in active.items():
+        account_deleted(db, other, is_trainer)
     db.execute(
         delete(Feedback).where(or_(Feedback.user_id == user.id, Feedback.email == user.email))
     )
     db.execute(delete(NewsletterSubscriber).where(NewsletterSubscriber.email == user.email))
+
+    # Park koji je predložio ostaje na mapi, ali bez njegovog imena
+    db.execute(update(Park).where(Park.submitted_by == user.id).values(submitted_name=None))
 
     own_exercises = db.scalars(
         select(Exercise.id).where(Exercise.created_by == user.id, Exercise.is_official.is_(False))

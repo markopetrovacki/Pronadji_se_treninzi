@@ -1,0 +1,16 @@
+.block { padding: 72px 0; }
+.mint { background: var(--mint); }
+.head { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 32px; padding-bottom: 19px; }
+/* Siva linija i crveni početak */
+.head::before, .head::after { content: ''; position: absolute; left: 0; }
+.head::before { bottom: 1px; width: 100%; height: 1px; background: var(--line); }
+.head::after { bottom: 0; width: 126px; height: 3px; background: var(--coral); }
+.head h2 { font-size: 36px; line-height: 53px; }
+.head p { margin-top: 4px; color: var(--muted); font-size: 17px; line-height: 25px; }
+
+@media (max-width: 767px) {
+  .block { padding: 36px 0; }
+  .head { flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 20px; padding-bottom: 14px; }
+  .head h2 { font-size: 28px; line-height: 40px; }
+  .head p { font-size: 16px; line-height: 24px; }
+}

@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="700" height="360" viewBox="0 0 700 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Dekor staza" clip-path="url(#clip0_0_438)">
+<path id="Vector" d="M180 1H520C618.859 1 699 81.141 699 180C699 278.859 618.859 359 520 359H180C81.141 359 1 278.859 1 180C1 81.141 81.141 1 180 1Z" stroke-width="2" stroke="#EBFFEE" stroke-opacity="0.3"/>
+<path id="Vector_2" d="M180 23H520C606.709 23 677 93.2913 677 180C677 266.709 606.709 337 520 337H180C93.2913 337 23 266.709 23 180C23 93.2913 93.2913 23 180 23Z" stroke-width="2" stroke="#EBFFEE" stroke-opacity="0.3"/>
+<path id="Vector_3" d="M180 45H520C594.558 45 655 105.442 655 180C655 254.558 594.558 315 520 315H180C105.442 315 45 254.558 45 180C45 105.442 105.442 45 180 45Z" stroke-width="2" stroke="#EBFFEE" stroke-opacity="0.3"/>
+<path id="Vector_4" d="M180 67H520C582.408 67 633 117.592 633 180C633 242.408 582.408 293 520 293H180C117.592 293 67 242.408 67 180C67 117.592 117.592 67 180 67Z" stroke-width="2" stroke="#EBFFEE" stroke-opacity="0.3"/>
+<path id="Vector_5" d="M180 89H520C570.258 89 611 129.742 611 180C611 230.258 570.258 271 520 271H180C129.742 271 89 230.258 89 180C89 129.742 129.742 89 180 89Z" stroke-width="2" stroke="#EBFFEE" stroke-opacity="0.3"/>
+</g>
+<defs>
+<clipPath id="clip0_0_438">
+<rect width="700" height="360" fill="white"/>
+</clipPath>
+</defs>
+</svg>

@@ -1,0 +1,9 @@
+.chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+.chips button { min-height: 37px; padding: 0 18px; border: 1px solid var(--line); border-radius: 30px; background: #fff; color: var(--muted); font-size: 14px; font-weight: 500; }
+.chips button:hover { border-color: var(--purple); }
+.chips [aria-pressed='true'] { border-color: var(--purple); background: var(--purple); color: #fff; }
+
+@media (max-width: 767px) {
+  .chips { flex-wrap: nowrap; gap: 8px; margin: 0 -16px 16px; padding: 3px 16px; overflow-x: auto; scrollbar-width: none; }
+  .chips button { flex: none; min-height: 44px; font-size: 15px; }
+}

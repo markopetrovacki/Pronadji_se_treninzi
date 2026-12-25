@@ -1,0 +1,34 @@
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 30px; }
+
+.card { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 20px; background: #fff; box-shadow: 0 4px 14px #2519420f; transition: box-shadow 0.15s; }
+.card:hover { box-shadow: 0 12px 28px #25194224; }
+.bySport { border: 1px solid var(--card-line); border-radius: 16px; box-shadow: none; }
+
+.image { position: relative; flex: none; height: 210px; overflow: hidden; background: var(--purple-soft); }
+.bySport .image { height: 220px; }
+.image img { width: 100%; height: 100%; object-fit: cover; }
+.image > .badge { position: absolute; top: 16px; left: 16px; }
+.badge { padding: 4px 12px; border-radius: 30px; color: #fff; font-size: 12px; font-weight: 500; line-height: 18px; }
+
+.body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px 22px 22px; }
+.bySport .body { gap: 10px; }
+.tag { color: var(--purple); font-size: 12px; font-weight: 500; letter-spacing: 0.06em; line-height: 18px; text-transform: uppercase; }
+.body h3 { font-size: 22px; line-height: 1.3; }
+.body h3 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.card:hover h3 { color: var(--purple); }
+.card:has(a:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
+.body h3 a:focus-visible { outline: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--field-muted); font-size: 13px; line-height: 19px; }
+.meta span { display: inline-flex; align-items: center; gap: 5px; }
+.line { width: 100%; padding-bottom: 12px; border-bottom: 1px solid #e8e8e8; }
+.more { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; color: var(--coral); font-size: 15px; font-weight: 500; line-height: 22px; }
+
+@media (max-width: 1199px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+}
+@media (max-width: 767px) {
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .image, .bySport .image { height: 190px; }
+  .body { padding: 16px; }
+  .body h3 { font-size: 20px; }
+}

@@ -65,14 +65,41 @@ class PostCard(BaseModel):
     is_featured: bool
     reading_minutes: int
     published_at: datetime | None
-
-
-class PostOut(PostCard):
-    body: str
     tags: list[str]
 
 
-class EditorPostOut(PostOut):
+class PostList(BaseModel):
+    total: int
+    items: list[PostCard]
+
+
+class PostLink(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    slug: str
+    title: str
+
+
+class AuthorOut(BaseModel):
+    """trainer_id i bio postoje samo ako autor ima objavljen trenerski profil."""
+
+    name: str
+    avatar_url: str | None
+    trainer_id: int | None
+    bio: str | None
+
+
+class PostPage(PostCard):
+    body: str
+    author_details: AuthorOut | None
+    is_saved: bool
+    previous: PostLink | None
+    next: PostLink | None
+    related: list[PostCard]
+
+
+class EditorPostOut(PostCard):
+    body: str
     status: PostStatus
 
 
@@ -97,6 +124,13 @@ class ParkIn(BaseModel):
     equipment_ids: set[int] = Field(default_factory=set, max_length=30)
 
 
+class ParkSuggestion(ParkIn):
+    """Predlog korisnika: može odmah i da oceni park i upiše ime koje se prikazuje."""
+
+    submitted_name: text_field(80) | None = None
+    rating: int | None = Field(None, ge=1, le=5)
+
+
 class ParkOut(BaseModel):
     id: int
     city: str
@@ -108,8 +142,11 @@ class ParkOut(BaseModel):
     has_lighting: bool | None
     description: str | None
     equipment: list[str]
+    images: list[str]
+    submitted_name: str | None
     rating: float | None
     rating_count: int
+    my_rating: int | None = None
     status: ReviewStatus
 
 

@@ -1,0 +1,32 @@
+.head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.head h2 { font-size: 30px; line-height: 44px; }
+.head p { margin-top: 4px; color: var(--muted); font-size: 17px; line-height: 25px; }
+.head > span { flex: none; padding: 6px 14px; border-radius: 17px; background: #fff; color: var(--purple); font-size: 15px; font-weight: 500; line-height: 22px; }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+.week li { padding: 16px 14px; border: 1px solid var(--card-line); border-radius: 14px; background: #ffffff99; }
+.week .training { border-color: var(--purple-light); background: #fff; }
+.week small { display: block; color: var(--muted); font-size: 14px; font-weight: 500; line-height: 21px; text-transform: uppercase; }
+.week strong { display: block; margin: 6px 0; color: var(--muted); font-size: 18px; font-weight: 500; line-height: 27px; overflow-wrap: anywhere; }
+.week .training :is(small, strong) { color: var(--purple); }
+.week span { color: var(--muted); font-size: 13px; line-height: 20px; }
+.note, .warning { margin-top: 20px; padding: 14px 18px; border-radius: 12px; border: 1px solid #bdefd0; background: #fff; font-size: 16px; line-height: 24px; }
+.warning { margin-top: 12px; border-color: transparent; background: var(--partial-soft); color: var(--partial); }
+.form { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 20px 0 12px; }
+.fields { display: flex; gap: 12px; width: 380px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 27px; }
+.actions a { min-height: 49px; font-size: 17px; }
+
+@media (max-width: 1199px) { .week { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); } }
+@media (max-width: 767px) {
+  .head { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .head h2 { font-size: 24px; line-height: 36px; }
+  .head p { font-size: 16px; }
+  .week { grid-template-columns: 1fr; gap: 8px; margin-top: 16px; }
+  .week li { display: grid; grid-template-columns: 44px 1fr; align-items: baseline; padding: 10px 14px; }
+  .week strong { margin: 0; font-size: 17px; }
+  .week span { grid-column: 2; }
+  .fields { width: 100%; }
+  .actions { width: 100%; padding: 0; }
+  .actions > * { width: 100%; }
+}
+@media (max-width: 359px) { .fields { flex-direction: column; } }

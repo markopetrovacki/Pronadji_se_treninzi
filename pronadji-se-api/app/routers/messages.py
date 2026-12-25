@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, status
-from sqlalchemy import and_, exists, func, or_, select, update
+from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from app.dependencies import CurrentUser, DbSession
@@ -97,19 +97,18 @@ def to_conversations_out(db: DbSession, user: User, chats: list[Chat]) -> list[C
             .group_by(Message.conversation_id)
         ).all()
     )
-    active = set(
-        db.scalars(
-            select(Conversation.id).where(
-                Conversation.id.in_(ids),
-                exists().where(
-                    and_(
-                        Collaboration.client_id == Conversation.client_id,
-                        Collaboration.trainer_id == Conversation.trainer_id,
-                        Collaboration.ended_at.is_(None),
-                    )
+    active = dict(
+        db.execute(
+            select(Conversation.id, Collaboration.id)
+            .join(
+                Collaboration,
+                and_(
+                    Collaboration.client_id == Conversation.client_id,
+                    Collaboration.trainer_id == Conversation.trainer_id,
                 ),
             )
-        )
+            .where(Conversation.id.in_(ids), Collaboration.ended_at.is_(None))
+        ).all()
     )
     result = []
     for chat in chats:
@@ -120,8 +119,10 @@ def to_conversations_out(db: DbSession, user: User, chats: list[Chat]) -> list[C
                 i_am_trainer=chat.i_am_trainer,
                 other_name=f"{chat.other.first_name} {chat.other.last_name}".strip(),
                 other_avatar_url=chat.other.profile.avatar_url,
-                collaboration_active=chat.conversation.id in active,
+                trainer_id=chat.conversation.trainer_id,
+                collaboration_id=active.get(chat.conversation.id),
                 last_message=message.body[:120] if message else None,
+                last_message_mine=message is not None and message.sender_id == user.id,
                 last_message_at=message.created_at if message else None,
                 unread_count=unread.get(chat.conversation.id, 0),
                 can_send=chat.can_send,
@@ -237,7 +238,7 @@ def send_message(
     db.commit()
     settings = db.get(NotificationSettings, chat.other.id)
     if not already_waiting and chat.other.email_verified_at and settings and settings.new_message:
-        tasks.add_task(emails.send_email, *emails.new_message_email(chat.other))
+        tasks.add_task(emails.send_email, *emails.new_message_email(chat.other, chat.i_am_trainer))
     return to_message_out(message, user)
 
 

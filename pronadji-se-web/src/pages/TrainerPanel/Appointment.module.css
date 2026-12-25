@@ -1,0 +1,18 @@
+.details { display: flex; flex-direction: column; gap: 16px; }
+.person { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.person h3 { flex: 1; min-width: 0; font-size: 20px; line-height: 30px; overflow-wrap: anywhere; }
+.avatar { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--purple-soft); color: var(--purple); font-size: 17px; font-weight: 500; }
+.details ul { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid #e8e8e8; }
+.details li { display: flex; align-items: flex-start; gap: 10px; font-size: 16px; line-height: 24px; overflow-wrap: anywhere; }
+.details li img { flex: none; margin-top: 4px; }
+.note { padding: 10px 14px; border-radius: 10px; background: var(--partial-soft); color: var(--partial); font-size: 15px; line-height: 22px; }
+.buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.buttons :global(.button) { min-height: 46px; }
+.link { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; padding: 8px 0; color: var(--purple); font-size: 16px; font-weight: 500; }
+.link:hover { text-decoration: underline; }
+
+.status { flex: none; padding: 3px 12px; border-radius: 12px; font-size: 13px; font-weight: 500; line-height: 20px; }
+.confirmed { background: var(--mint); color: #15703c; }
+.pending { background: #fff4cc; color: #735400; }
+.done { background: var(--purple-soft); color: var(--purple); }
+.cancelled { background: var(--missed-soft); color: var(--error); }

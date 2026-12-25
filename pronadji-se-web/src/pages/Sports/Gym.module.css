@@ -1,0 +1,28 @@
+/* Priče idu do ivica ekrana, a tekst ostaje poravnat sa sadržajem */
+.stories { --side: calc((100vw - 1170px) / 2); display: flex; flex-direction: column; gap: 16px; margin: 0 calc(50% - 50vw); }
+.stories > li { position: relative; display: grid; grid-template-columns: 1fr 560px; min-height: 320px; border-block: 1px solid #e8e8e8; overflow: hidden; }
+.stories > li > img { position: absolute; top: 0; right: 0; width: 560px; height: 100%; object-fit: cover; }
+.stories > li > div { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 16px; padding: 40px 80px 40px var(--side); }
+.stories > li:nth-child(even) { grid-template-columns: 560px 1fr; }
+.stories > li:nth-child(even) > img { right: auto; left: 0; }
+.stories > li:nth-child(even) > div { grid-column: 2; padding: 40px var(--side) 40px 80px; }
+.stories h3 { font-size: 40px; line-height: 59px; }
+.stories p:not(.number) { color: var(--muted); font-size: 17px; line-height: 1.55; }
+.number { display: flex; align-items: center; gap: 12px; color: var(--purple); font-size: 14px; font-weight: 500; }
+.number span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--purple-soft); font-size: 16px; }
+
+@media (max-width: 1240px) {
+  .stories { --side: 32px; }
+  .stories > li, .stories > li:nth-child(even) { grid-template-columns: 1fr 1fr; }
+  .stories > li > img { width: 50%; }
+  .stories > li > div, .stories > li:nth-child(even) > div { padding: 32px; }
+  .stories h3 { font-size: 30px; line-height: 44px; }
+}
+@media (max-width: 767px) {
+  .stories { gap: 20px; margin: 0; }
+  .stories > li, .stories > li:nth-child(even) { display: block; min-height: 0; border: 1px solid #e8e8e8; border-radius: 16px; }
+  .stories > li > img { position: static; width: 100%; height: 190px; }
+  .stories > li > div, .stories > li:nth-child(even) > div { gap: 10px; padding: 16px; }
+  .stories h3 { font-size: 24px; line-height: 36px; }
+  .number span { width: 36px; height: 36px; }
+}

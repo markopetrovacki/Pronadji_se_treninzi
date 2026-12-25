@@ -17,8 +17,12 @@ class ConversationOut(BaseModel):
     i_am_trainer: bool
     other_name: str
     other_avatar_url: str | None
-    collaboration_active: bool
+    # Za link ka profilu trenera
+    trainer_id: int
+    # Prazno kada saradnja više ne traje
+    collaboration_id: int | None
     last_message: str | None
+    last_message_mine: bool
     last_message_at: datetime | None
     unread_count: int
     can_send: bool
@@ -49,10 +53,12 @@ class NotificationOut(BaseModel):
 
 
 class UnreadOut(BaseModel):
-    """Brojevi za oznake pored Poruke i Obaveštenja u meniju."""
+    """Brojevi za oznake u meniju. Trener ima odvojene brojeve za svoj panel."""
 
     messages: int
     notifications: int
+    trainer_messages: int
+    trainer_notifications: int
 
 
 class SettingsOut(BaseModel):

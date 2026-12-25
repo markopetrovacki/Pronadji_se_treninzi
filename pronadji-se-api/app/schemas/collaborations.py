@@ -1,6 +1,7 @@
 """Oblik podataka za zahteve i saradnju."""
 
-from datetime import datetime
+import enum
+from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -41,11 +42,30 @@ class ClientRequestOut(BaseModel):
     id: int
     trainer_id: int
     trainer_name: str
+    trainer_avatar_url: str | None
+    trainer_city: str | None
     message: str
+    goal: GoalType
+    days_per_week: int
+    mode: WorkMode
+    shared: list[SharingScope]
     status: RequestStatus
     trainer_reply: str | None
     created_at: datetime
+    # Kada je trener prvi put otvorio zahtev
+    seen_at: datetime | None
     responded_at: datetime | None
+    # Popunjeno samo za prihvaćen zahtev
+    collaboration_id: int | None
+    collaboration_ended_at: datetime | None
+
+
+class RequestShareUpdate(BaseModel):
+    """`share` je cela nova lista onoga što će trener videti ako prihvati."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    share: set[SharingScope]
 
 
 class TrainerRequestOut(BaseModel):
@@ -67,6 +87,8 @@ class TrainerRequestOut(BaseModel):
     trainer_reply: str | None
     created_at: datetime
     seen_at: datetime | None
+    # Popunjeno samo dok saradnja iz ovog zahteva traje
+    collaboration_id: int | None
 
 
 class CollaborationOut(BaseModel):
@@ -107,6 +129,36 @@ class FormerClient(BaseModel):
     started_at: datetime
     ended_at: datetime
     note_count: int
+
+
+class Attention(str, enum.Enum):
+    """Zašto klijent traži pažnju."""
+
+    inactive = "inactive"
+    nothing_planned = "nothing_planned"
+
+
+class ClientListItem(ClientCard):
+    """Klijent u listi, sa onim što treneru treba da vidi kome da se javi."""
+
+    last_training_on: date | None
+    next_workout_on: date | None
+    next_appointment_at: datetime | None
+    workouts_30_days: int
+    # Prazno ako nema cilja ili ga klijent nije podelio
+    progress_pct: int | None
+    attention: list[Attention]
+
+
+class PanelSummary(BaseModel):
+    """Brojke za meni i pregled trenera."""
+
+    clients: int
+    # Od početka ovog meseca
+    new_clients: int
+    pending: int
+    accepted: int
+    rejected: int
 
 
 class ClientPage(ClientCard):

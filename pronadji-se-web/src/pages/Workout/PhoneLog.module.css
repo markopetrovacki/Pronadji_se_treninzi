@@ -1,0 +1,58 @@
+.page { min-height: 100dvh; background: var(--page-soft); }
+.progress { padding: 14px 16px; background: #fff; }
+.progress p { display: flex; justify-content: space-between; font-size: 16px; font-weight: 500; line-height: 24px; }
+.progress strong { color: #215b37; font-weight: 500; }
+.progress div { display: flex; gap: 3px; margin-top: 8px; }
+.progress span { flex: 1; min-width: 1px; height: 8px; border-radius: 3px; background: #e6def7; }
+.progress .full { background: #215b37; }
+.content { display: flex; flex-direction: column; gap: 14px; padding: 16px 16px 32px; }
+
+.current { padding: 18px 16px; border-radius: 18px; background: #fff; }
+.current > small { color: var(--purple); font-size: 14px; font-weight: 500; line-height: 21px; }
+.current h2 { font-size: 26px; line-height: 38px; overflow-wrap: anywhere; }
+.current > p { color: var(--muted); font-size: 15px; line-height: 22px; }
+.current .note { margin-top: 4px; color: var(--ink); overflow-wrap: anywhere; }
+.current :global(.button), .footer :global(.button) { width: 100%; min-height: 49px; font-size: 17px; }
+.current > :global(.button) { margin-top: 12px; }
+.current .ready { margin-top: 16px; }
+
+.sets { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 8px; margin-top: 16px; }
+.tile { padding: 8px 4px; border: 2px solid transparent; border-radius: 12px; background: var(--page-soft); text-align: center; }
+.tile small { display: block; color: var(--muted); font-size: 13px; line-height: 19px; }
+.tile strong { font-size: 20px; font-weight: 500; line-height: 30px; }
+.done { background: var(--done-soft); color: #215b37; }
+.below { background: var(--partial-soft); color: var(--partial); }
+.active { border-color: var(--purple); }
+.active:not(.done, .below) { background: var(--purple-soft); color: var(--purple); }
+
+.entry { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 16px; }
+.question { font-size: 16px; font-weight: 500; line-height: 24px; }
+.counter, .small { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+.counter button, .small button { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--purple-soft); color: var(--purple); font-size: 32px; font-weight: 500; touch-action: manipulation; }
+.counter button:active, .small button:active { background: var(--purple-light); }
+.counter label { flex: 1; min-width: 0; }
+.counter input { width: 100%; height: 88px; padding: 0; border: 0; border-radius: 12px; background: none; font-size: 64px; font-weight: 500; text-align: center; }
+.small button { width: 48px; height: 48px; font-size: 24px; }
+.small label { display: flex; align-items: baseline; justify-content: center; gap: 6px; }
+.small input { width: 96px; height: 48px; padding: 0; border: 0; background: none; font-size: 26px; font-weight: 500; text-align: center; }
+.small input::placeholder { color: var(--field-muted); font-size: 18px; opacity: 1; }
+.small span { color: var(--muted); font-size: 16px; }
+.before { color: var(--muted); font-size: 14px; line-height: 21px; }
+.addSecond { width: 100%; min-height: 46px; border: 1px solid var(--field-line); border-radius: 23px; color: var(--purple); font-size: 15px; font-weight: 500; }
+.error { color: var(--error); font-size: 14px; line-height: 21px; }
+.undo { min-height: 44px; color: var(--muted); font-size: 15px; font-weight: 500; }
+
+.next { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 16px; background: var(--mint); }
+.next small { color: #215b37; font-size: 14px; font-weight: 500; line-height: 21px; }
+.next strong { font-size: 24px; font-weight: 500; line-height: 36px; overflow-wrap: anywhere; }
+.next p { font-size: 15px; line-height: 22px; }
+
+.title { font-size: 18px; line-height: 27px; }
+.others { display: flex; flex-direction: column; gap: 14px; }
+.row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 12px 14px; border-radius: 14px; background: #fff; text-align: left; }
+.state { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--purple-soft); }
+.stateDone { background: #215b37; }
+.otherText { flex: 1; min-width: 0; }
+.otherText strong { display: block; font-size: 17px; font-weight: 500; line-height: 25px; overflow-wrap: anywhere; }
+.otherText small { color: var(--muted); font-size: 14px; line-height: 21px; }
+.footer { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 4px; }

@@ -16,9 +16,13 @@ export const saveMeasurement = (data, id) =>
 export const deleteMeasurement = (id) => api(`/measurements/${id}`, { method: 'DELETE' })
 
 /** Bez ove saglasnosti backend ne čuva telesne podatke. */
-export const hasBodyConsent = async () =>
-  (await api('/consents')).some((consent) => consent.type === 'body_data')
+export const getBodyConsent = async () =>
+  (await api('/consents')).find((consent) => consent.type === 'body_data') ?? null
+export const hasBodyConsent = async () => (await getBodyConsent()) !== null
 export const grantBodyConsent = () => api('/consents/body-data', { method: 'PUT' })
+/** Uz saglasnost se trajno brišu i svi telesni podaci. */
+export const withdrawBodyConsent = () =>
+  api('/consents/body-data?delete_measurements=true', { method: 'DELETE' })
 
 // ---------- CILJEVI ----------
 

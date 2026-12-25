@@ -1,0 +1,37 @@
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) 380px; align-items: start; gap: 24px; }
+.columns aside { display: flex; flex-direction: column; gap: 24px; }
+.columns aside > section { padding: 24px; }
+.columns aside h2 { font-size: 20px; line-height: 30px; }
+.columns form h2:not(:first-child) { padding-top: 20px; border-top: 1px solid var(--card-line); }
+.muted { color: var(--muted); font-size: 15px; line-height: 22px; }
+.publish { display: flex; flex-direction: column; gap: 10px; }
+.publish p { font-size: 16px; line-height: 24px; }
+.publish button { min-height: 46px; margin-top: 6px; }
+.saved { display: flex; align-items: center; gap: 8px; margin-right: auto; color: #15703c; font-size: 16px; font-weight: 500; }
+.wide { width: 100%; min-height: 46px; margin-top: 12px; }
+
+.hours { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.hours li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px 10px; padding: 10px; border-radius: 12px; background: var(--page-soft); }
+.hours select { grid-column: 1 / 3; }
+.hours button { grid-area: 1 / 3; justify-self: end; width: 44px; }
+.hours select, .hours input { width: 100%; min-width: 0; height: 44px; padding: 0 8px; border: 1px solid var(--field-line); border-radius: 10px; background: #fff; font-size: 16px; }
+.hours button { height: 44px; color: var(--error); font-size: 22px; }
+
+.certificates li { display: flex; flex-direction: column; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--card-line); }
+.certificates strong { font-size: 16px; font-weight: 500; line-height: 24px; overflow-wrap: anywhere; }
+.certificates span { color: var(--muted); font-size: 14px; line-height: 21px; }
+.certificates small { margin-top: 6px; padding: 2px 10px; border-radius: 10px; font-size: 13px; line-height: 20px; }
+.pending { background: var(--partial-soft); color: var(--partial); }
+.approved { background: var(--mint); color: #15703c; }
+.rejected { background: #feeceb; color: var(--error); }
+.certificates + form { margin-top: 16px; }
+
+@media (max-width: 1199px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+  .columns aside { order: -1; }
+}
+@media (max-width: 767px) {
+  .columns, .columns aside { gap: 14px; }
+  .columns aside > section { padding: 20px 16px; }
+  .wide, .publish button { min-height: 49px; font-size: 17px; }
+}

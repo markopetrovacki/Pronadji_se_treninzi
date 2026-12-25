@@ -1,0 +1,17 @@
+.finish { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.check { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: #215b37; }
+.finish h2 { color: var(--purple); font-size: 30px; line-height: 44px; text-align: center; }
+.finish > p { color: var(--muted); font-size: 17px; line-height: 25px; text-align: center; }
+.finish > ul { display: flex; gap: 10px; width: 100%; }
+.finish > ul li { flex: 1; padding: 14px 6px; border-radius: 14px; background: var(--page-soft); color: var(--muted); font-size: 14px; line-height: 21px; text-align: center; }
+.finish > ul strong { display: block; color: var(--purple); font-size: 22px; font-weight: 500; line-height: 32px; }
+.card { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+.card fieldset > div { flex-wrap: nowrap; }
+.card fieldset label { flex: 1; text-align: center; }
+.finish > :global(.button) { width: 100%; min-height: 49px; font-size: 17px; }
+
+@media (max-width: 767px) {
+  .finish { min-height: 100dvh; padding: 24px 16px 32px; background: var(--page-soft); }
+  .finish > ul li { background: #fff; }
+  .card { padding: 18px 16px; border-radius: 18px; background: #fff; }
+}

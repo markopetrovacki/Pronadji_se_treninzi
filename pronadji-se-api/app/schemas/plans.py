@@ -65,6 +65,15 @@ class PlanUpdate(BaseModel):
     status: PlanStatus = None
 
 
+class RunningPlanCreate(BaseModel):
+    """Plan „Od kauča do 5 km“. Dani: 1 = ponedeljak, 7 = nedelja."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    starts_on: PlanDate
+    weekdays: set[Annotated[int, Field(ge=1, le=7)]] = Field(min_length=3, max_length=3)
+
+
 class PlanOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -130,6 +139,13 @@ class SetDone(BaseModel):
     weight_kg: SetWeight | None = None
     seconds: Seconds | None = None
     distance_m: DistanceM | None = None
+
+
+class PreviousExercise(BaseModel):
+    """Urađene serije iz prethodnog treninga sa istom vežbom."""
+
+    exercise_id: int
+    sets: list[SetDone]
 
 
 class WorkoutFinish(BaseModel):

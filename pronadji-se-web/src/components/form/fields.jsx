@@ -105,7 +105,7 @@ export function NumberField(props) {
 
 /**
  * Izbor u obliku dugmića. options: [{ value, label }]
- * single: može samo jedna opcija; selected: šta je unapred izabrano
+ * single: može samo jedna opcija; selected: šta je unapred izabrano (kad nije single, lista)
  */
 export function Choices({ label, name, options, single, selected, help, error }) {
   const id = useId()
@@ -119,7 +119,7 @@ export function Choices({ label, name, options, single, selected, help, error })
               type={single ? 'radio' : 'checkbox'}
               name={name}
               value={option.value}
-              defaultChecked={selected === option.value}
+              defaultChecked={[selected].flat().includes(option.value)}
               aria-describedby={error || help ? `${id}-info` : undefined}
             />
             <span>{option.label}</span>

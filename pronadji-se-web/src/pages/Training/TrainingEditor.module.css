@@ -1,0 +1,86 @@
+.editor { min-width: 0; margin: 0 0 16px; padding: 0; border: 0; }
+.basics { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 16px; align-items: start; }
+.select { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.select label { font-size: 14px; font-weight: 500; line-height: 21px; }
+.select select { appearance: none; width: 100%; height: 48px; padding: 0 38px 0 14px; border: 1px solid var(--field-line); border-radius: 10px; background: #fff url('/ikone/strelica-ljubicasta.svg') no-repeat right 14px center / 16px; font-size: 16px; opacity: 1; }
+.noteField { margin-top: 16px; }
+.noteField textarea { min-height: 72px; }
+
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; margin: 22px 0 10px; }
+.head h3 { font-size: 17px; line-height: 25px; }
+.head p { color: var(--gray); font-size: 13px; }
+.exercises { display: flex; flex-direction: column; gap: 10px; }
+.exercise { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 14px; background: var(--page-soft); }
+
+.info { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 184px; }
+.info h4 { display: flex; gap: 8px; margin: 0; font-size: 15px; font-weight: 500; line-height: 22px; overflow-wrap: anywhere; }
+.info h4 span { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #fff; color: var(--purple); font-size: 11px; }
+.rest { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+.rest select { height: 32px; padding: 0 4px; border: 1px solid #ddd6ea; border-radius: 8px; background: #fff; font-size: 14px; }
+.exerciseNote { width: 100%; height: 34px; padding: 0 8px; border: 1px solid #ddd6ea; border-radius: 8px; background: #fff; font-size: 13px; }
+.textButton { padding: 6px 0; color: var(--planned-dot); font-size: 13px; font-weight: 500; }
+
+.sets { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.sets li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 7px; border: 1px solid #ddd6ea; border-radius: 12px; background: #fff; }
+.sets strong { color: var(--purple); font-size: 11px; font-weight: 700; line-height: 16px; }
+.sets label { display: flex; align-items: center; gap: 3px; width: 74px; height: 32px; padding-right: 6px; border: 1px solid #ddd6ea; border-radius: 8px; background: #fff; cursor: text; }
+.sets label:focus-within { border-color: var(--purple); box-shadow: inset 0 0 0 1px var(--purple); }
+.sets input { flex: 1; width: 100%; min-width: 0; height: 100%; padding: 0 0 0 6px; border: 0; outline: 0; background: none; font-size: 15px; font-weight: 700; text-align: center; }
+.sets input::placeholder { color: var(--field-muted); font-weight: 400; opacity: 1; }
+.sets label span { color: var(--field-muted); font-size: 11px; }
+.sets .invalid { border-color: var(--error); background: #fff7f6; box-shadow: inset 0 0 0 1px var(--error); }
+.removeSet { position: absolute; top: 1px; right: 1px; width: 24px; height: 24px; border-radius: 50%; color: var(--field-muted); font-size: 17px; line-height: 1; }
+.removeSet:hover { background: var(--missed-soft); color: var(--error); }
+.sets .addSet { padding: 0; border: 1px dashed var(--planned-dot); background: none; }
+.addSet button { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 56px; height: 100%; min-height: 100px; color: var(--purple); font-size: 11px; }
+.addSet button span { font-size: 20px; font-weight: 500; line-height: 28px; }
+
+.summary { flex: none; width: 116px; color: var(--muted); font-size: 12px; line-height: 19px; }
+.summary strong { display: block; color: var(--ink); font-size: 16px; font-weight: 700; line-height: 24px; }
+.summary div { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+.summary button { min-width: 28px; height: 28px; border-radius: 8px; color: var(--purple); font-size: 14px; font-weight: 500; }
+.summary button:hover:not(:disabled) { background: #fff; }
+.summary button:disabled { color: var(--line); cursor: default; }
+.summary .remove { padding: 0 4px; color: var(--error); font-size: 13px; }
+
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; color: var(--muted); font-size: 13px; }
+.addExercise { min-height: 44px; padding: 0 18px; border: 1px dashed var(--planned-dot); border-radius: 12px; color: var(--purple); font-size: 15px; font-weight: 500; }
+.addExercise:hover { background: var(--purple-soft); }
+.save { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.save button { min-height: 46px; }
+
+@media (max-width: 1199px) {
+  .basics { grid-template-columns: 1fr 1fr; }
+  .exercise { flex-wrap: wrap; }
+  .info { flex: 1; width: auto; }
+  .sets { order: 3; flex-basis: 100%; }
+  .summary { width: auto; text-align: right; }
+  .summary div { justify-content: flex-end; }
+}
+@media (max-width: 767px) {
+  .rest select, .exerciseNote { height: 44px; font-size: 16px; }
+  .textButton { min-height: 44px; font-size: 15px; }
+  .info { flex-basis: 100%; }
+  .info h4 { font-size: 18px; line-height: 26px; }
+  .info h4 span { width: 26px; height: 26px; font-size: 13px; }
+  /* Svaka serija je jedan red, da polja budu dovoljno velika za prst */
+  .sets { flex-direction: column; order: 0; }
+  .sets li { flex-direction: row; padding: 6px 6px 6px 12px; }
+  .sets strong { flex: none; width: 52px; font-size: 13px; }
+  .sets label { flex: 1; width: auto; min-width: 0; height: 44px; padding-right: 10px; }
+  .sets input { font-size: 18px; }
+  .sets label span { font-size: 13px; }
+  .removeSet { position: static; flex: none; width: 36px; height: 44px; font-size: 22px; }
+  .sets li:only-of-type { padding-right: 12px; }
+  .addSet button { flex-direction: row; gap: 6px; width: 100%; min-height: 44px; font-size: 15px; }
+  .sets .addSet { padding: 0; }
+  .summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; width: 100%; font-size: 14px; text-align: left; }
+  .summary strong { order: -1; }
+  .summary div { flex-basis: 100%; justify-content: space-between; }
+  .summary button { min-width: 48px; height: 44px; background: #fff; font-size: 18px; }
+  .summary .remove { margin-left: auto; padding: 0 14px; font-size: 15px; }
+  .addExercise { width: 100%; min-height: 49px; font-size: 17px; }
+  .save { flex-direction: column-reverse; }
+  .save button { min-height: 49px; font-size: 17px; }
+}
+@media (max-width: 479px) { .basics { grid-template-columns: 1fr; } }

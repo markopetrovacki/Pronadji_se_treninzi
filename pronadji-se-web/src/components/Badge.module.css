@@ -1,0 +1,2 @@
+.badge { flex: none; display: inline-grid; place-items: center; position: relative; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #c62828; color: #fff; font-size: 12px; font-weight: 500; line-height: 20px; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

@@ -21,6 +21,18 @@
   --field-muted: #6b6672;
   --error: #b3261e;
   --header-height: 80px;
+
+  /* Status treninga: tekst, tačka i pozadina */
+  --done: #1e9e55;
+  --done-dot: #2ecc71;
+  --done-soft: #ebffee;
+  --planned-dot: #7a5bc4;
+  --missed: #c92e3d;
+  --missed-soft: #ffecec;
+  --partial: #6b4a00;
+  --partial-soft: #fff4dc;
+  --card-line: #ece8f3;
+  --card-shadow: 0 4px 16px #4f388a0f;
 }
 
 *,
@@ -107,6 +119,10 @@ img {
 .button:hover { filter: brightness(0.93); }
 .button:disabled { opacity: 0.6; cursor: default; }
 .button-coral { background: var(--coral); color: #fff; }
+.button-purple { background: var(--purple); color: #fff; }
+.button-green { background: #1e9e55; color: #fff; }
+.button-outline { border-color: var(--purple); background: #fff; color: var(--purple); }
+.button-small { padding: 7px 16px; font-size: 15px; }
 .button-light { border-color: #fff; color: #fff; }
 .button-light:hover { background: #ffffff1f; filter: none; }
 .button-dark { border-color: var(--ink); color: var(--ink); padding: 8px 24px; font-size: 14px; }

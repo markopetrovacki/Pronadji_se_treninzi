@@ -1,0 +1,33 @@
+.schedule { margin-top: 24px; padding: 18px 20px; border: 1px solid #bdefd0; border-radius: 14px; background: var(--mint); }
+.schedule h3 { font-size: 18px; line-height: 27px; }
+.schedule > p { color: var(--muted); font-size: 14px; line-height: 21px; }
+.settings { display: flex; flex-wrap: wrap; gap: 14px 24px; margin: 14px 0; }
+.label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; line-height: 21px; }
+.days { display: flex; gap: 6px; }
+.days button { width: 44px; height: 40px; border: 1px solid #ddd6ea; border-radius: 10px; background: #fff; font-size: 14px; }
+.repeat { display: flex; gap: 4px; padding: 3px; border: 1px solid #ddd6ea; border-radius: 10px; background: #fff; }
+.repeat button { height: 32px; padding: 0 12px; border-radius: 8px; font-size: 14px; }
+.schedule [aria-pressed='true'] { border-color: var(--purple); background: var(--purple); color: #fff; font-weight: 500; }
+.fields { display: grid; grid-template-columns: repeat(3, minmax(0, 200px)); gap: 14px; align-items: end; }
+.schedule .count { margin-top: 14px; color: var(--ink); font-weight: 500; }
+.terms { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.terms li { padding: 4px 10px; border-radius: 12px; background: #fff; color: var(--purple); font-size: 13px; font-weight: 500; line-height: 19px; }
+.terms .rest { color: var(--muted); }
+.busy { margin: 8px 0; }
+.busy::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--coral); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
+.actions p { color: var(--muted); font-size: 13px; line-height: 19px; }
+.actions button { min-height: 44px; }
+.schedule .added { margin-top: 14px; padding: 12px 16px; border-radius: 10px; background: #fff; color: #15703c; font-size: 15px; }
+.added a { color: var(--purple); font-weight: 500; text-decoration: underline; }
+
+@media (max-width: 767px) {
+  .schedule { padding: 16px 12px; }
+  .settings > div { width: 100%; }
+  .days { gap: 4px; }
+  .days button { flex: 1; width: auto; min-width: 0; height: 44px; }
+  .repeat button { flex: 1; height: 40px; padding: 0 4px; }
+  .fields { grid-template-columns: 1fr 1fr; }
+  .actions button { width: 100%; min-height: 49px; font-size: 17px; }
+}
+@media (max-width: 479px) { .fields { grid-template-columns: 1fr; } }

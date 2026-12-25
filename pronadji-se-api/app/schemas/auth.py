@@ -37,6 +37,13 @@ class UserOut(BaseModel):
     email_verified: bool
 
 
+class SecurityOut(BaseModel):
+    """Kako korisnik može da se prijavi."""
+
+    has_password: bool
+    google_connected: bool
+
+
 class TokenIn(BaseModel):
     token: str = Field(max_length=2000)
 

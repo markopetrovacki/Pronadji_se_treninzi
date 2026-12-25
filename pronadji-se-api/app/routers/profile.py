@@ -1,11 +1,11 @@
 """Moj profil, gradovi i saglasnost za telesne podatke."""
 
 from fastapi import APIRouter, HTTPException, status
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 
 from app.dependencies import CurrentUser, DbSession
-from app.models import BodyMeasurement, City, Consent, ConsentType, User
+from app.models import BodyMeasurement, City, CollaborationRequest, Consent, ConsentType, User
 from app.schemas.profile import CityOut, ConsentOut, ProfileOut, ProfileUpdate
 from app.services.consents import grant_consent, withdraw_consent
 from app.services.goals import delete_body_goals
@@ -78,10 +78,17 @@ def grant_body_data(user: CurrentUser, db: DbSession) -> ConsentOut:
 def withdraw_body_data(
     user: CurrentUser, db: DbSession, delete_measurements: bool = False
 ) -> None:
-    """Povlači saglasnost. Uz delete_measurements=true trajno briše i merenja i telesne ciljeve."""
+    """Povlači saglasnost. Uz delete_measurements=true trajno briše i sve telesne podatke:
+    merenja, telesne ciljeve, visinu i povrede upisane u zahteve trenerima."""
     withdraw_consent(db, user.id, ConsentType.body_data)
     revoke_body_scopes(db, user.id)
     if delete_measurements:
         db.execute(delete(BodyMeasurement).where(BodyMeasurement.user_id == user.id))
         delete_body_goals(db, user.id)
+        user.profile.height_cm = None
+        db.execute(
+            update(CollaborationRequest)
+            .where(CollaborationRequest.client_id == user.id)
+            .values(injuries=None)
+        )
     db.commit()

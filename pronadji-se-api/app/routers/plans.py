@@ -20,8 +20,11 @@ from app.schemas.plans import (
     PlanDate,
     PlanOut,
     PlanUpdate,
+    PreviousExercise,
+    RunningPlanCreate,
     SetDone,
     WeekOut,
+    WorkoutCard,
     WorkoutContent,
     WorkoutCreate,
     WorkoutFinish,
@@ -30,6 +33,7 @@ from app.schemas.plans import (
 )
 from app.services import plans as service
 from app.services.plans import PlanAccess, to_workout_out
+from app.services.running_plan import create_running_plan
 
 router = APIRouter(tags=["Moj plan"])
 trainer_router = APIRouter(prefix="/trainer/clients/{collaboration_id}", tags=["Plan klijenta"])
@@ -103,6 +107,13 @@ def add_shared_routes(router: APIRouter, get_access) -> None:
         """Sedmica u kojoj je izabrani dan. Bez datuma vraća tekuću."""
         return service.get_week(db, access, day or service.today())
 
+    @router.get("/workouts")
+    def list_workouts(
+        first: PlanDate, last: PlanDate, access: Access, db: DbSession
+    ) -> list[WorkoutCard]:
+        """Svi treninzi u periodu, na primer za jedan mesec."""
+        return service.list_workouts(db, access, first, last)
+
     @router.post("/workouts", status_code=status.HTTP_201_CREATED)
     def create_workout(data: WorkoutCreate, access: Access, db: DbSession) -> WorkoutOut:
         return to_workout_out(service.create_workout(db, access, data))
@@ -135,6 +146,12 @@ add_shared_routes(trainer_router, trainer_access)
 # ---------- SAMO KORISNIK ----------
 
 
+@router.post("/plans/running", status_code=status.HTTP_201_CREATED)
+def start_running_plan(data: RunningPlanCreate, access: OwnAccess, db: DbSession) -> PlanOut:
+    """Pravi aktivan plan „Od kauča do 5 km“ i svih 24 treninga."""
+    return create_running_plan(db, access, data)
+
+
 @router.delete("/plans/{plan_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_plan(plan_id: int, access: OwnAccess, db: DbSession) -> None:
     """Nezapočeti treninzi se brišu, a urađeni ostaju."""
@@ -155,8 +172,23 @@ def save_set(
 
 @router.delete("/workouts/{workout_id}/sets/{set_id}")
 def clear_set(workout_id: int, set_id: int, access: OwnAccess, db: DbSession) -> WorkoutOut:
-    """Briše samo upis urađenog. Planirana serija ostaje."""
+    """Briše upis urađenog. Planirana serija ostaje, a dodatna nestaje."""
     return to_workout_out(service.save_set(db, access, workout_id, set_id, None))
+
+
+@router.post(
+    "/workouts/{workout_id}/exercises/{item_id}/sets", status_code=status.HTTP_201_CREATED
+)
+def add_set(
+    workout_id: int, item_id: int, data: SetDone, access: OwnAccess, db: DbSession
+) -> WorkoutOut:
+    """Serija preko plana."""
+    return to_workout_out(service.add_set(db, access, workout_id, item_id, data))
+
+
+@router.get("/workouts/{workout_id}/previous")
+def get_previous(workout_id: int, access: OwnAccess, db: DbSession) -> list[PreviousExercise]:
+    return service.get_previous(db, access, workout_id)
 
 
 @router.post("/workouts/{workout_id}/finish")

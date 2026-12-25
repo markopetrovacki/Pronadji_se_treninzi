@@ -1,0 +1,68 @@
+.hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin: 28px 0 12px; padding: 44px 56px; border-radius: 20px; background: linear-gradient(90deg, #393939, var(--purple)); color: #fff; }
+.path { color: #e8dff9; font-size: 15px; line-height: 22px; }
+.path a:hover { text-decoration: underline; }
+.hero h1 { margin: 12px 0; font-size: 64px; font-weight: 700; line-height: 95px; }
+.hero p:not(.path) { max-width: 620px; color: #f4eef9; font-size: 18px; line-height: 27px; }
+.hero ul { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.hero li { padding: 4px 12px; border-radius: 20px; background: #fff; color: var(--purple); font-size: 13px; font-weight: 500; line-height: 19px; }
+.actions { flex: none; display: flex; gap: 12px; }
+.actions a, .links a { min-height: 46px; font-size: 15px; }
+.empty { padding: 56px 0; text-align: center; }
+.empty p { margin-top: 8px; color: var(--muted); font-size: 17px; }
+
+.mapSection { padding: 32px 0 48px; scroll-margin-top: var(--header-height); }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 20px; }
+.head h2 { font-size: 30px; line-height: 44px; }
+.head p { margin-top: 4px; color: var(--muted); font-size: 15px; line-height: 22px; }
+.cities { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.cities button { min-height: 34px; padding: 0 14px; border: 1px solid #ddd6ea; border-radius: 17px; background: #fff; font-size: 14px; }
+.cities button:hover { border-color: var(--purple); }
+.cities [aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 500; }
+.map { display: grid; grid-template-columns: 560px minmax(0, 1fr); gap: 24px; }
+
+.selected { display: flex; flex-direction: column; gap: 14px; padding: 20px; border: 1px solid var(--card-line); border-radius: 20px; box-shadow: var(--card-shadow); }
+.small { color: var(--field-muted); font-size: 12px; font-weight: 500; text-transform: uppercase; }
+.photo, .noPhoto { width: 100%; height: 280px; border-radius: 14px; object-fit: cover; }
+.noPhoto { display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--purple-soft); color: var(--purple); font-size: 15px; }
+.title { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.title h3 { font-size: 22px; line-height: 32px; }
+.title div p { color: var(--field-muted); font-size: 14px; line-height: 21px; }
+.rating { flex: none; }
+.rating span { display: flex; align-items: center; gap: 8px; }
+.rating strong { font-size: 15px; font-weight: 700; }
+.rating small { display: block; margin-top: 2px; color: var(--field-muted); font-size: 12px; line-height: 18px; }
+.features { display: flex; flex-wrap: wrap; gap: 6px; }
+.features li { padding: 4px 10px; border-radius: 12px; background: var(--page-soft); color: var(--muted); font-size: 13px; font-weight: 500; line-height: 19px; }
+.description { color: var(--muted); font-size: 15px; line-height: 22px; white-space: pre-line; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; }
+.own { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--card-line); color: var(--muted); font-size: 14px; line-height: 21px; }
+.own a { color: var(--purple); font-weight: 500; text-decoration: underline; }
+.stars { display: inline-flex; }
+.stars button { display: grid; place-items: center; width: 34px; height: 40px; }
+.stars img { filter: grayscale(1); opacity: 0.4; }
+.stars [data-full='true'] img, .stars button:hover img { filter: none; opacity: 1; }
+
+@media (max-width: 1199px) {
+  .hero { flex-direction: column; align-items: flex-start; }
+  .map { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .head { flex-direction: column; align-items: flex-start; }
+  .cities { justify-content: flex-start; }
+  .title { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 767px) {
+  .hero { gap: 20px; margin: 16px 0; padding: 24px 16px; }
+  .hero h1 { margin: 8px 0; font-size: 36px; line-height: 48px; }
+  .hero p:not(.path) { font-size: 16px; line-height: 24px; }
+  .actions { flex-direction: column; width: 100%; }
+  .actions a, .links a { min-height: 49px; font-size: 17px; }
+  .mapSection { padding: 12px 0 28px; }
+  .head h2 { font-size: 26px; line-height: 38px; }
+  .cities { flex-wrap: nowrap; gap: 8px; width: calc(100% + 32px); margin: 0 -16px; padding: 3px 16px; overflow-x: auto; scrollbar-width: none; }
+  .cities button { flex: none; min-height: 44px; border-radius: 22px; font-size: 15px; }
+  .map { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .selected { padding: 14px; border-radius: 16px; }
+  .photo { height: 200px; }
+  .noPhoto { height: 90px; }
+  .links { flex-direction: column; }
+  .stars button { width: 44px; height: 44px; }
+}
