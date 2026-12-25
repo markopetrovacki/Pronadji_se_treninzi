@@ -4,10 +4,13 @@ import styles from './form.module.css'
 // Sva polja primaju „error“ (tekst greške). Ako ga ima, polje postaje crveno.
 
 /** Okvir oko svakog polja: naziv, unos, pomoćni tekst ili greška. */
-function Field({ id, label, help, error, area, children }) {
+function Field({ id, label, note, help, error, area, children }) {
   return (
     <div className={`${styles.field} ${error ? styles.invalid : ''}`}>
-      <label htmlFor={id} className={styles.label}>{label}</label>
+      <div className={styles.top}>
+        <label htmlFor={id} className={styles.label}>{label}</label>
+        {note && <span className={styles.note}>{note}</span>}
+      </div>
       <div className={`${styles.box} ${area ? styles.area : ''}`}>{children}</div>
       {error
         ? <p id={`${id}-info`} className={styles.error}>{error}</p>
@@ -23,11 +26,13 @@ const describe = (id, help, error) => ({
   'aria-describedby': error || help ? `${id}-info` : undefined,
 })
 
-export function TextField({ label, help, error, ...input }) {
+/** suffix: jedinica na kraju polja (kg, cm, %), note: sitan tekst desno od naziva */
+export function TextField({ label, note, suffix, help, error, ...input }) {
   const id = useId()
   return (
-    <Field id={id} label={label} help={help} error={error}>
+    <Field id={id} label={label} note={note} help={help} error={error}>
       <input {...input} {...describe(id, help, error)} />
+      {suffix && <span className={styles.suffix} aria-hidden="true">{suffix}</span>}
     </Field>
   )
 }
@@ -93,8 +98,16 @@ export function Checkbox({ label, error, ...input }) {
   )
 }
 
-/** Izbor jedne ili više opcija u obliku dugmića. options: [{ value, label }] */
-export function Choices({ label, name, options, error }) {
+/** Decimalan broj: na telefonu otvara tastaturu sa brojevima. Prihvata i zarez i tačku. */
+export function NumberField(props) {
+  return <TextField inputMode="decimal" autoComplete="off" maxLength={7} {...props} />
+}
+
+/**
+ * Izbor u obliku dugmića. options: [{ value, label }]
+ * single: može samo jedna opcija; selected: šta je unapred izabrano
+ */
+export function Choices({ label, name, options, single, selected, help, error }) {
   const id = useId()
   return (
     <fieldset className={`${styles.field} ${error ? styles.invalid : ''}`}>
@@ -102,12 +115,20 @@ export function Choices({ label, name, options, error }) {
       <div className={styles.choices}>
         {options.map((option) => (
           <label key={option.value} className={styles.choice}>
-            <input type="checkbox" name={name} value={option.value} {...describe(id, null, error)} />
+            <input
+              type={single ? 'radio' : 'checkbox'}
+              name={name}
+              value={option.value}
+              defaultChecked={selected === option.value}
+              aria-describedby={error || help ? `${id}-info` : undefined}
+            />
             <span>{option.label}</span>
           </label>
         ))}
       </div>
-      {error && <p id={`${id}-info`} className={styles.error}>{error}</p>}
+      {error
+        ? <p id={`${id}-info`} className={styles.error}>{error}</p>
+        : help && <p id={`${id}-info`} className={styles.help}>{help}</p>}
     </fieldset>
   )
 }
@@ -116,9 +137,13 @@ export function FormError({ children }) {
   return children ? <p className={styles.formError} role="alert">{children}</p> : null
 }
 
-export function SubmitButton({ sending, children }) {
+/** wide: preko cele širine forme */
+export function SubmitButton({ sending, wide = true, children }) {
   return (
-    <button className={`button button-coral ${styles.submit}`} disabled={sending}>
+    <button
+      className={`button button-coral ${styles.submit} ${wide ? styles.wide : ''}`}
+      disabled={sending}
+    >
       {sending ? 'Sačekaj...' : children}
     </button>
   )

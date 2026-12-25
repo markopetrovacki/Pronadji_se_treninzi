@@ -253,9 +253,10 @@ export default function Header() {
 
   const onLogout = async () => {
     try {
-      await logout()
+      // Prvo na početnu, jer bi zaštićena stranica gosta odmah poslala na prijavu
       closeMobile()
       navigate('/')
+      await logout()
     } catch (error) {
       alert(error.message)
     }

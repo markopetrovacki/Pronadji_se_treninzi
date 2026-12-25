@@ -1,0 +1,27 @@
+.form { display: flex; flex-direction: column; gap: 20px; }
+.dateRow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; }
+.date { display: flex; width: 260px; }
+.previous { padding: 11px 14px; border-radius: 10px; background: var(--purple-soft); color: var(--purple); font-size: 14px; line-height: 22px; }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.subtitle { font-size: 18px; line-height: 27px; }
+.more summary { color: var(--purple); font-size: 15px; font-weight: 500; line-height: 24px; cursor: pointer; }
+.more[open] summary { margin-bottom: 16px; }
+
+.hint { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; background: var(--mint); color: #1c8f4d; font-size: 14px; line-height: 20px; }
+.hint img { flex: none; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
+.cancel { min-height: 49px; padding: 11px 26px; border: 1px solid var(--ink); border-radius: 24px; font-size: 17px; font-weight: 500; }
+.cancel:hover { background: #39393910; }
+.delete { padding: 10px 0; color: var(--error); font-size: 15px; font-weight: 500; }
+.confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; font-size: 15px; }
+.confirm button { padding: 10px 0; font-weight: 500; }
+.actions > :is(.delete, .confirm) { margin-right: auto; }
+
+@media (max-width: 479px) {
+  .grid { grid-template-columns: 1fr; }
+  .date { width: 100%; }
+  .actions { flex-direction: column-reverse; align-items: stretch; }
+  .actions > :is(.delete, .confirm) { margin: 0; justify-content: center; }
+}

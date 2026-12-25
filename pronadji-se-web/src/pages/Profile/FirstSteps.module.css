@@ -1,0 +1,37 @@
+.card { padding: 12px 32px; border-radius: 20px; background: #fff; }
+.progress { display: flex; align-items: center; gap: 20px; padding: 20px 0; }
+.progress strong { flex: none; color: var(--purple); font-size: 18px; font-weight: 500; }
+.progress div { flex: 1; display: flex; gap: 6px; }
+.progress span { flex: 1; height: 8px; border-radius: 4px; background: #e6def7; }
+.progress .full { background: #215b37; }
+
+.card ol { counter-reset: step; }
+.card li { display: flex; align-items: center; gap: 16px; padding: 18px 0; border-top: 1px solid var(--purple-pale); counter-increment: step; }
+.card li::before {
+  content: counter(step);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--purple);
+  border-radius: 50%;
+  color: var(--purple);
+  font-weight: 500;
+}
+.card .done::before { content: ''; border-color: #215b37; background: #215b37 url('/ikone/kvacica.svg') no-repeat center / 18px; }
+.card li > div { flex: 1; min-width: 0; }
+.card li strong { font-size: 18px; font-weight: 500; line-height: 27px; }
+.card li p { color: var(--muted); font-size: 15px; line-height: 22px; }
+.done strong { color: var(--muted); }
+.card li > :is(a, button) { flex: none; padding: 11px 28px; border: 1px solid var(--purple); border-radius: 24px; color: var(--purple); font-size: 17px; font-weight: 500; line-height: 25px; }
+.card .next > :is(a, button) { border-color: var(--coral); background: var(--coral); color: #fff; }
+
+@media (max-width: 767px) {
+  .card { padding: 4px 16px; border-radius: 18px; }
+  .progress { flex-direction: column; align-items: stretch; gap: 10px; padding: 16px 0; }
+  .progress div { flex: none; }
+  .card li { flex-wrap: wrap; gap: 12px; }
+  .card li > div { flex-basis: calc(100% - 44px); }
+  .card li > :is(a, button) { width: 100%; text-align: center; }
+}

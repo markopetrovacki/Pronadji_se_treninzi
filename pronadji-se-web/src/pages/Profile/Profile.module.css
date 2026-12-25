@@ -1,0 +1,54 @@
+.header { position: relative; overflow: hidden; padding: 48px 0; background: linear-gradient(90deg, #3f2b72, #5b3f9e); color: #fff; }
+/* Ukrasni krug desno */
+.header::after { content: ''; position: absolute; top: -170px; right: calc(50% - 810px); width: 420px; height: 420px; border: 1px solid #ffffff26; border-radius: 50%; pointer-events: none; }
+.headerRow { position: relative; z-index: 1; display: flex; align-items: center; gap: 32px; }
+.photo { flex: none; display: grid; place-items: center; width: 132px; height: 132px; border: 4px solid #fff; border-radius: 50%; background: var(--purple-light); color: var(--purple); font-size: 46px; font-weight: 500; }
+.identity { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.kicker { color: #ffffffb3; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; }
+.identity h1 { font-size: 46px; line-height: 60px; overflow-wrap: anywhere; }
+.identity h1 small { margin-left: 14px; color: #ffffffb3; font-size: 17px; font-weight: 400; }
+.identity ul { display: flex; flex-wrap: wrap; gap: 8px; }
+.identity li { padding: 4px 12px; border-radius: 14px; background: #ffffff24; font-size: 12px; font-weight: 500; letter-spacing: 0.6px; line-height: 18px; text-transform: uppercase; }
+.motto { color: #ffffffe0; font-size: 17px; }
+.headerActions { flex: none; display: flex; flex-direction: column; gap: 12px; }
+.editButton, .historyButton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 26px; border-radius: 24px; background: var(--coral); font-size: 15px; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap; }
+.historyButton { background: #fff; color: var(--purple); }
+.editButton:hover, .historyButton:hover { filter: brightness(0.94); }
+
+.section { padding: 64px 0; }
+.white { background: #fff; }
+.mint { background: var(--mint); }
+.sectionHead { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 32px; padding-bottom: 19px; }
+.sectionHead::before, .sectionHead::after { content: ''; position: absolute; left: 0; }
+.sectionHead::before { bottom: 1px; width: 100%; height: 1px; background: var(--line); }
+.sectionHead::after { bottom: 0; width: 126px; height: 3px; background: var(--coral); }
+.sectionHead h2 { font-size: 38px; line-height: 56px; }
+.sectionHead p { margin-top: 4px; color: var(--muted); font-size: 17px; line-height: 25px; }
+
+.row { display: flex; gap: 24px; }
+
+@media (max-width: 1199px) {
+  .row { flex-direction: column; }
+  .headerRow { flex-wrap: wrap; }
+  .headerActions { flex-direction: row; width: 100%; }
+}
+@media (max-width: 767px) {
+  .header { padding: 24px 0; background: var(--purple); }
+  .header::after, .kicker, .motto { display: none; }
+  .headerRow { gap: 14px; }
+  .photo { width: 80px; height: 80px; border-width: 3px; font-size: 28px; }
+  .identity { gap: 6px; }
+  .identity h1 { font-size: 28px; line-height: 36px; }
+  .identity h1 small { display: block; margin: 0; font-size: 15px; line-height: 22px; }
+  .identity ul { gap: 6px; }
+  .headerActions { flex-direction: column; }
+  .editButton { background: #fff; color: var(--purple); }
+  .editButton img { display: none; }
+  .historyButton { background: #ffffff24; color: #fff; }
+  .historyButton img { filter: brightness(0) invert(1); }
+  .section { padding: 28px 0; }
+  .sectionHead { margin-bottom: 16px; padding-bottom: 14px; }
+  .sectionHead h2 { font-size: 26px; line-height: 38px; }
+  .sectionHead p { font-size: 15px; line-height: 22px; }
+  .row { gap: 16px; }
+}

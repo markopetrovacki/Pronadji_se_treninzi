@@ -60,6 +60,7 @@ class ProfileOut(BaseModel):
     experience: ExperienceLevel | None
     days_per_week: int | None
     place: TrainingPlace | None
+    member_since: datetime
 
 
 class CityOut(BaseModel):

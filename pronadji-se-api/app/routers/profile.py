@@ -18,10 +18,14 @@ def to_profile_out(user: User) -> ProfileOut:
     profile_fields = {
         name: getattr(user.profile, name)
         for name in ProfileOut.model_fields
-        if name not in ("first_name", "last_name", "email")
+        if name not in ("first_name", "last_name", "email", "member_since")
     }
     return ProfileOut(
-        first_name=user.first_name, last_name=user.last_name, email=user.email, **profile_fields
+        first_name=user.first_name,
+        last_name=user.last_name,
+        email=user.email,
+        member_since=user.created_at,
+        **profile_fields,
     )
 
 

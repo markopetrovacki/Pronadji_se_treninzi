@@ -1,0 +1,33 @@
+.card { flex: none; display: flex; flex-direction: column; gap: 14px; width: 360px; padding: 26px; border-radius: 20px; background: var(--page-soft); }
+.head { display: flex; align-items: center; justify-content: space-between; }
+.head h3 { font-size: 20px; line-height: 30px; }
+.head button { padding: 5px 14px; border: 1px solid var(--coral); border-radius: 16px; background: #fff; color: #d93c3c; font-size: 13px; font-weight: 500; }
+
+.card dl > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #39393914; line-height: 24px; }
+.card dt { flex: none; color: var(--muted); font-size: 14px; }
+.card dd { min-width: 0; font-size: 15px; text-align: right; overflow-wrap: anywhere; }
+.card dd button { color: var(--purple); font-weight: 500; }
+
+.goal { display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 13px; letter-spacing: 0.6px; text-transform: uppercase; }
+.goal select {
+  width: 100%;
+  height: 44px;
+  padding: 0 40px 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  appearance: none;
+  background: #fff url('/ikone/strelica-ljubicasta.svg') no-repeat right 14px center / 16px;
+  color: var(--ink);
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+.goal span { color: var(--error); letter-spacing: 0; text-transform: none; }
+
+.trainer { margin-top: auto; padding: 18px; border-radius: 14px; background: var(--mint); }
+.trainer small { display: block; color: var(--muted); font-size: 12px; letter-spacing: 0.6px; text-transform: uppercase; }
+.trainer strong { display: block; font-size: 17px; font-weight: 500; line-height: 25px; }
+.trainer p { margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 21px; }
+.trainer a { display: inline-block; margin-top: 8px; color: var(--purple); font-size: 15px; font-weight: 500; }
+
+@media (max-width: 1199px) { .card { width: 100%; } }
+@media (max-width: 767px) { .card { padding: 20px 16px; border-radius: 18px; } }

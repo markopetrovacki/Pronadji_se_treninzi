@@ -1,6 +1,6 @@
 // Preuzima slike i ikone iz Figma dizajna u folder public.
 // Pokreni kad god se ovde doda nova slika: npm run slike
-// Linkovi važe 7 dana (do 31.12.2026), a preuzeti fajlovi ostaju u projektu.
+// Linkovi važe 7 dana (do 1.1.2027), a preuzeti fajlovi ostaju u projektu.
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
@@ -13,6 +13,11 @@ const FORM = 'dee02e23-5bce-468a-a712-df1e19be1f4f/'
 const AUTH = '235f239b-6b0f-407f-8575-9fbf51c216d4/'
 const CONFIRM = '3a751607-bda3-468a-a027-63a2fa1abbb1/'
 const PASSWORD = '146e7492-0024-4f43-8c97-4591e85ad44a/'
+const HEAD = '0b12e954-86f5-4710-b079-266cb709e16c/'
+const BODY = 'eae6969e-48b0-4fcc-a492-d7904a7c304d/'
+const EMPTY = 'e1d525b9-1df8-40d7-b5dc-77e92c4fa3d2/'
+const CLOSE = 'af0669fa-199b-4b42-9dd6-a21f04c68dd1/'
+const CHECK = '0505fe63-82e4-4dea-92ac-a4d8c9e4463f/'
 
 const FILES = {
   'slike/moj-plan.png': DESKTOP + '22884b011beef411.png',
@@ -42,6 +47,21 @@ const FILES = {
   'ikone/strelica-ljubicasta.svg': AUTH + '362c7d31d97cb525.svg',
   'ikone/koverta.svg': CONFIRM + '7fa1dde657b1d265.svg',
   'ikone/katanac-ljubicasti.svg': PASSWORD + '6774c6b3d725ebf3.svg',
+  'ikone/olovka.svg': HEAD + 'aa14c05c9f34cf8e.svg',
+  'ikone/grafikon.svg': HEAD + '4a06fc60674f8c5b.svg',
+  'ikone/strelica-desno.svg': HEAD + '0b2bd9e6981bf9da.svg',
+  'ikone/lenjir.svg': BODY + '8d4b60df19719c29.svg',
+  'ikone/vaga.svg': BODY + 'acba0a9afda1012b.svg',
+  'ikone/srce.svg': BODY + 'a908f4995284b8d6.svg',
+  'ikone/kap.svg': BODY + 'afe8439883ee0182.svg',
+  'ikone/torta.svg': BODY + 'b1b71ddee9d04c40.svg',
+  'ikone/istorija.svg': BODY + '7b1b090224c3925a.svg',
+  'ikone/plus-beli.svg': BODY + 'c9c84486f356278f.svg',
+  'ikone/meta.svg': BODY + '5ed370beb00270ab.svg',
+  'ikone/info.svg': BODY + 'e7c6425311d3f06e.svg',
+  'ikone/vaga-velika.svg': EMPTY + 'a787d09210256869.svg',
+  'ikone/zatvori-prozor.svg': CLOSE + '0194d5142f0136db.svg',
+  'ikone/kvacica-zelena.svg': CHECK + '23d732151fbc2d83.svg',
 }
 
 let failed = 0

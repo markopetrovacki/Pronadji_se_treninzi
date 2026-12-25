@@ -85,3 +85,12 @@ class MeasurementOut(BaseModel):
     body_water_pct: float | None = None
     protein_pct: float | None = None
     bone_mineral_pct: float | None = None
+
+
+class OwnMeasurementOut(MeasurementOut):
+    """Ono što korisnik vidi u svojoj istoriji: i ko je upisao merenje."""
+
+    by_trainer: bool
+    # Prazno ako je trener u međuvremenu obrisao nalog
+    entered_by_name: str | None
+    edited_on: date | None

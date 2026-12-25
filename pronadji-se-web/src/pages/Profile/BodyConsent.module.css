@@ -1,0 +1,2 @@
+.box { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; border-radius: 12px; background: var(--purple-soft); }
+.box > p { color: var(--muted); font-size: 14px; line-height: 21px; }
