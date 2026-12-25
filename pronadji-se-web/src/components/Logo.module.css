@@ -1,0 +1,25 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.48;
+  white-space: nowrap;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--coral);
+  font-size: 22px;
+}
+
+@media (max-width: 767px) {
+  header .logo { gap: 8.5px; font-size: 22px; }
+  header .mark { width: 29px; height: 29px; border-radius: 8.5px; font-size: 18.7px; }
+}

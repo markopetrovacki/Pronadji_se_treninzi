@@ -1,0 +1,90 @@
+"""Slanje emailova. Pozivaj preko BackgroundTasks, da korisnik ne čeka."""
+
+import logging
+import smtplib
+from email.message import EmailMessage
+
+from app.config import (
+    ADMIN_EMAIL,
+    EMAIL_FROM,
+    FRONTEND_URL,
+    SMTP_HOST,
+    SMTP_PASSWORD,
+    SMTP_PORT,
+    SMTP_USER,
+)
+from app.models import User
+from app.security import RESET_PASSWORD, VERIFY_EMAIL, create_token
+
+logger = logging.getLogger("uvicorn.error")
+
+
+def send_email(to: str, subject: str, body: str) -> None:
+    """Greška u slanju se upisuje u log i ne ruši zahtev."""
+    try:
+        if not SMTP_HOST:
+            line = "-" * 60
+            print(f"\n{line}\nEMAIL ZA: {to}\nNASLOV: {subject}\n\n{body}\n{line}\n", flush=True)
+            return
+        message = EmailMessage()
+        message["From"] = EMAIL_FROM
+        message["To"] = to
+        message["Subject"] = subject
+        message.set_content(body)
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=15) as server:
+            server.starttls()
+            if SMTP_USER:
+                server.login(SMTP_USER, SMTP_PASSWORD)
+            server.send_message(message)
+    except Exception:
+        logger.exception("Email „%s“ nije poslat", subject)
+
+
+# Token je iza znaka #, pa ga browser ne šalje serveru i ne ostaje u logovima
+
+
+def verification_email(user: User) -> tuple[str, str, str]:
+    token = create_token(VERIFY_EMAIL, user.id, email=user.email)
+    return (
+        user.email,
+        "Potvrdi svoj email",
+        "Zdravo!\n\nPotvrdi da je ovo tvoja email adresa:\n"
+        f"{FRONTEND_URL}/potvrdi-email#token={token}\n\n"
+        "Link važi 2 dana. Ako nisi ti napravio/la nalog, nemoj da otvaraš link.\n\nPronađi se",
+    )
+
+
+def reset_email(user: User) -> tuple[str, str, str]:
+    token = create_token(RESET_PASSWORD, user.id, version=user.session_version)
+    return (
+        user.email,
+        "Nova lozinka",
+        "Zdravo!\n\nOvde možeš da postaviš novu lozinku:\n"
+        f"{FRONTEND_URL}/nova-lozinka#token={token}\n\n"
+        "Link važi sat vremena i može da se iskoristi jednom. "
+        "Ako nisi ti ovo tražio/la, slobodno zanemari poruku.\n\nPronađi se",
+    )
+
+
+def password_changed_email(user: User) -> tuple[str, str, str]:
+    return (
+        user.email,
+        "Lozinka je promenjena",
+        "Zdravo!\n\nLozinka tvog naloga je upravo promenjena. Ako to nisi bio/la ti, odmah "
+        f"zatraži novu na {FRONTEND_URL}/zaboravljena-lozinka\n\nPronađi se",
+    )
+
+
+def new_message_email(user: User) -> tuple[str, str, str]:
+    """Bez sadržaja poruke, jer u njoj može biti nešto lično."""
+    return (
+        user.email,
+        "Imaš novu poruku",
+        f"Zdravo!\n\nStigla ti je nova poruka: {FRONTEND_URL}/poruke\n\n"
+        "Ova obaveštenja možeš da isključiš u podešavanjima.\n\nPronađi se",
+    )
+
+
+def tell_admin(subject: str, body: str) -> None:
+    if ADMIN_EMAIL:
+        send_email(ADMIN_EMAIL, subject, body)

@@ -1,0 +1,38 @@
+.content { display: grid; grid-template-columns: 780fr 360fr; gap: 30px; }
+.left { display: grid; gap: 24px; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+.stats li { display: flex; flex-direction: column; justify-content: center; height: 150px; padding: 20px 24px; border-radius: 16px; background: #fff; }
+.stats strong { color: var(--coral); font-size: 56px; line-height: 83px; white-space: nowrap; }
+.stats p { color: #393939b3; font-size: 16px; line-height: 24px; }
+
+.post { display: flex; align-items: center; min-height: 170px; border-radius: 16px; background: #fff; overflow: hidden; }
+.post img { flex: none; align-self: stretch; width: 240px; height: 170px; object-fit: cover; }
+.post > div { padding: 16px 28px; }
+.post h3 { margin: 8px 0; font-size: 26px; line-height: 39px; }
+.post p { color: var(--ink-soft); font-size: 14px; line-height: 20px; }
+.post:hover h3 { color: var(--purple); }
+
+.quote { position: relative; display: flex; align-items: flex-end; padding: 28px; border-radius: 20px; color: #fff; overflow: hidden; isolation: isolate; }
+.quote img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.quote::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#1a0f2e00 35%, #1a0f2ee0); }
+.quote p { font-size: 30px; font-weight: 700; line-height: 38px; }
+
+@media (max-width: 1199px) {
+  .content { grid-template-columns: 1fr; }
+  .quote { min-height: 300px; }
+  .stats { gap: 20px; }
+}
+@media (max-width: 767px) {
+  .left { gap: 14px; }
+  .stats { gap: 10px; }
+  .stats li { justify-content: flex-start; height: auto; padding: 16px 14px; border-radius: 14px; }
+  .stats strong { color: #c9302f; font-size: 26px; font-weight: 500; line-height: 39px; }
+  .stats p { color: var(--muted); font-size: 14px; line-height: 20px; }
+  /* Na telefonu ostaje samo priča o maratonu */
+  .quote, .post:not(:nth-child(2)) { display: none; }
+  .post { display: block; border-radius: 0; background: none; }
+  .post img { width: 100%; height: 180px; border-radius: 16px; }
+  .post > div { padding: 0; }
+  .post h3 { margin: 14px 0 0; font-size: 21px; line-height: 31px; }
+  .post p, .post :global(.pill) { display: none; }
+}

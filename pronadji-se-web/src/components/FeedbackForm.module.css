@@ -1,0 +1,52 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px;
+  border-radius: 16px;
+  background: #eaf9ee;
+  color: var(--ink);
+}
+.form h2 { color: var(--purple); font-size: 26px; }
+.intro { margin-top: 6px; color: #393939cc; font-size: 14px; }
+.row { display: flex; gap: 12px; }
+.form label { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 0; font-size: 13px; font-weight: 500; }
+.form input, .form select, .form textarea {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #d9d2ea;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 400;
+}
+.form input:focus, .form select:focus, .form textarea:focus { border-color: var(--coral); outline: 1px solid var(--coral); }
+.form ::placeholder { color: #737378; opacity: 1; }
+.form textarea { height: 120px; padding: 12px 14px; resize: vertical; }
+.form select {
+  appearance: none;
+  padding-right: 40px;
+  background: #fff url('/ikone/strelica-tamna.svg') no-repeat right 14px center / 16px;
+}
+.form select:has(option[value='']:checked) { color: #737378; }
+.submit { padding: 12px 28px; border-radius: 24px; font-size: 17px; }
+.note { display: flex; gap: 6px; align-items: flex-start; margin-top: 10px; color: #6b6b70; font-size: 12px; }
+.note img { flex: none; margin-top: 2px; }
+.error { color: #b3261e; font-size: 14px; }
+
+.sent { align-items: center; justify-content: center; gap: 14px; min-height: 567px; text-align: center; }
+.sent p { color: #393939cc; font-size: 16px; }
+.success { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--green); }
+.again { padding: 10px 20px; border: 1.5px solid var(--coral); border-radius: 22px; color: var(--coral); font-size: 15px; font-weight: 500; }
+
+@media (max-width: 767px) {
+  .form { padding: 24px 20px; }
+  /* Ispod 16px iPhone sam zumira stranicu kada klikneš u polje */
+  .form input, .form select, .form textarea { font-size: 16px; }
+  .sent { min-height: 400px; }
+}
+@media (max-width: 479px) {
+  .row { flex-direction: column; gap: 16px; }
+}

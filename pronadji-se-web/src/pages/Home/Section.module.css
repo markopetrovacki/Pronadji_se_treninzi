@@ -1,0 +1,34 @@
+.section { padding: 56px 0; }
+.white { background: #fff; }
+.mint { background: var(--mint); }
+.purple { background: var(--purple); color: #fff; }
+
+.head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+  padding-bottom: 31px;
+}
+/* Siva linija i crveni početak, kao u dizajnu */
+.head::before, .head::after { content: ''; position: absolute; left: 0; }
+.head::before { bottom: 1px; width: 100%; height: 1px; background: var(--line); }
+.head::after { bottom: 0; width: 126px; height: 3px; background: var(--coral); }
+.purple .head::before { background: #ffffff66; }
+
+.head h2 { font-size: 36px; line-height: 53px; }
+.head p { margin-top: 4px; color: #39393999; font-size: 16px; }
+.purple .head p { color: #ffffffbf; }
+.link { padding: 8px 24px; font-size: 14px; }
+.phoneLink { justify-content: center; margin-top: 20px; font-weight: 500; }
+
+@media (max-width: 767px) {
+  .section { padding: 36px 0; }
+  .head { margin-bottom: 14px; padding: 0; }
+  .head::before, .head::after, .link { display: none; }
+  .head h2 { font-size: 30px; line-height: 44px; }
+  .head p { margin-top: 14px; color: var(--muted); line-height: 24px; }
+  .purple .head p { color: #e6def7; }
+}

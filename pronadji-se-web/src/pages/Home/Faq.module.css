@@ -1,0 +1,37 @@
+.faq { display: flex; align-items: flex-start; gap: 60px; padding: 80px 0 88px; }
+.intro { flex: none; width: 320px; }
+.badge { display: inline-block; padding: 4px 12px; border-radius: 20px; background: #f1edf8; color: var(--purple); font-size: 12px; font-weight: 500; }
+.intro h2 { margin: 18px 0; font-size: 44px; }
+.intro h2::after { content: ''; display: block; width: 80px; height: 3px; margin-top: 18px; border-radius: 2px; background: var(--coral); }
+.intro > p { color: var(--muted); font-size: 16px; }
+.more { margin-top: 18px; padding: 22px; border-radius: 16px; background: var(--purple); color: #fff; }
+.more h3 { font-size: 20px; }
+.more p { margin: 10px 0; color: #ffffffcc; font-size: 14px; }
+.more a { padding: 10px 20px; font-size: 15px; }
+
+.list { display: grid; flex: 1; gap: 14px; min-width: 0; }
+.item { border: 1px solid #ece8f3; border-radius: 16px; background: #f7f5fb; }
+.open { border-color: var(--coral); background: #fff; box-shadow: 0 0 0 0.5px var(--coral), 0 8px 24px #4f388a1a; }
+.item button { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: 100%; padding: 22px 22px 22px 28px; font-size: 19px; font-weight: 500; text-align: left; }
+.open button { color: var(--purple); }
+.item p { margin-top: -10px; padding: 0 22px 22px 28px; color: var(--muted); font-size: 16px; line-height: 1.5; }
+.icon { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border: 1.5px solid var(--coral); border-radius: 50%; }
+.open .icon { background: var(--coral); }
+
+@media (max-width: 1199px) {
+  .faq { flex-direction: column; gap: 32px; padding: 56px 0; }
+  .intro, .list { width: 100%; }
+}
+@media (max-width: 767px) {
+  .faq { gap: 10px; padding: 36px 0; }
+  .badge, .intro > p, .intro h2::after { display: none; }
+  .intro h2 { margin: 0; font-size: 30px; }
+  .more { display: none; }
+  .list { gap: 10px; }
+  .item { border-radius: 14px; }
+  .item:not(.open) { border-color: transparent; }
+  .item button { gap: 10px; padding: 16px; font-size: 17px; line-height: 25px; }
+  .item p { margin-top: -4px; padding: 0 16px 16px; }
+  .item:not(.open) .icon { width: 20px; height: 20px; border: 0; }
+  .open .icon { width: 28px; height: 28px; }
+}
