@@ -25,6 +25,8 @@ class GoalMetric(str, enum.Enum):
     body_fat_pct = "body_fat_pct"
     waist_cm = "waist_cm"
     workouts_per_week = "workouts_per_week"
+    workouts_per_month = "workouts_per_month"
+    weeks_in_row = "weeks_in_row"
     exercise_weight = "exercise_weight"
     exercise_reps = "exercise_reps"
     exercise_seconds = "exercise_seconds"
@@ -194,9 +196,24 @@ class AdminReviewOut(BaseModel):
     created_at: datetime
 
 
+class AdminSummary(BaseModel):
+    """Koliko čega čeka administratora, za oznake u meniju."""
+
+    reviews: int
+    certificates: int
+    parks: int
+    # Razgovori u kojima ima nepročitanih poruka
+    questions: int
+    feedback: int
+
+
 class AdminCertificateOut(BaseModel):
     id: int
     trainer_name: str
+    # Za kontakt, ako dokument treba da se pokaže
+    trainer_email: str
+    # Prazno dok profil trenera nije javan
+    trainer_id: int | None
     title: str
     issuer: str | None
     year: int | None

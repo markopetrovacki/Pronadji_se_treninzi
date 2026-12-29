@@ -20,6 +20,7 @@ Backend mora da radi na http://localhost:8000.
 - `src/trainerApi.js`: pozivi za trenerski panel: klijenti, zahtevi, termini, beleške, profil trenera
 - `src/blogApi.js`: pozivi za objave i sačuvane objave
 - `src/parksApi.js`: pozivi za parkove, ocene i predloge
+- `src/adminApi.js`: pozivi za admin deo: objave, odobravanje, parkovi, pitanja korisnika
 - `src/messagesApi.js`: pozivi za poruke, obaveštenja i podešavanja emailova
 - `src/unread.jsx`: broj nepročitanih poruka i obaveštenja (`useUnread()`)
 - `src/appointments.js`: nazivi i pravila za termine
@@ -42,10 +43,19 @@ Dok ga nema, dugme radi i prikazuje samo tekst.
 
 | Adresa | Stranica | Folder |
 |---|---|---|
-| `/moj-plan` | pregled i kalendar (nedelja ili mesec) | `src/pages/Plan` |
+| `/moj-plan` | uputstvo: kako sajt funkcioniše, za goste i korisnike | `src/pages/PlanGuide` |
+| `/moj-plan/kalendar` | pregled, kalendar, evidencija, ciljevi, istorija i statistika, jedno ispod drugog | `src/pages/Plan` |
 | `/moj-plan/gotovi` | gotovi planovi | `src/pages/Plan` |
 | `/moj-plan/treninzi/:id` | šabloni, vežbe i zakazivanje | `src/pages/Training` |
-| `/moj-plan/trening/:id` | upis urađenog i pauza | `src/pages/Workout` |
+| `/moj-plan/trening/:id` | upis urađenog na telefonu; na računaru vodi na evidenciju u `/moj-plan/kalendar` | `src/pages/Workout` |
+
+Delovi stranice `/moj-plan/kalendar` imaju svoje adrese: `#pregled`, `#kalendar`, `#evidencija`, `#ciljevi`,
+`#istorija` i `#statistika`. Kalendar i evidencija dele izabrani dan iz adrese (`?dan=2026-12-28`), a `&trening=`
+kaže koji trening je otvoren kada ih u danu ima više. Vrste ciljeva su u `src/pages/Plan/goalTypes.js`.
+
+**Video uputstva** su u `src/pages/PlanGuide/videos.js`. Svaki video je jedna stavka u listi: upiši YouTube
+link u `video` i trajanje u `duration`. Za novi video dodaj još jednu stavku, a strelice i tačkice se
+pojavljuju same. Dok je `video` prazan, piše „Video uskoro stiže“.
 
 ## Treneri
 
@@ -72,7 +82,7 @@ Sve je u `src/pages/TrainerPanel` i učitava se tek kada trener otvori `/trener`
 | `/trener/poruke/:id`, `/trener/obavestenja` | poruke sa klijentima i obaveštenja |
 | `/trener/utisci` | objavljeni utisci |
 
-U ovim adresama `:id` klijenta je broj saradnje, a ne korisnika. Klijent termine potvrđuje na `/moj-plan`.
+U ovim adresama `:id` klijenta je broj saradnje, a ne korisnika. Klijent termine potvrđuje na `/moj-plan/kalendar`.
 
 ## Poruke i podešavanja
 
@@ -84,6 +94,27 @@ U ovim adresama `:id` klijenta je broj saradnje, a ne korisnika. Klijent termine
 
 Iste stranice za poruke i obaveštenja koristi i trener, na svojim adresama. Otvoren razgovor proverava
 nove poruke svakih 5 sekundi, a brojevi u meniju se osvežavaju jednom u minutu.
+
+Pitanja za tim sajta korisnik šalje na `/podrska` (`src/pages/Support`), a odgovara administrator.
+
+## Admin deo
+
+Sve je u `src/pages/Admin` i učitava se tek kada se otvori `/admin`. Pristup daje komanda
+`python -m app.make_admin tvoj@email.com` na backendu. Autor koji nije administrator vidi samo svoje objave.
+
+| Adresa | Stranica |
+|---|---|
+| `/admin` | koliko čega čeka |
+| `/admin/objave` | lista objava, isticanje i brisanje |
+| `/admin/objave/nova`, `/admin/objave/:id` | pisanje, pregled, zakazivanje i objavljivanje |
+| `/admin/autori` | ko još sme da piše objave |
+| `/admin/utisci`, `/admin/diplome` | odobravanje utisaka i diploma |
+| `/admin/parkovi` | odobravanje, izmena i dodavanje parkova |
+| `/admin/pitanja/:id` | pitanja korisnika i odgovori tima |
+| `/admin/predlozi` | poruke iz forme „Podeli svoje mišljenje“ |
+
+Slike za objave: adresa sa interneta (`https://...`) ili slika iz `public/slike/objave`. Kada tamo dodaš
+novu sliku, upiši njeno ime i u listu `SITE_IMAGES` u `src/pages/Admin/postForm.js`.
 
 ## Blog i sportovi
 

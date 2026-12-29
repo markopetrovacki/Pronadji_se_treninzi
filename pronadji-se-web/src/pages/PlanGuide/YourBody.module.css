@@ -1,0 +1,48 @@
+.columns { display: grid; grid-template-columns: 300px minmax(0, 1fr) 440px; gap: 24px; }
+.columns > * { display: flex; flex-direction: column; min-width: 0; padding: 24px; border: 1px solid #e8e8e8; border-radius: 20px; }
+.columns h3 { font-size: 22px; line-height: 33px; }
+.columns small { color: var(--field-muted); font-size: 13px; line-height: 19px; }
+
+.form { gap: 14px; }
+.form > div { flex: none; }
+.form button { min-height: 48px; margin-top: 4px; }
+
+.now { gap: 16px; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.toggle { display: flex; gap: 4px; padding: 4px; border-radius: 20px; background: #f6f6f6; }
+.toggle button { min-height: 28px; padding: 0 12px; border-radius: 16px; color: var(--muted); font-size: 13px; font-weight: 500; }
+.toggle [aria-pressed='true'] { background: var(--purple); color: #fff; }
+/* Linije iza figure su skala visine */
+.stage { flex: 1; position: relative; display: flex; justify-content: center; padding: 22px 0 14px; border-radius: 16px; background: repeating-linear-gradient(#0000 0 39px, #e2dbf0 39px 40px) #f4f1f9; }
+.stage svg { height: 390px; max-width: 100%; }
+.stage span { position: absolute; top: 14px; right: 14px; padding: 4px 12px; border-radius: 14px; background: #fff; color: var(--purple); font-size: 13px; font-weight: 500; }
+.chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.chips div { padding: 10px 8px; border-radius: 12px; background: var(--mint); text-align: center; }
+.chips dt { color: var(--muted); font-size: 12px; line-height: 18px; }
+.chips dd { font-size: 18px; font-weight: 500; line-height: 27px; }
+
+.path { gap: 16px; }
+.path ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.path li { display: flex; flex-direction: column; align-items: center; padding: 12px 2px; border-radius: 14px; background: #f7f5fb; text-align: center; }
+.path li:last-child { background: var(--mint); }
+.path svg { width: 100%; height: 190px; }
+.path strong { margin-top: 8px; font-size: 14px; font-weight: 500; line-height: 21px; }
+.line { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #b9b2c6, var(--purple) 60%, var(--green)); }
+.path dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid #e8e8e8; font-size: 16px; }
+.path dt { color: var(--muted); }
+.path dd { font-weight: 500; }
+.same { padding: 10px 14px; border-radius: 10px; background: var(--mint); color: #15803d; font-size: 14px; line-height: 21px; }
+.low { padding: 10px 14px; border-radius: 10px; background: var(--partial-soft); color: var(--partial); font-size: 14px; line-height: 21px; }
+.path > small { margin-top: auto; }
+
+@media (max-width: 1199px) {
+  .columns { grid-template-columns: 280px minmax(0, 1fr); gap: 16px; }
+  .path { grid-column: 1 / -1; }
+}
+@media (max-width: 767px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+  .columns > * { padding: 18px 16px; }
+  .toggle button { min-height: 40px; border-radius: 20px; }
+  .stage svg { height: 320px; }
+  .path svg { height: 150px; }
+}

@@ -1,0 +1,14 @@
+/* Boju menja kartica u kojoj je grafikon: --line-color */
+.chart { padding: 26px 24px 0 36px; }
+.plot { position: relative; height: 160px; }
+.tick { position: absolute; right: 0; left: -36px; color: var(--field-muted); font-size: 11px; line-height: 0; white-space: nowrap; }
+.tick::after { content: ''; position: absolute; right: 0; left: 36px; border-top: 1px solid #eeebf3; }
+.area { position: absolute; inset: 0; }
+.area svg { width: 100%; height: 100%; overflow: visible; }
+.area polygon { fill: var(--line-color); opacity: 0.09; }
+.area polyline { fill: none; stroke: var(--line-color); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.area i { position: absolute; width: 10px; height: 10px; margin: -5px; border: 2px solid #fff; border-radius: 50%; background: var(--line-color); }
+.area strong { position: absolute; padding: 0 4px; border-radius: 4px; background: #ffffffd9; font-size: 13px; font-weight: 700; line-height: 18px; transform: translate(-50%, -28px); white-space: nowrap; }
+.labels { position: relative; height: 32px; color: var(--field-muted); font-size: 11px; }
+.labels span { position: absolute; top: 10px; transform: translateX(-50%); white-space: nowrap; }
+.labels span:last-child { color: var(--ink); font-weight: 500; }

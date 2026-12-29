@@ -18,12 +18,18 @@
 .section { padding: 64px 0; }
 .white { background: #fff; }
 .mint { background: var(--mint); }
+.mint + .mint { padding-top: 0; }
 .sectionHead { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 32px; padding-bottom: 19px; }
 .sectionHead::before, .sectionHead::after { content: ''; position: absolute; left: 0; }
 .sectionHead::before { bottom: 1px; width: 100%; height: 1px; background: var(--line); }
 .sectionHead::after { bottom: 0; width: 126px; height: 3px; background: var(--coral); }
 .sectionHead h2 { font-size: 38px; line-height: 56px; }
 .sectionHead p { margin-top: 4px; color: var(--muted); font-size: 17px; line-height: 25px; }
+
+.openPlan { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 24px; border-radius: 24px; background: var(--purple); color: #fff; font-size: 15px; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap; }
+.openPlan:hover { filter: brightness(0.93); }
+.state { padding: 24px; border-radius: 16px; background: #fff; color: var(--muted); font-size: 16px; }
+.state button { color: var(--purple); font-weight: 500; }
 
 .row { display: flex; gap: 24px; }
 
@@ -48,6 +54,7 @@
   .historyButton img { filter: brightness(0) invert(1); }
   .section { padding: 28px 0; }
   .sectionHead { margin-bottom: 16px; padding-bottom: 14px; }
+  .sectionHead:has(.openPlan) { flex-direction: column; align-items: stretch; gap: 14px; }
   .sectionHead h2 { font-size: 26px; line-height: 38px; }
   .sectionHead p { font-size: 15px; line-height: 22px; }
   .row { gap: 16px; }

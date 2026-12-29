@@ -8,7 +8,7 @@
 .change button:hover { background: #ffffff1f; }
 .card :global(.button) { width: 100%; min-height: 49px; font-size: 17px; }
 
-.bar { position: sticky; bottom: 0; z-index: 5; margin-top: 24px; background: var(--purple); color: #e6def7; box-shadow: 0 -4px 20px #1f144040; }
+.bar { position: fixed; inset: auto 0 0; z-index: 5; background: var(--purple); color: #e6def7; box-shadow: 0 -4px 20px #1f144040; }
 .bar > div { display: flex; align-items: center; gap: 20px; padding: 14px 0; }
 .bar .clock { min-width: 104px; font-size: 44px; line-height: 56px; }
 .text { flex: 1; min-width: 0; font-size: 15px; line-height: 22px; }

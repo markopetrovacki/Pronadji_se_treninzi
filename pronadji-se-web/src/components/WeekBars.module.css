@@ -1,0 +1,30 @@
+/* Boje menja stranica koja prikazuje grafikon: --planned-bar i --done-bar */
+.chart { position: relative; margin: 34px 0 24px; padding-left: 30px; }
+.grid { position: absolute; top: 0; right: 0; left: 0; height: 210px; }
+.grid span { position: absolute; right: 0; left: 0; color: var(--field-muted); font-size: 11px; line-height: 0; }
+.grid span::after { content: ''; position: absolute; right: 0; left: 30px; border-top: 1px solid #e8e8e8; }
+.chart ol { position: relative; display: flex; }
+.chart li { flex: 1; min-width: 0; text-align: center; }
+.chart li > div { display: flex; align-items: flex-end; justify-content: center; gap: 8px; height: 210px; }
+.chart li span { position: relative; width: 30px; border-radius: 6px 6px 0 0; background: var(--planned-bar, #ddd4ef); }
+.chart li .doneBar { background: var(--done-bar, var(--purple)); }
+.chart b { position: absolute; right: 0; bottom: 100%; left: 0; color: var(--field-muted); font-size: 12px; font-weight: 400; line-height: 20px; }
+.doneBar b { color: var(--done-bar, var(--purple)); font-weight: 500; }
+.chart small { display: block; height: 32px; padding-top: 10px; color: var(--field-muted); font-size: 12px; white-space: nowrap; }
+.chart small i { font-style: normal; }
+.chart .current { color: var(--purple); font-weight: 500; }
+.narrow li > div { gap: 2px; }
+.narrow li span { width: 34%; max-width: 22px; border-radius: 4px 4px 0 0; }
+.narrow b, .narrow small i { display: none; }
+.narrow small { display: flex; justify-content: center; }
+.year li span { width: 40%; border-radius: 2px 2px 0 0; }
+.year li > div { gap: 0; }
+
+@media (max-width: 767px) {
+  .chart { padding-left: 20px; }
+  .grid span::after { left: 20px; }
+  .chart li > div { gap: 2px; }
+  .chart li span { width: 38%; border-radius: 4px 4px 0 0; }
+  .chart small { display: flex; justify-content: center; font-size: 11px; }
+  .chart small i { display: none; }
+}

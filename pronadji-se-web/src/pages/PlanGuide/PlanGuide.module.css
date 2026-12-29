@@ -1,0 +1,58 @@
+/* ---------- VRH STRANICE ---------- */
+.top { padding: 24px 0 56px; }
+.path { margin-bottom: 20px; color: var(--muted); font-size: 14px; }
+.path a:hover { text-decoration: underline; }
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 40px; min-height: 344px; padding: 37px 56px; border-radius: 20px; background: linear-gradient(90deg, #393939, #4f378a); color: #fff; overflow: hidden; }
+.hero h1 { font-size: 76px; font-weight: 700; line-height: 100px; }
+.hero p { max-width: 520px; margin: 6px 0 28px; color: #ffffffe0; font-size: 20px; line-height: 30px; }
+.actions { display: flex; flex-wrap: wrap; gap: 14px; }
+.actions a { min-height: 50px; }
+.main { background: #c92e3d; color: #fff; }
+/* Okrugla slika, obruč oko nje i crveni krug */
+.picture { flex: none; position: relative; width: 270px; height: 270px; margin-right: 40px; }
+.picture img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.picture::before { content: ''; position: absolute; inset: -22px; border: 1.5px solid #ffffff59; border-radius: 50%; }
+.picture::after { content: ''; position: absolute; right: 2px; bottom: 6px; width: 34px; height: 34px; border-radius: 50%; background: var(--coral); }
+
+/* ---------- ODELJCI ---------- */
+.section { padding: 64px 0; }
+.white { background: #fff; }
+.mint { background: var(--mint); }
+.purple { background: var(--purple); color: #fff; }
+.head { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 32px; padding-bottom: 28px; }
+.head::before, .head::after { content: ''; position: absolute; left: 0; }
+.head::before { bottom: 1px; width: 100%; height: 1px; background: var(--line); }
+.head::after { bottom: 0; width: 126px; height: 3px; background: var(--coral); }
+.purple .head::before { background: #ffffff66; }
+.head h2 { font-size: 40px; line-height: 56px; }
+.head p { margin-top: 4px; color: var(--muted); font-size: 17px; line-height: 25px; }
+.purple .head p { color: #ffffffd9; }
+
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.steps li { position: relative; padding: 24px; border-radius: 16px; background: #fff; }
+.steps span { display: block; color: #c92e3d; font-size: 32px; font-weight: 500; line-height: 47px; }
+.steps i { position: absolute; top: 24px; right: 24px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--purple-soft); }
+.steps h3 { margin-top: 14px; font-size: 22px; line-height: 33px; }
+.steps p { margin-top: 6px; color: var(--muted); font-size: 16px; line-height: 24px; }
+
+@media (max-width: 1199px) {
+  .hero { padding: 36px 40px; }
+  .picture { width: 210px; height: 210px; margin-right: 24px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+}
+@media (max-width: 767px) {
+  .top { padding: 16px 0 28px; }
+  .path { margin-bottom: 12px; }
+  .hero { min-height: 0; padding: 26px 20px; }
+  .hero h1 { font-size: 46px; line-height: 62px; }
+  .hero p { margin-bottom: 20px; font-size: 17px; line-height: 26px; }
+  .hero > div:first-child, .actions a { width: 100%; }
+  .picture { display: none; }
+  .section { padding: 36px 0; }
+  .head { flex-direction: column; align-items: stretch; gap: 16px; margin-bottom: 20px; padding-bottom: 20px; }
+  .head h2 { font-size: 30px; line-height: 42px; }
+  .head p { font-size: 16px; line-height: 24px; }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .steps li { padding: 18px; }
+  .steps h3 { margin-top: 4px; font-size: 20px; }
+}

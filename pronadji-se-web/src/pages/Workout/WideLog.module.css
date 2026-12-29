@@ -2,8 +2,8 @@
 .exercise { display: flex; align-items: center; gap: 18px; padding: 14px 16px; border: 1.5px solid transparent; border-radius: 14px; background: var(--page-soft); }
 .active { border-color: var(--planned-dot); background: var(--purple-soft); }
 .info { flex: none; width: 210px; }
-.info h2 { display: flex; gap: 8px; font-size: 16px; line-height: 24px; overflow-wrap: anywhere; }
-.info h2 span { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: var(--purple); font-size: 12px; }
+.info h4 { margin: 0; font-weight: 500; display: flex; gap: 8px; font-size: 16px; line-height: 24px; overflow-wrap: anywhere; }
+.info h4 span { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: var(--purple); font-size: 12px; }
 .info p { margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 19px; }
 .info .note { color: var(--ink); overflow-wrap: anywhere; }
 

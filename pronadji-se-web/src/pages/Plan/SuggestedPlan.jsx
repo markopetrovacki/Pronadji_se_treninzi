@@ -30,7 +30,7 @@ export default function SuggestedPlan({ plan, templates, title, change, onTaken 
     async (form) => {
       if (data?.active) await savePlan({ status: 'finished' }, data.active.id)
       await takeSuggestedPlan(plan.id, { starts_on: form.get('starts_on'), weeks: Number(form.get('weeks')) })
-      navigate(`/moj-plan?dan=${form.get('starts_on')}`)
+      navigate(`/moj-plan/kalendar?dan=${form.get('starts_on')}`)
       await onTaken?.()
     },
   )

@@ -137,8 +137,8 @@ function Contents({ headings }) {
     <nav className={styles.contents} aria-labelledby="sadrzaj">
       <h2 id="sadrzaj"><Icon name="sadrzaj" />Sadržaj</h2>
       <ul>
-        {[{ id: 'uvod', text: 'Uvod' }, ...headings].map((item) => (
-          <li key={item.id}>
+        {[{ id: 'uvod', text: 'Uvod' }, ...headings].map((item, index) => (
+          <li key={index}>
             <Link to={`#${item.id}`} replace aria-current={item.id === active ? 'true' : undefined} onClick={() => document.getElementById(item.id)?.scrollIntoView()}>{item.text}</Link>
           </li>
         ))}

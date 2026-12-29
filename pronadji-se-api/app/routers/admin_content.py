@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from sqlalchemy import func, or_, select, update
 
 from app.dependencies import DbSession, get_current_admin
@@ -11,6 +11,7 @@ from app.models import (
     ConversationKind,
     Feedback,
     Message,
+    NotificationSettings,
     Park,
     Post,
     ReviewStatus,
@@ -30,6 +31,7 @@ from app.schemas.content import (
 )
 from app.schemas.extras import Decision
 from app.schemas.messages import MessageIn
+from app.services import emails, notifications
 from app.services.notifications import full_name
 from app.services.parks import save_park, to_parks_out
 from app.services.posts import to_editor_out
@@ -205,11 +207,28 @@ def read_support(
 
 
 @router.post("/support/{conversation_id}/messages", status_code=status.HTTP_201_CREATED)
-def answer_support(data: MessageIn, conversation: Support, db: DbSession) -> SupportMessageOut:
+def answer_support(
+    data: MessageIn, conversation: Support, db: DbSession, tasks: BackgroundTasks
+) -> SupportMessageOut:
     """Odgovor stiže korisniku kao poruka tima, bez imena administratora."""
+    # Email ide samo za prvi nepročitan odgovor, da ih ne stigne više zaredom
+    already_waiting = db.scalar(
+        select(Message.id)
+        .where(
+            Message.conversation_id == conversation.id,
+            Message.sender_id.is_(None),
+            Message.read_at.is_(None),
+        )
+        .limit(1)
+    )
     message = Message(conversation_id=conversation.id, sender_id=None, body=data.body)
     db.add(message)
+    notifications.support_answered(db, conversation.client_id)
     db.commit()
+    user = db.get_one(User, conversation.client_id)
+    settings = db.get(NotificationSettings, user.id)
+    if not already_waiting and user.email_verified_at and settings and settings.new_message:
+        tasks.add_task(emails.send_email, *emails.support_answered_email(user))
     return to_support_out(message)
 
 

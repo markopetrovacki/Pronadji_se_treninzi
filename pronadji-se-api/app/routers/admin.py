@@ -9,6 +9,11 @@ from sqlalchemy.orm import aliased
 from app.dependencies import CurrentUser, DbSession, get_current_admin
 from app.models import (
     Collaboration,
+    Conversation,
+    ConversationKind,
+    Feedback,
+    Message,
+    Park,
     ReviewStatus,
     SuggestedPlan,
     TrainerCertificate,
@@ -19,6 +24,7 @@ from app.models import (
 from app.schemas.extras import (
     AdminCertificateOut,
     AdminReviewOut,
+    AdminSummary,
     Decision,
     Publish,
     SuggestedPlanOut,
@@ -31,6 +37,31 @@ from app.services.suggested_plans import to_suggested_out
 router = APIRouter(prefix="/admin", tags=["Admin"], dependencies=[Depends(get_current_admin)])
 
 StatusFilter = Annotated[ReviewStatus, Query(alias="status")]
+
+
+@router.get("/summary")
+def get_summary(db: DbSession) -> AdminSummary:
+    def pending(model) -> int:
+        return db.scalar(
+            select(func.count()).select_from(model).where(model.status == ReviewStatus.pending)
+        )
+
+    questions = db.scalar(
+        select(func.count(Conversation.id.distinct()))
+        .join(Message, Message.conversation_id == Conversation.id)
+        .where(
+            Conversation.kind == ConversationKind.support,
+            Message.sender_id.is_not(None),
+            Message.read_at.is_(None),
+        )
+    )
+    return AdminSummary(
+        reviews=pending(TrainerReview),
+        certificates=pending(TrainerCertificate),
+        parks=pending(Park),
+        questions=questions,
+        feedback=db.scalar(select(func.count()).select_from(Feedback)),
+    )
 
 
 @router.get("/reviews")
@@ -80,7 +111,7 @@ def list_certificates(
     db: DbSession, certificate_status: StatusFilter = ReviewStatus.pending
 ) -> list[AdminCertificateOut]:
     rows = db.execute(
-        select(TrainerCertificate, User)
+        select(TrainerCertificate, TrainerProfile, User)
         .join(TrainerProfile, TrainerProfile.id == TrainerCertificate.trainer_id)
         .join(User, User.id == TrainerProfile.user_id)
         .where(TrainerCertificate.status == certificate_status)
@@ -91,12 +122,14 @@ def list_certificates(
         AdminCertificateOut(
             id=c.id,
             trainer_name=full_name(user),
+            trainer_email=user.email,
+            trainer_id=trainer.id if trainer.is_published and user.is_active else None,
             title=c.title,
             issuer=c.issuer,
             year=c.year,
             status=c.status,
         )
-        for c, user in rows
+        for c, trainer, user in rows
     ]
 
 
@@ -104,10 +137,13 @@ def list_certificates(
 def decide_certificate(
     certificate_id: int, data: Decision, admin: CurrentUser, db: DbSession
 ) -> None:
-    certificate = db.get(TrainerCertificate, certificate_id)
+    certificate = db.get(TrainerCertificate, certificate_id, with_for_update=True)
     if certificate is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Sertifikat ne postoji.")
-    certificate.status = ReviewStatus.approved if data.approve else ReviewStatus.rejected
+    new_status = ReviewStatus.approved if data.approve else ReviewStatus.rejected
+    if certificate.status != new_status:
+        notifications.certificate_reviewed(db, certificate, data.approve)
+    certificate.status = new_status
     certificate.reviewed_by = admin.id
     certificate.reviewed_at = func.now()
     db.commit()

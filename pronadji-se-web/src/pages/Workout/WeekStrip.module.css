@@ -1,8 +1,9 @@
-.strip > p { margin-bottom: 14px; color: var(--purple); font-size: 12px; font-weight: 500; line-height: 18px; text-transform: uppercase; }
+.strip > p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin-bottom: 14px; color: var(--purple); font-size: 12px; font-weight: 500; line-height: 18px; text-transform: uppercase; }
+.strip > p span { color: var(--field-muted); font-weight: 400; text-transform: none; }
 .strip > div { display: flex; align-items: center; gap: 10px; }
 .arrow { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--card-line); border-radius: 50%; color: var(--purple); font-size: 18px; font-weight: 500; }
 .arrow:hover { background: var(--page-soft); }
-.day { position: relative; flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 10px 12px; border: 1px solid var(--card-line); border-radius: 12px; }
+.day { position: relative; flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 10px 12px; border: 1px solid var(--card-line); border-radius: 12px; text-align: left; }
 .day:hover { border-color: var(--purple-light); }
 .day::after { content: ''; position: absolute; top: 15px; right: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); }
 .day small { color: var(--muted); font-size: 11px; font-weight: 500; line-height: 16px; text-transform: uppercase; }

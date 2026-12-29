@@ -1,0 +1,112 @@
+/* ---------- PREGLED ---------- */
+.overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.overview a { padding: 24px 28px; border: 1px solid #e8e8e8; border-radius: 16px; background: #fff; }
+.overview a:hover { border-color: var(--purple); }
+.overview strong { color: var(--field-muted); font-size: 44px; font-weight: 700; line-height: 60px; }
+.overview h2 { font-size: 21px; line-height: 31px; }
+.overview p { color: var(--muted); font-size: 15px; line-height: 22px; }
+.overview .waiting { border-color: var(--purple-light); }
+.waiting strong { color: var(--purple); }
+.overview .write { border-color: var(--purple); background: var(--purple); color: #fff; }
+.write p { color: #e8dff9; }
+.write span { display: grid; place-items: center; width: 44px; height: 44px; margin: 8px 0; border-radius: 50%; background: var(--coral); }
+
+/* ---------- LISTE ZA ODOBRAVANJE ---------- */
+.list { display: flex; flex-direction: column; gap: 16px; }
+.list > li { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.itemHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 24px; }
+.itemHead > div { min-width: 0; }
+.itemHead h2 { font-size: 22px; line-height: 32px; overflow-wrap: anywhere; }
+.itemHead p { color: var(--muted); font-size: 16px; line-height: 24px; overflow-wrap: anywhere; }
+.itemHead p strong, .person strong { color: var(--ink); font-weight: 500; }
+.itemHead .side { flex: none; display: flex; align-items: center; gap: 14px; color: var(--field-muted); font-size: 14px; }
+.quote { padding: 16px 20px; border-radius: 12px; background: #f6f6f6; font-size: 17px; line-height: 26px; white-space: pre-line; overflow-wrap: anywhere; }
+.quote em { color: var(--field-muted); font-style: normal; }
+.person { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; color: var(--muted); font-size: 16px; line-height: 24px; overflow-wrap: anywhere; }
+.person span { color: var(--field-muted); font-size: 14px; }
+.decision { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.decision :global(.button) { min-height: 44px; padding: 0 22px; font-size: 15px; }
+.reject { border-color: var(--error); background: #fff; color: var(--error); }
+.features { display: flex; flex-wrap: wrap; gap: 8px; }
+.features li { padding: 5px 14px; border-radius: 16px; background: var(--purple-soft); color: var(--purple); font-size: 14px; line-height: 21px; }
+.warning { padding: 10px 14px; border-radius: 10px; background: var(--partial-soft); color: var(--partial); font-size: 15px; line-height: 22px; }
+.muted { color: var(--field-muted); font-size: 14px; line-height: 21px; overflow-wrap: anywhere; }
+
+/* ---------- LISTA OBJAVA ---------- */
+.tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.posts { display: flex; flex-direction: column; gap: 12px; }
+.posts > li { display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 14px 20px 14px 14px; }
+.posts > li > img { width: 132px; height: 88px; border-radius: 10px; object-fit: cover; }
+.posts h2 { margin: 6px 0 2px; font-size: 20px; line-height: 28px; overflow-wrap: anywhere; }
+.posts h2 a:hover { color: var(--purple); }
+.labels { display: flex; flex-wrap: wrap; gap: 6px; }
+.labels span { padding: 3px 11px; border-radius: 12px; background: var(--purple-soft); color: var(--purple); font-size: 13px; font-weight: 500; line-height: 19px; }
+.labels .draft { background: #ececec; color: var(--ink); }
+.labels .scheduled { background: var(--partial-soft); color: var(--partial); }
+.labels .published { background: var(--done-soft); color: #17713d; }
+.rowActions { display: flex; flex-direction: column; align-items: flex-start; min-width: 130px; }
+.rowActions > :is(a, button) { min-height: 30px; padding: 3px 0; color: var(--purple); font-size: 15px; font-weight: 500; line-height: 24px; }
+.rowActions > button:last-child { color: var(--error); }
+.rowActions > :is(a, button):hover { text-decoration: underline; }
+
+/* ---------- PISANJE OBJAVE ---------- */
+.editor { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 24px; margin-top: 8px; }
+.main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.aside { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.aside > section { display: flex; flex-direction: column; gap: 14px; padding: 22px; }
+.aside > section > h2 { font-size: 20px; line-height: 29px; }
+.when { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 10px; }
+.when input { padding: 0 10px; font-size: 16px; }
+.saves { display: flex; flex-direction: column; gap: 10px; }
+.saves :global(.button) { min-height: 46px; }
+.notice { padding: 10px 14px; border-radius: 10px; background: var(--done-soft); color: #17713d; font-size: 15px; line-height: 22px; }
+.text { display: flex; flex-direction: column; gap: 10px; }
+.text textarea { font-size: 17px; line-height: 27px; }
+.toolbar, .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.toolbar button, .chips button { min-height: 36px; padding: 0 14px; border-radius: 18px; background: var(--purple-soft); color: var(--purple); font-size: 14px; font-weight: 500; }
+.toolbar button:hover, .chips button:hover { background: var(--purple-pale); }
+.chips [aria-pressed='true'] { background: var(--purple); color: #fff; }
+.cover { width: 100%; height: 170px; border-radius: 12px; object-fit: cover; }
+.gallery summary { color: var(--purple); font-size: 15px; font-weight: 500; line-height: 24px; cursor: pointer; }
+.gallery > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-height: 280px; margin-top: 12px; padding: 4px; overflow-y: auto; }
+.gallery button { border-radius: 8px; overflow: hidden; }
+.gallery [aria-pressed='true'] { box-shadow: 0 0 0 3px var(--coral); }
+.gallery img { width: 100%; height: 66px; object-fit: cover; }
+.preview { display: flex; flex-direction: column; gap: 20px; }
+.preview > h2 { font-size: 40px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.preview > p { color: var(--muted); font-size: 19px; line-height: 29px; }
+.preview > img { width: 100%; height: 360px; border-radius: 20px; object-fit: cover; }
+
+/* ---------- AUTORI ---------- */
+.writers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 24px; }
+.writers > section { display: flex; flex-direction: column; gap: 16px; }
+.writers input { width: 100%; }
+.people li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; padding: 12px 0; border-top: 1px solid #ececec; }
+.people strong { display: block; font-size: 17px; font-weight: 500; line-height: 25px; }
+.people span, .people small { color: var(--field-muted); font-size: 14px; line-height: 21px; overflow-wrap: anywhere; }
+
+@media (max-width: 1199px) {
+  .editor { grid-template-columns: minmax(0, 1fr) 290px; gap: 16px; }
+  .overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 991px) {
+  .editor { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .overview { gap: 12px; }
+  .overview a { padding: 16px; }
+  .overview strong { font-size: 34px; line-height: 46px; }
+  .overview h2 { font-size: 18px; line-height: 26px; }
+  .itemHead { flex-direction: column; }
+  .decision :global(.button) { flex: 1 1 100%; min-height: 48px; }
+  .posts > li { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .posts > li > img { align-self: start; width: 88px; height: 72px; }
+  .posts h2 { font-size: 18px; line-height: 25px; }
+  .rowActions { grid-column: 1 / -1; flex-flow: row wrap; gap: 0 20px; }
+  .rowActions > :is(a, button) { min-height: 44px; padding: 10px 0; }
+  .toolbar button, .chips button { min-height: 44px; border-radius: 22px; }
+  .preview > h2 { font-size: 30px; }
+  .preview > img { height: 220px; border-radius: 14px; }
+  .writers { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .gallery button { min-height: 66px; }
+}

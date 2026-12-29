@@ -1,0 +1,68 @@
+.periods { flex: none; display: flex; gap: 4px; max-width: 100%; padding: 4px; border: 1px solid var(--card-line); border-radius: 22px; background: #fff; overflow-x: auto; scrollbar-width: none; }
+.periods button { flex: none; padding: 7px 16px; border-radius: 18px; font-size: 14px; line-height: 21px; }
+.periods [aria-pressed='true'] { background: var(--purple); color: #fff; font-weight: 500; }
+
+/* Boje: --tone je boja kvadratića u legendi */
+.done { --tone: #22a65a; }
+.missed { --tone: var(--coral); }
+.planned { --tone: var(--planned-dot); }
+
+.cards { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }
+.cards > section { min-width: 0; padding: 24px; border: 1px solid var(--card-line); border-radius: 16px; background: #fff; box-shadow: var(--card-shadow); }
+.bars { --planned-bar: var(--planned-dot); --done-bar: #1e9e55; grid-column: span 8; }
+.ratio { grid-column: span 4; display: flex; flex-direction: column; }
+.half { --line-color: var(--planned-dot); grid-column: span 6; }
+.weights { --line-color: #22a65a; }
+.streak { grid-column: 1 / -1; }
+
+.head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
+.head h3 { font-size: 18px; line-height: 27px; }
+.head p { margin-top: 2px; color: var(--field-muted); font-size: 13px; line-height: 19px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; padding-top: 4px; color: var(--muted); font-size: 13px; }
+.legend li::before, .ratio dt::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; background: var(--tone, #e4e1ea); }
+
+.ring { position: relative; width: 170px; height: 170px; margin: 20px auto; }
+.ring svg { display: block; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke: #e4e1ea; stroke-width: 28; }
+.ring .missedRing { stroke: var(--coral); }
+.ring .doneRing { stroke: #22a65a; }
+.ring p { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--field-muted); font-size: 12px; }
+.ring strong { color: var(--ink); font-size: 32px; font-weight: 700; line-height: 46px; }
+.ratio dl { margin-top: auto; }
+.ratio dl div { display: flex; justify-content: space-between; padding-top: 8px; font-size: 14px; }
+.ratio dt { color: var(--muted); }
+.ratio dd { font-weight: 500; }
+
+.exercises { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.exercises button { padding: 5px 12px; border: 1px solid #ddd6ea; border-radius: 15px; font-size: 12px; line-height: 18px; }
+.exercises [aria-pressed='true'] { border-color: var(--purple); background: var(--purple); color: #fff; font-weight: 500; }
+.nothing { padding: 48px 16px; color: var(--muted); font-size: 15px; line-height: 23px; text-align: center; }
+
+.map { display: flex; align-items: center; gap: 40px; margin-top: 18px; }
+.grid { flex: none; display: grid; grid-template-columns: 34px repeat(12, 20px); grid-template-rows: repeat(7, 20px) 24px; gap: 4px 6px; }
+.grid span { grid-column: 1; color: var(--field-muted); font-size: 11px; line-height: 20px; }
+.grid i { border-radius: 5px; background: var(--tone, #e4e1ea); }
+.next { --tone: #fff; }
+.grid .next, .legend .next::before { border: 1px dashed #a49db0; }
+.grid small { grid-row: 8; color: var(--field-muted); font-size: 11px; line-height: 24px; white-space: nowrap; }
+.insight { display: flex; flex-direction: column; gap: 10px; color: var(--muted); font-size: 15px; line-height: 23px; }
+.number { font-size: 20px; font-weight: 500; }
+.number strong { color: var(--ink); font-size: 56px; font-weight: 700; line-height: 70px; }
+.insight dl { display: flex; flex-wrap: wrap; gap: 12px; }
+.insight dl div { padding: 10px 14px; border-radius: 12px; background: var(--page-soft); }
+.insight dd { color: var(--ink); font-size: 22px; font-weight: 700; line-height: 32px; }
+.insight dt { color: var(--field-muted); font-size: 12px; line-height: 18px; }
+.error { grid-column: 1 / -1; padding: 12px 16px; border-radius: 10px; background: #fff0ee; color: var(--error); }
+
+@media (max-width: 1199px) {
+  .bars, .ratio, .half { grid-column: 1 / -1; }
+  .cards { gap: 16px; }
+}
+@media (max-width: 767px) {
+  .cards { gap: 12px; }
+  .cards > section { padding: 16px; }
+  .periods button { flex: 1 0 auto; min-height: 40px; padding: 7px 12px; }
+  .exercises button { min-height: 40px; border-radius: 20px; font-size: 14px; }
+  .map { flex-direction: column; align-items: stretch; gap: 16px; }
+  .grid { grid-template-columns: 28px repeat(12, minmax(0, 1fr)); gap: 4px; }
+}

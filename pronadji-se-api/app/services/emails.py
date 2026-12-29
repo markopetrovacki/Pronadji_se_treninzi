@@ -105,6 +105,16 @@ def request_answered_email(client: User) -> tuple[str, str, str]:
     )
 
 
+def support_answered_email(user: User) -> tuple[str, str, str]:
+    """Bez samog odgovora, da ga vidi samo onaj ko se prijavi."""
+    return (
+        user.email,
+        "Odgovorili smo na tvoje pitanje",
+        f"Zdravo!\n\nOdgovor te čeka ovde: {FRONTEND_URL}/podrska\n\n"
+        "Ova obaveštenja možeš da isključiš u podešavanjima.\n\nPronađi se",
+    )
+
+
 def tell_admin(subject: str, body: str) -> None:
     if ADMIN_EMAIL:
         send_email(ADMIN_EMAIL, subject, body)

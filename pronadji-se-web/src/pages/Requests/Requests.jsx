@@ -186,7 +186,7 @@ function ActiveRequest({ request, shared, collaboration, onOpen }) {
       <div className={styles.actions}>
         {accepted ? (
           <>
-            <Link to="/moj-plan" className="button button-coral">Otvori zajednički plan</Link>
+            <Link to="/moj-plan/kalendar" className="button button-coral">Otvori zajednički plan</Link>
             <MessageButton collaborationId={request.collaboration_id} base="/poruke" />
             <button type="button" className={styles.danger} onClick={() => onOpen('end')}>Prekini saradnju</button>
           </>

@@ -1,4 +1,5 @@
 // Linkovi koje koriste i header i footer. Menjaju se samo ovde.
+// „Moj plan“ je uputstvo za sve, a kalendar sa treninzima je u korisničkom meniju.
 export const PAGES = [
   { to: '/', label: 'Početna' },
   { to: '/moj-plan', label: 'Moj plan' },
@@ -16,14 +17,16 @@ export const SPORTS = [
 
 export const totalUnread = (unread) => Object.values(unread).reduce((all, number) => all + number, 0)
 
-/** Stavke korisničkog menija. Trenerski panel vide samo treneri. badge: broj nepročitanog */
+/** Stavke korisničkog menija. Trenerski panel vide samo treneri, a admin deo administratori i autori objava. badge: broj nepročitanog */
 export const userLinks = (user, unread) => [
   { to: '/moj-profil', label: 'Moj profil' },
-  { to: '/moj-plan', label: 'Moj plan' },
+  { to: '/moj-plan/kalendar', label: 'Moj plan treninga' },
   { to: '/poruke', label: 'Poruke', badge: unread.messages + unread.notifications },
   { to: '/moji-zahtevi', label: 'Moji zahtevi' },
   { to: '/sacuvane-objave', label: 'Sačuvane objave' },
   ...(user.is_trainer ? [{ to: '/trener', label: 'Trenerski panel', badge: unread.trainer_messages + unread.trainer_notifications }] : []),
+  ...(user.is_admin ? [{ to: '/admin', label: 'Admin deo' }] : user.can_write_posts ? [{ to: '/admin/objave', label: 'Pisanje objava' }] : []),
+  { to: '/podrska', label: 'Pitaj tim' },
   { to: '/podesavanja', label: 'Podešavanja' },
 ]
 

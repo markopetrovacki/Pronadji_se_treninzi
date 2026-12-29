@@ -52,6 +52,7 @@ export default function Footer() {
         <div className={styles.bottom}>
           <p>© {new Date().getFullYear()} PRONAĐI SE. Sva prava zadržana.</p>
           <ul>
+            <li><Link to="/podrska">Pitaj tim</Link></li>
             <li><Link to="/politika-privatnosti">Politika privatnosti</Link></li>
             <li><Link to="/uslovi-koriscenja">Uslovi korišćenja</Link></li>
           </ul>

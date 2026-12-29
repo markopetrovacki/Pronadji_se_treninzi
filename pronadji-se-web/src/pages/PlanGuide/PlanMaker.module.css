@@ -1,0 +1,42 @@
+.card { padding: 28px; border-radius: 20px; background: #fff; }
+.options { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 28px; }
+.options p { margin-bottom: 8px; color: var(--muted); font-size: 14px; font-weight: 500; }
+.options button { min-height: 38px; margin: 0 6px 0 0; padding: 0 16px; border: 1px solid var(--field-line); border-radius: 20px; font-size: 15px; }
+.options button:hover { border-color: var(--purple); }
+.options [aria-pressed='true'] { border-color: var(--purple); background: var(--purple); color: #fff; }
+
+.card h3 { display: flex; align-items: center; gap: 12px; margin: 30px 0 16px; font-size: 22px; line-height: 33px; }
+.card h3 span { padding: 3px 12px; border-radius: 14px; background: var(--purple-soft); color: var(--purple); font-size: 13px; line-height: 20px; }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; }
+.week li { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 178px; padding: 14px; border: 1px solid #e8e8e8; border-radius: 14px; }
+.week b { font-size: 15px; font-weight: 500; text-transform: uppercase; }
+.week span { padding: 3px 9px; border-radius: 12px; font-size: 12px; font-weight: 500; line-height: 18px; }
+.week strong { font-size: 16px; font-weight: 500; line-height: 22px; }
+.week small { margin-top: auto; color: var(--field-muted); font-size: 12px; line-height: 18px; }
+.week i { display: none; }
+.snaga span { background: #fce9ec; color: #98283a; }
+.trcanje span { background: #fff2d6; color: #735400; }
+.street span { background: #efe9fa; color: #4f378a; }
+.kondicija span { background: #e5f2fc; color: #1b507d; }
+.zdravlje span { background: #e1f6e6; color: #17693a; }
+.week .odmor { background: #fbfafc; }
+.odmor span { background: #eeecef; color: #55515c; }
+.odmor strong { color: var(--field-muted); }
+.note { margin-top: 20px; color: var(--muted); font-size: 15px; line-height: 23px; }
+
+@media (max-width: 1199px) {
+  .options { justify-content: flex-start; }
+  .week { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .card { padding: 18px 16px; }
+  .options { flex-direction: column; }
+  .options button { min-height: 42px; }
+  .week { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  /* Dan i vrsta u jednom redu, naziv ispod */
+  .week li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; min-height: 0; }
+  .week small { margin: 0; text-align: right; }
+  .week br { display: none; }
+  .week i { display: inline; font-style: normal; }
+  .week strong, .week small { grid-column: 1 / -1; text-align: left; }
+}

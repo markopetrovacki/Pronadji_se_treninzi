@@ -1,0 +1,32 @@
+.section { padding: 64px 0; background: #fff; }
+.card { position: relative; display: flex; align-items: center; gap: 48px; padding: 52px 56px; border-radius: 24px; background: linear-gradient(90deg, #393939, #4f378a); color: #fff; overflow: hidden; }
+/* Ukrasni krug i obruč, kao u dizajnu */
+.card::before, .card::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; }
+.card::before { top: -110px; left: 750px; width: 240px; height: 240px; border: 1px solid #ffffff59; }
+.card::after { top: 170px; left: 1000px; width: 300px; height: 300px; background: var(--coral); opacity: 0.85; }
+.text { flex: 1; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; min-width: 0; }
+.badge { padding: 4px 12px; border-radius: 14px; background: #ffffff24; font-size: 12px; font-weight: 500; letter-spacing: 0.8px; line-height: 18px; text-transform: uppercase; }
+.text h2 { font-size: 40px; line-height: 56px; }
+.text p { max-width: 460px; color: #ffffffe0; font-size: 17px; line-height: 26px; }
+.text ul { display: flex; flex-wrap: wrap; gap: 4px 16px; color: #ffffffc7; font-size: 13px; line-height: 19px; }
+.text li + li::before { content: '·'; margin-right: 16px; }
+.text a { gap: 10px; min-height: 50px; margin-top: 8px; letter-spacing: 0.5px; text-transform: uppercase; }
+.numbers { flex: 0 1 470px; position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.numbers div { padding: 16px 18px; border: 1px solid #ffffff2e; border-radius: 18px; background: #5b4a86d9; }
+.numbers dt, .numbers dd + dd { color: #ffffffd1; font-size: 12px; font-weight: 400; line-height: 18px; }
+.numbers dd { font-size: 30px; font-weight: 500; line-height: 45px; white-space: nowrap; }
+
+@media (max-width: 1199px) {
+  .card { flex-direction: column; align-items: stretch; gap: 28px; padding: 40px; }
+  .numbers { flex: none; }
+  .card::before, .card::after { display: none; }
+}
+@media (max-width: 767px) {
+  .section { padding: 28px 0; }
+  .card { gap: 20px; padding: 24px 16px; border-radius: 18px; }
+  .text h2 { font-size: 28px; line-height: 38px; }
+  .text a { align-self: stretch; padding-inline: 12px; font-size: 15px; white-space: normal; }
+  .numbers { gap: 10px; }
+  .numbers div { padding: 12px 14px; }
+  .numbers dd { font-size: 23px; line-height: 34px; }
+}

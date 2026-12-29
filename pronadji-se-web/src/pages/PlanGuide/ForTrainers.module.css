@@ -1,0 +1,50 @@
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) 500px; align-items: center; gap: 56px; }
+.columns h3, .recommended h3 { font-size: 24px; line-height: 36px; }
+.columns hr { margin: 26px 0; border: 0; border-top: 1px solid #ffffff40; }
+.steps { display: flex; flex-direction: column; gap: 18px; margin-top: 18px; }
+.steps li { display: flex; gap: 16px; }
+.steps li > span { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #c92e3d; font-size: 18px; font-weight: 500; }
+.steps strong { font-size: 18px; font-weight: 500; line-height: 27px; }
+.steps p { color: #ffffffd9; font-size: 16px; line-height: 24px; }
+.advice { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; color: #ffffffe6; font-size: 16px; line-height: 24px; }
+.advice li { display: flex; gap: 12px; }
+.advice li::before { content: ''; flex: none; width: 8px; height: 8px; margin-top: 8px; border-radius: 50%; background: var(--coral); }
+
+.window { border-radius: 18px; background: #fff; color: var(--ink); overflow: hidden; box-shadow: 0 16px 40px #0000002e; }
+.window p { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.window .bar { padding: 14px 22px; background: #36265f; color: #fff; }
+.bar strong { font-size: 18px; font-weight: 500; line-height: 27px; }
+.bar span { padding: 3px 12px; border-radius: 14px; background: #ffffff24; font-size: 13px; line-height: 20px; }
+.window ul { padding: 6px 22px; }
+.window li { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid #ececec; }
+.window li > div { flex: 1; }
+.window b { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--purple-soft); color: var(--purple); font-weight: 500; }
+.window li strong { font-size: 16px; font-weight: 500; }
+.window li span { color: var(--field-muted); font-size: 13px; line-height: 20px; }
+.window em { color: var(--purple); font-size: 14px; font-style: normal; font-weight: 500; }
+.track { height: 8px; margin: 6px 0; border-radius: 4px; background: #ddd4ef; overflow: hidden; }
+.track i { display: block; height: 100%; border-radius: 4px; background: var(--purple); }
+.window small { display: block; padding: 10px 22px 20px; color: var(--field-muted); font-size: 13px; }
+
+.recommended { margin-top: 48px; }
+.recommended > p { color: #ffffffd9; font-size: 16px; line-height: 24px; }
+.recommended ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 20px; }
+.recommended a { position: relative; display: flex; align-items: center; gap: 16px; height: 100%; padding: 52px 20px 20px; border-radius: 16px; background: #fff; color: var(--ink); }
+.recommended a:hover strong { text-decoration: underline; }
+/* Oznaka dostupnosti stoji u gornjem uglu */
+.recommended a > span:last-child { position: absolute; top: 14px; right: 14px; }
+.recommended strong { display: block; font-size: 18px; font-weight: 500; line-height: 27px; overflow-wrap: anywhere; }
+.recommended small { display: block; color: var(--muted); font-size: 14px; line-height: 21px; }
+.avatar { flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--purple-soft); color: var(--purple); font-size: 20px; object-fit: cover; }
+
+@media (max-width: 1199px) {
+  .columns { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .recommended ul { gap: 14px; }
+}
+@media (max-width: 767px) {
+  .window ul { padding: 4px 16px; }
+  .window .bar { padding: 12px 16px; }
+  .window small { padding: 8px 16px 16px; }
+  .recommended { margin-top: 32px; }
+  .recommended ul { grid-template-columns: minmax(0, 1fr); }
+}

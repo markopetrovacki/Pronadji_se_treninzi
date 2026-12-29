@@ -49,12 +49,18 @@ const capital = (text) => text[0].toUpperCase() + text.slice(1)
 export const longDay = (day) => `${capital(DAY_LONG[weekday(day)])}, ${dayNumber(day)}. ${monthOf(day)}`
 /** Sub 19.12. */
 export const shortDay = (day) => `${DAY_SHORT[weekday(day)]} ${formatDate(day, { year: false })}`
+/** 2.11. */
+export const tinyDate = (day) => `${dayNumber(day)}.${toDate(day).getMonth() + 1}.`
 export const dayNumber = (day) => toDate(day).getDate()
 export const dayName = (day) => DAY_LONG[weekday(day)]
 /** „decembra 2026.“, za „klijent od decembra 2026.“ */
-export function sinceMonth(day) {
+export const sinceMonth = (day) => `${ofMonth(day)} ${day.slice(0, 4)}.`
+/** „2. novembra“, za „od 2. novembra“ */
+export const sinceDay = (day) => `${dayNumber(day)}. ${ofMonth(day)}`
+
+function ofMonth(day) {
   const month = monthOf(day)
-  return `${month.endsWith('bar') ? `${month.slice(0, -2)}r` : month}a ${day.slice(0, 4)}.`
+  return `${month.endsWith('bar') ? `${month.slice(0, -2)}r` : month}a`
 }
 
 /** 18. decembar 2026. */
@@ -87,6 +93,9 @@ export function ago(moment) {
 
 /** Decembar 2026. */
 export const monthTitle = (day) => `${capital(monthOf(day))} ${day.slice(0, 4)}.`
+
+/** Dec */
+export const monthShort = (day) => capital(monthOf(day)).slice(0, 3)
 
 /** 14.–20. decembar, ili 28. decembar – 3. januar */
 export function weekTitle(monday) {

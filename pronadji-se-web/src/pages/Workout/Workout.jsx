@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import ConfirmButton from '../../components/ConfirmButton.jsx'
 import Icon from '../../components/Icon.jsx'
 import Modal from '../../components/Modal.jsx'
-import { addDays, longDay, mondayOf, shortDay, today } from '../../dates.js'
+import { longDay, shortDay, today } from '../../dates.js'
 import {
-  addSet, clearSet, deleteWorkout, finishWorkout, getPrevious, getWorkout, getWorkouts, moveWorkout,
+  addSet, clearSet, deleteWorkout, finishWorkout, getPrevious, getWorkout, moveWorkout,
   saveSet, startWorkout,
 } from '../../planApi.js'
 import {
@@ -19,19 +19,34 @@ import Finish from './Finish.jsx'
 import PhoneLog from './PhoneLog.jsx'
 import { RestBar } from './Rest.jsx'
 import WideLog from './WideLog.jsx'
-import WeekStrip from './WeekStrip.jsx'
 import { allSets, isSetDone, nextSet } from './log.js'
 import { useRest } from './useRest.js'
+import { logPage } from './logPage.js'
 import styles from './Workout.module.css'
 
-/** key: prelazak na drugi trening kreće od početka */
+/**
+ * Adresa /moj-plan/trening/:id. Na telefonu je evidencija preko celog ekrana,
+ * a na računaru je deo stranice Moj plan treninga.
+ */
 export default function Workout() {
   const { id } = useParams()
-  return <Log key={id} id={Number(id)} />
+  const phone = usePhone()
+  // key: prelazak na drugi trening kreće od početka
+  return phone ? <Log key={id} id={Number(id)} /> : <OpenInPlan id={id} />
 }
 
-/** Evidencija jednog treninga: upis serija, pauza i završetak. */
-function Log({ id }) {
+function OpenInPlan({ id }) {
+  const { data, error, reload } = useLoad(() => getWorkout(id), id)
+  if (!data) return <Loading error={error} onRetry={reload} />
+  return <Navigate to={logPage(data)} replace />
+}
+
+/**
+ * Evidencija jednog treninga: upis serija, pauza i završetak.
+ * version: kad se promeni, trening se ponovo učitava
+ * onChanged(trening): status je promenjen, pa kalendar i statistika treba da se osveže
+ */
+export function Log({ id, version = 0, onChanged, onMoved, onRemoved }) {
   const navigate = useNavigate()
   const phone = usePhone()
   const rest = useRest(id)
@@ -42,14 +57,12 @@ function Log({ id }) {
   const { data, error: loadError, reload, setData } = useLoad(async () => {
     const [workout, previous] = await Promise.all([getWorkout(id), getPrevious(id)])
     return { workout, previous }
-  }, id)
-  const day = data?.workout.scheduled_on
-  const { data: week, reload: reloadWeek } = useLoad(
-    async () => (day ? getWorkouts(mondayOf(day), addDays(mondayOf(day), 6)) : null), day ?? '')
+  }, `${id}-${version}`)
 
   if (!data) return <Loading error={loadError} onRetry={reload} />
 
   const { workout, previous } = data
+  const day = workout.scheduled_on
   const now = today()
   const later = day > now
   const sets = allSets(workout)
@@ -68,7 +81,8 @@ function Log({ id }) {
     try {
       const saved = await action()
       setData({ workout: saved, previous })
-      reloadWeek()
+      // Posle završetka i ispravka serije menja istoriju i statistiku
+      if (saved.status !== workout.status || isDone(saved)) onChanged?.(saved)
       return saved
     } catch (problem) {
       setError(problem.message)
@@ -98,9 +112,9 @@ function Log({ id }) {
     const saved = await finishWorkout(id, values)
     rest.stop()
     setData({ workout: saved, previous })
-    reloadWeek()
     setOpen(null)
-    window.scrollTo(0, 0)
+    onChanged?.(saved)
+    if (phone) window.scrollTo(0, 0)
   }
   const askFinish = () => {
     setOpen('finish')
@@ -108,7 +122,13 @@ function Log({ id }) {
   }
   const remove = async () => {
     await deleteWorkout(id)
-    navigate(`/moj-plan?dan=${day}`)
+    if (onRemoved) onRemoved(workout)
+    else navigate(`/moj-plan/kalendar?dan=${day}`)
+  }
+
+  const moveToToday = async () => {
+    const saved = await run(() => moveWorkout(id, { scheduled_on: now, scheduled_time: workout.scheduled_time }))
+    if (saved) onMoved?.(saved)
   }
 
   const shared = { workout, previous, busy, locked: later, onLog: log, onClear: clear }
@@ -119,7 +139,7 @@ function Log({ id }) {
     <MoveModal
       workout={workout}
       onClose={() => setOpen(null)}
-      onSaved={(saved) => { setData({ workout: saved, previous }); setOpen(null) }}
+      onSaved={(saved) => { setData({ workout: saved, previous }); setOpen(null); onMoved?.(saved) }}
     />
   )
   const manage = (
@@ -127,7 +147,7 @@ function Log({ id }) {
       {planned && <Link to={`/moj-plan/trening/${id}/izmena`} className="button button-outline">Izmeni trening</Link>}
       {planned && <button type="button" className="button button-outline" onClick={() => setOpen('move')}>Premesti dan</button>}
       {later && (
-        <button type="button" className="button button-green" disabled={busy} onClick={() => run(() => moveWorkout(id, { scheduled_on: now, scheduled_time: workout.scheduled_time }))}>
+        <button type="button" className="button button-green" disabled={busy} onClick={moveToToday}>
           Radim ga danas
         </button>
       )}
@@ -159,7 +179,7 @@ function Log({ id }) {
       <>
         <title>{`${workout.name} | Pronađi se`}</title>
         <div className={styles.bar}>
-          <Link to={`/moj-plan?dan=${day}`} aria-label="Nazad na plan"><Icon name="nazad-bela" /></Link>
+          <Link to={`/moj-plan/kalendar?dan=${day}`} aria-label="Nazad na plan"><Icon name="nazad-bela" /></Link>
           <div>
             <h1>{workout.name}</h1>
             <p>{longDay(day)}</p>
@@ -189,52 +209,49 @@ function Log({ id }) {
 
   const next = nextSet(workout)
   return (
-    <div className={styles.page}>
-      <title>{`${workout.name} | Pronađi se`}</title>
-      <div className="container">
-        <Link to={`/moj-plan?dan=${day}`} className={styles.back}><Icon name="levo" />Nazad na plan</Link>
-        <div className={styles.card}>
-          <WeekStrip day={day} current={id} workouts={week ?? []} />
-          <div className={styles.head}>
-            <div>
-              <p className={styles.date}>{longDay(day)}</p>
-              <h1>{workout.name}<span className={styles[workout.status]}>{live && !planned ? 'Danas · u toku' : STATUSES[workout.status]}</span></h1>
-              <ul>
-                {[...describe(workout), exerciseCount(workout.exercises.length)].map((tag) => <li key={tag}>{tag}</li>)}
-              </ul>
-            </div>
-            <div className={styles.actions}>
-              {manage}
-              {live && planned && (
-                <button type="button" className="button button-purple" disabled={busy} onClick={() => run(() => startWorkout(id))}>Započni trening</button>
-              )}
-              {!later && !finished && (
-                <button type="button" className="button button-green" onClick={askFinish}>Označi kao završen</button>
-              )}
-            </div>
-          </div>
-          {notes}
-          {!later && (
-            <div className={styles.progress}>
-              {live && workout.started_at && <Elapsed workout={workout} />}
-              <div aria-hidden="true"><span style={{ width: `${(done / sets.length) * 100}%` }} /></div>
-              <p>
-                {done} od {sets.length} serija upisano
-                {next && ` · sledeća: ${next.item.exercise.name}, serija ${next.index + 1}`}
-              </p>
-            </div>
-          )}
-          <WideLog {...shared} active={later || finished ? null : next?.item.id} />
-          <div className={styles.bottom}>
-            <ConfirmButton question="Trening i sve upisano se trajno brišu." onConfirm={remove}>Obriši trening</ConfirmButton>
-            {!later && <p>Upiši broj ili koristi − / + za svaku seriju</p>}
-          </div>
+    <>
+      <div className={styles.head}>
+        <div>
+          <p className={styles.date}>{longDay(day)}</p>
+          <h3>{workout.name}<span className={styles[workout.status]}>{live && !planned ? 'Danas · u toku' : STATUSES[workout.status]}</span></h3>
+          <ul>
+            {[...describe(workout), exerciseCount(workout.exercises.length)].map((tag) => <li key={tag}>{tag}</li>)}
+          </ul>
         </div>
+        <div className={styles.actions}>
+          {manage}
+          {live && planned && (
+            <button type="button" className="button button-purple" disabled={busy} onClick={() => run(() => startWorkout(id))}>Započni trening</button>
+          )}
+          {!later && !finished && (
+            <button type="button" className="button button-green" onClick={askFinish}>Označi kao završen</button>
+          )}
+        </div>
+      </div>
+      {notes}
+      {!later && (
+        <div className={styles.progress}>
+          {live && workout.started_at && <Elapsed workout={workout} />}
+          <div aria-hidden="true"><span style={{ width: `${(done / sets.length) * 100}%` }} /></div>
+          <p>
+            {done} od {sets.length} serija upisano
+            {next && ` · sledeća: ${next.item.exercise.name}, serija ${next.index + 1}`}
+          </p>
+        </div>
+      )}
+      <WideLog {...shared} active={later || finished ? null : next?.item.id} />
+      <div className={styles.bottom}>
+        <ul className={styles.legend}>
+          <li>Ostvareno – kao plan ili više</li>
+          <li>Ostvareno – manje od plana</li>
+        </ul>
+        {!later && <p>Klikni na broj ili koristi − / + za svaku seriju</p>}
+        <ConfirmButton question="Trening i sve upisano se trajno brišu." onConfirm={remove}>Obriši trening</ConfirmButton>
       </div>
       {rest.rest && <RestBar rest={rest} next={next && `${next.item.exercise.name} · ${planText(next.item.exercise.measure, next.item.sets, 'planned_')}`} />}
       {open === 'finish' && <Modal title="Završi trening" onClose={() => setOpen(null)}>{finishForm}</Modal>}
       {moveModal}
-    </div>
+    </>
   )
 }
 

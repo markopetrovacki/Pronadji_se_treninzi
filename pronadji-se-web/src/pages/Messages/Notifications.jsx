@@ -27,11 +27,13 @@ const KINDS = {
   nova_merenja: ['Merenje', 'green', 'Pogledaj merenje'],
   saradnja_zavrsena: ['Saradnja', 'red', 'Pogledaj'],
   novi_utisak: ['Utisak', 'gold', 'Pročitaj utisak'],
+  diploma: ['Diploma', 'gold', 'Otvori profil'],
+  odgovor_tima: ['Odgovor', 'blue', 'Pročitaj odgovor'],
   upozorenje_cilj: ['Upozorenje', 'red', 'Pogledaj cilj'],
 }
 
 /** „Završen trening: Ana Petrović“ -> Ana Petrović. Naslov bez imena je od sajta, pa piše samo P. */
-const personIn = (title) => title.match(/: ([^:]+)$/)?.[1] ?? 'Pronađi'
+const personIn = ({ type, title }) => (type === 'diploma' ? null : title.match(/: ([^:]+)$/)?.[1]) ?? 'Pronađi'
 
 const groupOf = (item) => {
   const day = relativeDay(dayOf(item.created_at))
@@ -105,7 +107,7 @@ function Item({ item, onOpen }) {
   const time = groupOf(item) === 'Ranije' ? formatDate(day, { year: false }) : ago(item.created_at)
   return (
     <li className={item.read_at ? undefined : styles.unread}>
-      <Avatar name={personIn(item.title)} className={styles.avatar} />
+      <Avatar name={personIn(item)} className={styles.avatar} />
       <div>
         <strong>{link ? <Link to={link} onClick={onOpen}>{item.title}</Link> : item.title}</strong>
         <span className={styles[tone]}>{kind}</span>

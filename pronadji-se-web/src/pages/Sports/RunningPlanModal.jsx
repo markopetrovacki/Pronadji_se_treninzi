@@ -23,7 +23,7 @@ export default function RunningPlanModal({ onClose }) {
     async (form) => {
       if (active) await savePlan({ status: 'finished' }, active.id)
       await startRunningPlan({ starts_on: form.get('starts_on'), weekdays: form.getAll('weekdays').map(Number) })
-      navigate(`/moj-plan?dan=${form.get('starts_on')}`)
+      navigate(`/moj-plan/kalendar?dan=${form.get('starts_on')}`)
     },
   )
   return (

@@ -1,0 +1,13 @@
+.section { padding: 40px 0; background: var(--page-soft); }
+.white { background: #fff; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 20px; }
+.head h2 { font-size: 30px; line-height: 44px; }
+.head p { margin-top: 4px; color: var(--muted); font-size: 15px; line-height: 22px; }
+
+@media (max-width: 767px) {
+  .section { padding: 24px 0; }
+  .head { flex-direction: column; align-items: stretch; margin-bottom: 16px; }
+  .head h2 { font-size: 26px; line-height: 38px; }
+  .quiet { display: none; }
+  .section:has(> .quiet) { padding: 8px 0; background: var(--page-soft); }
+}

@@ -1,11 +1,9 @@
-.page { padding: 24px 0 72px; background: var(--page-soft); }
-.back { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-bottom: 8px; color: var(--purple); font-size: 15px; font-weight: 500; }
 .card { display: flex; flex-direction: column; gap: 18px; padding: 24px; border: 1px solid var(--card-line); border-radius: 16px; background: #fff; box-shadow: 0 4px 16px #4f388a0f; }
 
 .head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; border-top: 1px solid var(--card-line); }
 .date { color: var(--muted); font-size: 12px; font-weight: 500; line-height: 18px; text-transform: uppercase; }
-.head h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 6px 0; font-size: 24px; line-height: 36px; overflow-wrap: anywhere; }
-.head h1 span { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; line-height: 18px; }
+.head h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 6px 0; font-size: 24px; line-height: 36px; overflow-wrap: anywhere; }
+.head h3 span { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; line-height: 18px; }
 .head ul { display: flex; flex-wrap: wrap; gap: 6px; }
 .head li { padding: 4px 10px; border-radius: 12px; background: var(--page-soft); color: var(--muted); font-size: 12px; font-weight: 500; line-height: 18px; }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
@@ -29,6 +27,9 @@ div.missed { display: flex; align-items: center; justify-content: space-between;
 div.missed strong { color: var(--missed); font-size: 17px; font-weight: 500; }
 div.missed p { font-size: 14px; line-height: 21px; }
 
+.legend { display: flex; flex-wrap: wrap; gap: 4px 20px; color: var(--muted); }
+.legend li::before { content: ''; display: inline-block; width: 16px; height: 5px; margin-right: 6px; border-radius: 3px; background: #22a65a; vertical-align: 3px; }
+.legend li + li::before { background: var(--coral); }
 .bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; font-size: 13px; }
 
 /* Ljubičasta traka na vrhu, samo na telefonu */
@@ -48,3 +49,12 @@ div.missed p { font-size: 14px; line-height: 21px; }
   div.missed { flex-direction: column; align-items: stretch; padding: 16px; }
   div.missed button { min-height: 49px; }
 }
+
+/* Kad u danu ima više treninga */
+.choice { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice button { padding: 7px 16px; border: 1px solid #ddd6ea; border-radius: 18px; font-size: 14px; line-height: 20px; }
+.choice [aria-pressed='true'] { border-color: var(--purple); background: var(--purple-soft); color: var(--purple); font-weight: 500; }
+.empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 32px 16px; border-radius: 14px; background: var(--page-soft); text-align: center; }
+.empty h3 { font-size: 22px; line-height: 33px; }
+.empty p { color: var(--muted); font-size: 15px; line-height: 23px; }
+.empty button { margin-top: 12px; }

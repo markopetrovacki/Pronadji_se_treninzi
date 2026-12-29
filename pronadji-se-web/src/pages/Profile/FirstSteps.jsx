@@ -36,7 +36,7 @@ export default function FirstSteps({ data, onMeasure }) {
       title: 'Napravi prvi plan',
       done: plans.length > 0,
       text: 'Predložićemo ti raspored prema tvom cilju.',
-      action: <Link to="/moj-plan">Napravi plan</Link>,
+      action: <Link to="/moj-plan/kalendar">Napravi plan</Link>,
     },
     { title: 'Upiši prvi trening', done: false, text: 'Kada završiš trening, upiši šta si odradio/la.' },
   ]

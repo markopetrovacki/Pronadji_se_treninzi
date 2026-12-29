@@ -8,6 +8,7 @@ from app.models import (
     CollaborationRequest,
     Notification,
     NotificationSettings,
+    TrainerCertificate,
     TrainerProfile,
     User,
 )
@@ -77,7 +78,7 @@ def collaboration_ended(db: Session, collaboration: Collaboration, ended_by: Use
 
 
 def tell_client(db: Session, client_id: int, trainer: User, kind: str, text: str) -> None:
-    _notify(db, client_id, kind, f"{text}: {full_name(trainer)}", "/moj-plan")
+    _notify(db, client_id, kind, f"{text}: {full_name(trainer)}", "/moj-plan/kalendar")
 
 
 def tell_trainer(db: Session, client: User, kind: str, text: str) -> None:
@@ -96,6 +97,16 @@ def tell_trainer(db: Session, client: User, kind: str, text: str) -> None:
 def review_published(db: Session, trainer_id: int) -> None:
     trainer = trainer_user(db, trainer_id)
     _notify(db, trainer.id, "novi_utisak", "Objavljen je novi utisak o tebi", "/trener/utisci")
+
+
+def certificate_reviewed(db: Session, certificate: TrainerCertificate, approved: bool) -> None:
+    trainer = trainer_user(db, certificate.trainer_id)
+    result = "Diploma je proverena" if approved else "Diploma nije odobrena"
+    _notify(db, trainer.id, "diploma", f"{result}: {certificate.title}", "/trener/profil")
+
+
+def support_answered(db: Session, user_id: int) -> None:
+    _notify(db, user_id, "odgovor_tima", "Tim Pronađi se je odgovorio na tvoje pitanje", "/podrska")
 
 
 def goal_warning(db: Session, user_id: int, text: str) -> None:

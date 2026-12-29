@@ -2,6 +2,7 @@ import { activeGoal, bmiFrom, latestOf } from '../../body.js'
 import { formatDate, formatNumber } from '../../format.js'
 import { updateGoal } from '../../profileApi.js'
 import BodyFigure from './BodyFigure.jsx'
+import GoalFigure, { hasPassed } from './GoalFigure.jsx'
 import styles from './FigureCard.module.css'
 
 const kg = (value) => `${formatNumber(value)} kg`
@@ -25,6 +26,14 @@ export default function FigureCard({ data, onFigure, onMeasure, onGoal, onChange
     bmi: bmiFrom(goal.target_value, height),
   }
 
+  const now = { bmi: bmiFrom(weight, height), fat }
+  const states = target && {
+    // Početak je masa u trenutku kada je cilj postavljen
+    start: goal.start_value ? { bmi: bmiFrom(goal.start_value, height), fat: fatGoal?.start_value ?? fat } : null,
+    now,
+    goal: { bmi: target.bmi, fat: target.fat ?? fat },
+  }
+
   return (
     <div className={styles.card}>
       <div className={styles.head}>
@@ -38,14 +47,18 @@ export default function FigureCard({ data, onFigure, onMeasure, onGoal, onChange
       <div className={styles.body}>
         <div className={styles.stage}>
           <Person label={`Sada · ${kg(weight)}`} fat={fatText(fat)}>
-            <BodyFigure figure={profile.figure} bmi={bmiFrom(weight, height)} fat={fat} />
+            <BodyFigure figure={profile.figure} {...now} />
           </Person>
           {target && (
             <>
               <span className={styles.arrow} aria-hidden="true">→</span>
               <Person label={`Cilj · ${kg(target.weight)}`} fat={fatText(target.fat)} outline>
-                <BodyFigure figure={profile.figure} bmi={target.bmi} fat={target.fat ?? fat} outline />
+                <GoalFigure figure={profile.figure} {...states} />
               </Person>
+              <ul className={styles.legend}>
+                <li className={styles.nowLine}>Kako sada izgledaš</li>
+                {hasPassed(states) && <li className={styles.passed}>Već pređen put</li>}
+              </ul>
             </>
           )}
         </div>

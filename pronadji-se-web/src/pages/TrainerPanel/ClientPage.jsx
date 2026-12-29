@@ -29,6 +29,7 @@ import styles from './ClientPage.module.css'
 const DAY = 86_400_000
 const UNITS = {
   weight_kg: 'kg', body_fat_pct: '%', waist_cm: 'cm', workouts_per_week: 'nedeljno',
+  workouts_per_month: 'mesečno', weeks_in_row: 'ned. zaredom',
   exercise_weight: 'kg', exercise_reps: 'pon.', exercise_seconds: 's', exercise_distance: 'm',
 }
 

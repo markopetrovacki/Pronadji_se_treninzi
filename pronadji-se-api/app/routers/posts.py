@@ -8,7 +8,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 
 from app.dependencies import CurrentEditor, CurrentUser, DbSession, OptionalUser
-from app.models import Post, PostCategory, PostTag, SavedPost, Tag, User
+from app.models import Post, PostCategory, PostStatus, PostTag, SavedPost, Tag, User
 from app.schemas.content import (
     CategoryOut,
     EditorPostOut,
@@ -131,9 +131,18 @@ def get_editable(db: DbSession, user: User, post_id: int) -> Post:
 
 @editor.get("")
 def list_editable(
-    user: CurrentEditor, db: DbSession, limit: Limit = 20, offset: Offset = 0
+    user: CurrentEditor,
+    db: DbSession,
+    post_status: Annotated[PostStatus | None, Query(alias="status")] = None,
+    search: Annotated[str | None, Query(max_length=80)] = None,
+    limit: Limit = 20,
+    offset: Offset = 0,
 ) -> list[EditorPostOut]:
     query = select(Post)
+    if post_status is not None:
+        query = query.where(Post.status == post_status)
+    for word in (search or "").split():
+        query = query.where(has_word(word, Post.title, Post.excerpt))
     if not user.is_staff:
         query = query.where(Post.author_id == user.id)
     posts = db.scalars(query.order_by(Post.id.desc()).limit(limit).offset(offset)).all()

@@ -47,6 +47,10 @@ const PARKS = 'de913946-41a6-47d5-82d3-2b8e9d1471f6/'
 const GOOD_PARK = '2db8ff70-23c5-4099-aa3d-8f82e0f621fa/'
 const RUNNING_END = 'e127f7a0-916b-4d10-aaff-eef00d54de14/'
 
+const WEEK_PLAN = '2117091a-038c-4cb1-8fa8-d9e666983377/'
+const STATS = '634e4f4d-0175-45ad-9b4a-45da4638f8b8/'
+const GUIDE = '6aeb938f-ad52-482a-adec-eb7bfd03ee02/'
+
 const FILES = {
   'slike/moj-plan.png': DESKTOP + '22884b011beef411.png',
   'slike/teretana.png': DESKTOP + 'b985e0c2b3541e4a.png',
@@ -203,6 +207,13 @@ const FILES = {
   'ikone/podeli.svg': POST + 'c76c83297cae7aea.svg',
   'ikone/sadrzaj.svg': POST + '3e1fbce8769c38a3.svg',
   'ikone/savet.svg': POST + 'b4ca19c838b15263.svg',
+  'ikone/mesec.svg': WEEK_PLAN + '5409252543acf2d7.svg',
+  'ikone/predstoji.svg': WEEK_PLAN + '3069d8e5a7752469.svg',
+  'ikone/odradjeno.svg': STATS + '307e8679b35eaf45.svg',
+  'ikone/pehar.svg': STATS + 'e247f6eb6132672b.svg',
+  'ikone/pusti.svg': GUIDE + '04efaaf691e9e0a8.svg',
+  'ikone/korak-profil.svg': GUIDE + 'eb5647d6e5312e35.svg',
+  'ikone/korak-napredak.svg': GUIDE + 'e395af25acf4efef.svg',
   'ikone/poslato.svg': SENT + '9a76effd67785f47.svg',
 }
 

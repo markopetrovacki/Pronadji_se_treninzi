@@ -28,46 +28,53 @@ import Trainings from './pages/Training/Trainings.jsx'
 import { usePhone } from './usePhone.js'
 
 // Učitavaju se tek kada zatrebaju, da bi se ostatak sajta otvarao brže
+const Admin = lazy(() => import('./pages/Admin/Admin.jsx'))
 const Blog = lazy(() => import('./pages/Blog/Blog.jsx'))
 const EditWorkout = lazy(() => import('./pages/Workout/EditWorkout.jsx'))
 const Gym = lazy(() => import('./pages/Sports/Gym.jsx'))
 const HomeTraining = lazy(() => import('./pages/Sports/HomeTraining.jsx'))
 const Onboarding = lazy(() => import('./pages/Onboarding/Onboarding.jsx'))
 const Parks = lazy(() => import('./pages/Parks/Parks.jsx'))
+const PlanGuide = lazy(() => import('./pages/PlanGuide/PlanGuide.jsx'))
 const Post = lazy(() => import('./pages/Blog/Post.jsx'))
 const Running = lazy(() => import('./pages/Sports/Running.jsx'))
 const SavedPosts = lazy(() => import('./pages/Blog/SavedPosts.jsx'))
 const Search = lazy(() => import('./pages/Search/Search.jsx'))
 const Settings = lazy(() => import('./pages/Settings/Settings.jsx'))
 const StreetWorkout = lazy(() => import('./pages/Sports/StreetWorkout.jsx'))
+const Support = lazy(() => import('./pages/Support/Support.jsx'))
 const TrainerPanel = lazy(() => import('./pages/TrainerPanel/TrainerPanel.jsx'))
 const Workout = lazy(() => import('./pages/Workout/Workout.jsx'))
 
 /** Na novoj stranici ide na vrh, a kod linka sa # do tog dela stranice. */
 function ScrollManager() {
-  const { pathname, hash, state } = useLocation()
+  const { pathname, hash, state, key } = useLocation()
+  // Izbor razgovora ili zahteva iz liste pored ne pomera stranicu
+  const keep = Boolean(state?.keepScroll)
+
   useEffect(() => {
-    // Izbor razgovora ili zahteva iz liste pored ne pomera stranicu
-    if (state?.keepScroll) return
-    if (!hash) {
-      window.scrollTo(0, 0)
-      return
-    }
-    const show = () => {
-      const target = document.getElementById(hash.slice(1))
-      target?.scrollIntoView()
-      return Boolean(target)
-    }
-    if (show()) return
-    // Stranica se još učitava: sačekaj da se taj deo pojavi, najviše nekoliko sekundi
-    const observer = new MutationObserver(() => show() && observer.disconnect())
-    observer.observe(document.body, { childList: true, subtree: true })
-    const timer = setTimeout(() => observer.disconnect(), 5000)
+    if (!keep && !hash) window.scrollTo(0, 0)
+  }, [pathname])
+
+  // key: isti link može da se klikne i drugi put
+  useEffect(() => {
+    if (keep || !hash) return
+    const show = () => document.getElementById(hash.slice(1))?.scrollIntoView()
+    show()
+    // Delovi stranice se još učitavaju i guraju ostalo nadole, pa se mesto ispravlja
+    // dok se visina ne smiri ili dok korisnik sam ne pomeri stranicu
+    const observer = new ResizeObserver(show)
+    observer.observe(document.body)
+    const stop = () => observer.disconnect()
+    const timer = setTimeout(stop, 4000)
+    const events = ['wheel', 'touchstart', 'pointerdown', 'keydown']
+    events.forEach((name) => window.addEventListener(name, stop, { passive: true }))
     return () => {
       clearTimeout(timer)
-      observer.disconnect()
+      stop()
+      events.forEach((name) => window.removeEventListener(name, stop))
     }
-  }, [pathname, hash])
+  }, [pathname, hash, key])
   return null
 }
 
@@ -77,7 +84,8 @@ export default function App() {
   const workout = useMatch('/moj-plan/trening/:id')
   const chat = useMatch('/poruke/:id')
   const trainerChat = useMatch('/trener/poruke/:id')
-  const fullScreen = phone && (workout || chat || trainerChat)
+  const adminChat = useMatch('/admin/pitanja/:id')
+  const fullScreen = phone && (workout || chat || trainerChat || adminChat)
   return (
     <>
       <ScrollManager />
@@ -97,7 +105,8 @@ export default function App() {
             <Route path="/moj-profil/istorija" element={<RequireUser><History /></RequireUser>} />
             {/* Ovu adresu imaju obaveštenja o cilju */}
             <Route path="/moj-profil/ciljevi" element={<Navigate to="/moj-profil#cilj" replace />} />
-            <Route path="/moj-plan" element={<RequireUser><Plan /></RequireUser>} />
+            <Route path="/moj-plan" element={<PlanGuide />} />
+            <Route path="/moj-plan/kalendar" element={<RequireUser><Plan /></RequireUser>} />
             <Route path="/moj-plan/treninzi/:id?" element={<RequireUser><Trainings /></RequireUser>} />
             <Route path="/moj-plan/gotovi" element={<RequireUser><SuggestedPlans /></RequireUser>} />
             <Route path="/moj-plan/trening/:id" element={<RequireUser><Workout /></RequireUser>} />
@@ -109,6 +118,8 @@ export default function App() {
             {/* Ovu adresu imaju obaveštenja o odgovoru trenera */}
             <Route path="/moj-plan/trener" element={<Navigate to="/moji-zahtevi" replace />} />
             <Route path="/trener/*" element={<RequireUser><TrainerPanel /></RequireUser>} />
+            <Route path="/admin/*" element={<RequireUser><Admin /></RequireUser>} />
+            <Route path="/podrska" element={<RequireUser><Support /></RequireUser>} />
             <Route path="/poruke/:id?" element={<RequireUser><Messages /></RequireUser>} />
             <Route path="/obavestenja" element={<RequireUser><Notifications /></RequireUser>} />
             <Route path="/podesavanja" element={<RequireUser><Settings /></RequireUser>} />

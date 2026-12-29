@@ -34,6 +34,7 @@ from app.schemas.plans import (
     WorkoutFinish,
     WorkoutMove,
     WorkoutOut,
+    WorkoutTotals,
 )
 from app.services import notifications
 from app.services.exercises import check_set, load_exercises
@@ -607,6 +608,16 @@ def list_workouts(
         .order_by(Workout.scheduled_on, Workout.scheduled_time.nulls_last(), Workout.id)
     )
     return [WorkoutCard(**_card_fields(w)) for w in workouts]
+
+
+def get_totals(db: Session, access: PlanAccess) -> WorkoutTotals:
+    done, first_on = db.execute(
+        select(func.count(), func.min(Workout.scheduled_on)).where(
+            Workout.user_id == access.owner.id,
+            Workout.status.in_([WorkoutStatus.done, WorkoutStatus.partial]),
+        )
+    ).one()
+    return WorkoutTotals(done=done, first_on=first_on)
 
 
 def get_week(db: Session, access: PlanAccess, day: date) -> WeekOut:

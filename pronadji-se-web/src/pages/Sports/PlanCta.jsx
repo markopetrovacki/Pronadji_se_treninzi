@@ -31,7 +31,7 @@ export default function PlanCta({ sport }) {
           <h2>{title}</h2>
           <p>{text}</p>
         </div>
-        <Link to={to ?? (user ? '/moj-plan' : '/registracija')} className="button button-coral">
+        <Link to={to ?? (user ? '/moj-plan/kalendar' : '/registracija')} className="button button-coral">
           {button ?? (user ? 'Kreiraj plan' : 'Kreiraj svoj nalog')} <Icon name="strelica-desno-bela" />
         </Link>
       </div>

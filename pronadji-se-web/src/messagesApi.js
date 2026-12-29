@@ -20,6 +20,14 @@ export const markConversationRead = (id) => post(`/conversations/${id}/read`)
 export const blockConversation = (id) => post(`/conversations/${id}/block`)
 export const unblockConversation = (id) => api(`/conversations/${id}/block`, { method: 'DELETE' })
 
+// ---------- RAZGOVOR SA TIMOM SAJTA ----------
+
+export const getTeamMessages = (beforeId) =>
+  api(`/support/messages?limit=${MESSAGES_PAGE}${beforeId ? `&before_id=${beforeId}` : ''}`)
+/** Prva poruka sama otvara razgovor. */
+export const writeToTeam = (body) => post('/support/messages', { body })
+export const markTeamRead = () => post('/support/read')
+
 // ---------- OBAVEŠTENJA ----------
 
 export const NOTIFICATIONS_PAGE = 30

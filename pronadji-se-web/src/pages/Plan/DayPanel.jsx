@@ -4,11 +4,13 @@ import { longDay, shortDay, today } from '../../dates.js'
 import { getWorkout } from '../../planApi.js'
 import { STATUSES, describe, duration, exerciseCount, planText } from '../../training.js'
 import { useLoad } from '../../useLoad.js'
+import { useLogPage } from '../Workout/logPage.js'
 import styles from './DayPanel.module.css'
 
 /** Treninzi izabranog dana i nekoliko sledećih. */
 export default function DayPanel({ day, workouts, next, onAdd, onMove }) {
   const now = today()
+  const logPage = useLogPage()
   return (
     <div className={styles.panel}>
       <div className={styles.date}>
@@ -35,7 +37,7 @@ export default function DayPanel({ day, workouts, next, onAdd, onMove }) {
           <ul className={styles.next}>
             {next.slice(0, 2).map((workout) => (
               <li key={workout.id}>
-                <Link to={`/moj-plan/trening/${workout.id}`}>
+                <Link to={logPage(workout)}>
                   <small>{shortDay(workout.scheduled_on)}</small>
                   <strong>{workout.name}</strong>
                   <span>{describe(workout).slice(1).join(' · ') || describe(workout)[0]}</span>
@@ -56,7 +58,7 @@ function DayWorkout({ card, onMove }) {
   const { data } = useLoad(() => getWorkout(card.id), card.id)
   const later = card.scheduled_on > today()
   const editable = ['planned', 'missed'].includes(card.status)
-  const page = `/moj-plan/trening/${card.id}`
+  const logPage = useLogPage()
   const tags = [
     describe({ type: card.type }).concat(card.place ? PLACES[card.place].toLowerCase() : []).join(' · '),
     card.scheduled_time?.slice(0, 5),
@@ -82,10 +84,10 @@ function DayWorkout({ card, onMove }) {
         </ul>
       )}
       <div className={styles.actions}>
-        <Link to={page} className={`button ${styles.open}`}>
+        <Link to={logPage(card)} className={`button ${styles.open}`}>
           {later ? 'Pogledaj trening' : card.status === 'missed' ? 'Upiši naknadno' : 'Otvori evidenciju'}
         </Link>
-        {editable && <Link to={`${page}/izmena`} className="button button-outline">Izmeni</Link>}
+        {editable && <Link to={`/moj-plan/trening/${card.id}/izmena`} className="button button-outline">Izmeni</Link>}
         {editable && <button type="button" className="button button-outline" onClick={onMove}>Premesti</button>}
       </div>
     </article>

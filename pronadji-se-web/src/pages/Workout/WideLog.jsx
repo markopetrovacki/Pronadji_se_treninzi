@@ -32,7 +32,7 @@ function Exercise({ item, number, active, busy, locked, onLog, onClear }) {
   return (
     <li className={`${styles.exercise} ${active ? styles.active : ''}`}>
       <div className={styles.info}>
-        <h2><span>{number}</span>{exercise.name}</h2>
+        <h4><span>{number}</span>{exercise.name}</h4>
         <p>
           Plan: {planText(exercise.measure, sets, 'planned_')}
           {item.rest_seconds ? ` · pauza ${clock(item.rest_seconds)}` : ''}

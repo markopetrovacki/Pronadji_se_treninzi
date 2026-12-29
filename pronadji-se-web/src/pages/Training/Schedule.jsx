@@ -117,7 +117,7 @@ export default function Schedule({ template, plans, dirty }) {
 
       {added > 0 ? (
         <p className={styles.added} role="status">
-          Dodato u kalendar: {terms(added)}. <Link to={`/moj-plan?dan=${days[0]}`}>Pogledaj kalendar</Link>
+          Dodato u kalendar: {terms(added)}. <Link to={`/moj-plan/kalendar?dan=${days[0]}`}>Pogledaj kalendar</Link>
         </p>
       ) : (
         <>

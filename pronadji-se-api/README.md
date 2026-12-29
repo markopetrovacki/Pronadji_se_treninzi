@@ -40,14 +40,18 @@ link za potvrdu emaila ili novu lozinku.
 | `python -m app.make_admin tvoj@email.com` | daje nalogu pristup admin delu |
 | `python -m app.send_reminders` | podsetnici za merenje, na pravom sajtu jednom dnevno |
 
+### Admin deo
+
+Daj svom nalogu pristup (`python -m app.make_admin tvoj@email.com`), pa osveži sajt i otvori
+http://localhost:3000/admin. Spisak stranica je u `pronadji-se-web/README.md`.
+
 Gotovi planovi se ne vide na sajtu dok ih ne objaviš: daj svom nalogu admin pristup, prijavi se na
 http://localhost:8000/docs (`POST /auth/login`), pa za svaki plan pokreni
 `PATCH /admin/suggested-plans/{plan_id}` sa `{"is_published": true}`.
 
 ### Objave i parkovi
 
-Dok nema stranica za admina, objave i parkovi se uređuju na http://localhost:8000/docs, nalogom sa admin
-pristupom:
+Rute koje koristi admin deo sajta:
 
 | Ruta | Šta radi |
 |---|---|
@@ -57,6 +61,7 @@ pristupom:
 | `PATCH /admin/users/{user_id}/writing-right` | daje osobi pravo da piše objave |
 | `GET /admin/parks` | predlozi parkova koji čekaju |
 | `POST /admin/parks/{park_id}/decision` | `{"approve": true}` objavljuje park |
+| `GET /admin/summary` | koliko čega čeka administratora |
 
 Kako se piše tekst objave opisano je u `pronadji-se-web/README.md`.
 
@@ -75,6 +80,9 @@ Samo na tvom računaru; na pravom sajtu skripta odbija da radi.
 | `python -m app.seed_demo parkovi` | dodaje 8 primera parkova |
 | `python -m app.seed_demo obrisi` | briše sve izmišljene naloge, objave i parkove, i sve što je vezano za njih |
 
+
+Test nalozi sa lozinkom (lični profil, trener sa 7 klijenata, administrator, autor):
+`python -m app.seed_test`. Svi nalozi su opisani na vrhu fajla `app/seed_test.py`.
 
 ## Gde je šta
 

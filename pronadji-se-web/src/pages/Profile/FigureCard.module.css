@@ -14,6 +14,7 @@
   align-items: center;
   justify-content: space-evenly;
   align-self: stretch;
+  flex-wrap: wrap;
   min-width: 0;
   min-height: 430px;
   padding: 20px 10px;
@@ -21,12 +22,15 @@
   /* Svetliji krug iza figura */
   background: radial-gradient(circle closest-side, #ffffff14 99%, #0000 100%) center / 360px 360px no-repeat, #ffffff0f;
 }
-.person { display: flex; flex-direction: column; align-items: center; gap: 22px; min-width: 0; }
-.person svg { width: 100%; max-width: 220px; height: 300px; }
+.person { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 14px; min-width: 0; }
+.person svg { width: 100%; max-width: 200px; height: 360px; }
 .person figcaption { text-align: center; }
 .person strong { display: inline-block; padding: 5px 14px; border: 1px solid var(--coral); border-radius: 16px; background: var(--coral); font-size: 14px; font-weight: 500; white-space: nowrap; }
 .person .outline { border-color: #ffffffb3; background: none; }
 .person small { display: none; }
+.legend { flex: 1 0 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin-top: 14px; color: #ffffffd9; font-size: 14px; line-height: 21px; }
+.legend li::before { content: ''; display: inline-block; width: 14px; height: 10px; margin-right: 8px; border: 2px solid #ff8b8b; border-radius: 3px; background: #f65050bf; }
+.legend .passed::before { border: 1.6px dashed #58e08f; background: #58e08f59; }
 .arrow { color: #ffffff99; font-size: 26px; }
 
 .side { flex: 1; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
@@ -48,7 +52,7 @@
 .warning { padding: 12px 16px; border-radius: 10px; background: #fff0ee; color: var(--error); font-size: 15px; line-height: 22px; }
 
 .waiting { flex: 1; display: flex; align-items: center; gap: 28px; }
-.waiting svg { flex: none; width: 220px; height: 300px; }
+.waiting svg { flex: none; width: 180px; height: 330px; }
 .waiting h4 { margin: 0; font-size: 24px; font-weight: 500; line-height: 32px; }
 .waiting p { margin: 14px 0; color: #e6def7; font-size: 17px; line-height: 26px; }
 .waiting button { min-height: 49px; font-size: 17px; }
@@ -59,12 +63,13 @@
   .head h3 { font-size: 22px; line-height: 33px; }
   .toggle button { padding: 8px 12px; }
   .body { flex-direction: column; align-items: stretch; gap: 14px; }
-  .stage { min-height: 0; padding: 0; background: none; }
-  .person { flex: 1; gap: 6px; }
-  .person svg { height: 186px; }
+  .stage { align-items: flex-start; min-height: 0; padding: 0; background: none; }
+  .person { flex: 1 1 40%; gap: 6px; }
+  .person svg { height: 250px; }
   .person strong, .person .outline { padding: 0; border: 0; background: none; font-size: 17px; }
   .person small { display: block; color: #e6def7; font-size: 14px; }
   .arrow, .stat { display: none; }
+  .legend { margin-top: 0; }
   .progress p { font-size: 16px; letter-spacing: 0; text-transform: none; }
   .note { color: #e6def7; font-size: 14px; line-height: 20px; text-align: left; }
   .edit { padding: 8px 0; }

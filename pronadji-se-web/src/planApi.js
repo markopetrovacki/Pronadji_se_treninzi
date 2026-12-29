@@ -44,6 +44,13 @@ export const addSet = (id, itemId, values) =>
 export const getPrevious = (id) => api(`/workouts/${id}/previous`)
 export const finishWorkout = (id, data) => api(`/workouts/${id}/finish`, { method: 'POST', body: data })
 
+// ---------- ISTORIJA I STATISTIKA ----------
+
+/** filters: { first, last, type, status, limit }; prazni se ne šalju */
+export const getHistory = (filters) =>
+  api(`/workout-history?${new URLSearchParams(Object.entries(filters).filter(([, value]) => value))}`)
+export const getStats = (weeks) => api(`/workout-stats?weeks=${weeks}`)
+
 // ---------- ŠABLONI ----------
 
 export const getTemplates = () => api('/templates')
@@ -56,6 +63,15 @@ export const deleteTemplate = (id) => api(`/templates/${id}`, { method: 'DELETE'
 // ---------- VEŽBE ----------
 
 export const searchExercises = (params) => api(`/exercises?limit=100&${new URLSearchParams(params)}`)
+/** Sve vežbe koje korisnik vidi; backend ih šalje po 100 */
+export async function getAllExercises() {
+  const all = []
+  for (;;) {
+    const page = await searchExercises({ offset: all.length })
+    all.push(...page)
+    if (page.length < 100) return all
+  }
+}
 export const saveExercise = (data, id) =>
   api(id ? `/exercises/${id}` : '/exercises', { method: id ? 'PATCH' : 'POST', body: data })
 export const deleteExercise = (id) => api(`/exercises/${id}`, { method: 'DELETE' })

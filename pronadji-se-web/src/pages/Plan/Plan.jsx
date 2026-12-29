@@ -1,19 +1,26 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { addDays, firstOfMonth, isDay, lastOfMonth, mondayOf, planWeek, today } from '../../dates.js'
-import { getPlans, getTemplates, getWorkouts } from '../../planApi.js'
+import { addDays, firstOfMonth, isDay, lastOfMonth, mondayOf, planWeek, today, weekTitle } from '../../dates.js'
+import { getPlans, getStats, getTemplates, getWorkouts } from '../../planApi.js'
 import { useLoad } from '../../useLoad.js'
 import { usePhone } from '../../usePhone.js'
 import Loading from '../Profile/Loading.jsx'
+import { useLogPage } from '../Workout/logPage.js'
 import AddWorkoutModal from './AddWorkoutModal.jsx'
 import Calendar from './Calendar.jsx'
+import Goals from './Goals.jsx'
 import MoveModal from './MoveModal.jsx'
 import Overview from './Overview.jsx'
 import PlanHead from './PlanHead.jsx'
 import PlanModal from './PlanModal.jsx'
+import PlanSection from './PlanSection.jsx'
 import Start from './Start.jsx'
 import TrainerAppointments from './TrainerAppointments.jsx'
+import TrainingHistory from './TrainingHistory.jsx'
+import TrainingStats from './TrainingStats.jsx'
 import styles from './Plan.module.css'
+
+const DayLog = lazy(() => import('../Workout/DayLog.jsx'))
 
 /** Prvi i poslednji dan koji se vide u kalendaru. Mesec se dopunjava do celih nedelja. */
 const visibleRange = (view, day) => view === 'week'
@@ -26,19 +33,21 @@ function overviewRange(day) {
   return [first, [addDays(day, 14), lastOfMonth(day)].sort()[1]]
 }
 
+/** Moj plan treninga: pregled, kalendar, evidencija, ciljevi, istorija i statistika, jedno ispod drugog. */
 export default function Plan() {
   const phone = usePhone()
   const [params, setParams] = useSearchParams()
   const [open, setOpen] = useState(null) // { name: 'add' | 'move' | 'plan', ... }
+  const [version, setVersion] = useState(0) // raste posle svake izmene, pa se svi delovi osveže
   const now = today()
   const view = { nedelja: 'week', mesec: 'month' }[params.get('prikaz')] ?? (phone ? 'week' : 'month')
   const day = isDay(params.get('dan')) ? params.get('dan') : now
 
   const base = useLoad(async () => {
-    const [plans, templates, recent] = await Promise.all([
-      getPlans(), getTemplates(), getWorkouts(...overviewRange(now)),
+    const [plans, templates, recent, stats] = await Promise.all([
+      getPlans(), getTemplates(), getWorkouts(...overviewRange(now)), getStats(1),
     ])
-    return { plans, templates, recent }
+    return { plans, templates, recent, streak: stats.streak }
   }, now)
   const range = visibleRange(view, day)
   const shown = useLoad(() => getWorkouts(...range), range.join())
@@ -52,9 +61,12 @@ export default function Plan() {
     )
   }
 
-  const { plans, templates, recent } = base.data
+  const { plans, templates, recent, streak } = base.data
   const plan = plans.find((item) => item.status === 'active')
-  const reload = () => Promise.all([base.reload(), shown.reload()])
+  const reload = () => {
+    setVersion((old) => old + 1)
+    return Promise.all([base.reload(), shown.reload()])
+  }
   const done = async () => {
     await reload()
     setOpen(null)
@@ -101,10 +113,12 @@ export default function Plan() {
               + Dodaj trening
             </button>
           </PlanHead>
-          <div className={styles.content}>
-            {error && <p className={`container ${styles.error}`} role="alert">{error}</p>}
+          {error && <p className={`container ${styles.error}`} role="alert">{error}</p>}
+          <PlanSection id="pregled" quiet title="Pregled" text={`Nedelja ${weekTitle(mondayOf(now))}`}>
             <TrainerAppointments />
-            <Overview workouts={recent} />
+            <Overview workouts={recent} streak={streak} />
+          </PlanSection>
+          <PlanSection id="kalendar" white quiet title="Kalendar treninga" text="Klikni na dan da vidiš detalje treninga.">
             <Calendar
               view={view}
               day={day}
@@ -118,8 +132,26 @@ export default function Plan() {
               onMove={(workout) => setOpen({ name: 'move', workout })}
               onChanged={reload}
             />
-            <More count={templates.filter((item) => !item.is_official).length} />
-          </div>
+          </PlanSection>
+          {/* Na telefonu se evidencija otvara preko celog ekrana, iz kalendara */}
+          {!phone && (
+            <PlanSection id="evidencija" title="Evidencija treninga" text="Izaberi dan u nedelji, pogledaj planirani trening i upiši svaku seriju posebno.">
+              <Suspense fallback={<Loading />}>
+                <DayLog
+                  day={day}
+                  trainingId={Number(params.get('trening'))}
+                  version={version}
+                  onPick={(on, id) => show({ dan: on, ...(id && { trening: id }) })}
+                  onAdd={() => setOpen({ name: 'add', day })}
+                  onChanged={reload}
+                />
+              </Suspense>
+            </PlanSection>
+          )}
+          <Goals id="ciljevi" version={version} />
+          <TrainingHistory id="istorija" version={version} />
+          <TrainingStats id="statistika" version={version} />
+          <More count={templates.filter((item) => !item.is_official).length} />
         </>
       )}
 
@@ -138,10 +170,11 @@ export default function Plan() {
 
 /** Prečica do današnjeg treninga, dok nije završen. */
 function TodayButton({ workouts }) {
+  const logPage = useLogPage()
   const next = workouts.find((item) => ['planned', 'in_progress'].includes(item.status))
   if (!next) return null
   return (
-    <Link to={`/moj-plan/trening/${next.id}`} className={`button button-outline ${styles.wide}`}>
+    <Link to={logPage(next)} className={`button button-outline ${styles.wide}`}>
       {next.status === 'planned' ? 'Započni trening' : 'Nastavi trening'}
     </Link>
   )
@@ -152,7 +185,6 @@ function More({ count }) {
   const links = [
     { to: '/moj-plan/treninzi', label: 'Moji treninzi', note: count ? `sačuvano: ${count}` : 'napravi prvi' },
     { to: '/moj-plan/gotovi', label: 'Gotovi planovi' },
-    { to: '/moj-profil#cilj', label: 'Moji ciljevi' },
   ]
   return (
     <div className={`container ${styles.more}`}>

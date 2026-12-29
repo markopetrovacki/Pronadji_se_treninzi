@@ -21,13 +21,13 @@ const MAX = 4000
 const drafts = new Map()
 
 /** Nove i izmenjene poruke (na primer, sada su pročitane) spaja sa već učitanim. */
-const merge = (old, fresh) => {
+export const merge = (old, fresh) => {
   const all = new Map([...old, ...fresh].map((message) => [message.id, message]))
   return [...all.values()].sort((a, b) => a.id - b.id)
 }
 
 /** Danas, 18.12. ili Četvrtak, 17.12. */
-const dayTitle = (day) => {
+export const dayTitle = (day) => {
   const name = day === today() ? 'danas' : dayName(day)
   return `${name[0].toUpperCase()}${name.slice(1)}, ${formatDate(day, { year: day.slice(0, 4) !== today().slice(0, 4) })}`
 }
@@ -193,7 +193,7 @@ function Menu({ profile, blocked, onBlock, onUnblock }) {
   )
 }
 
-function Compose({ id, phone, onSend }) {
+export function Compose({ id, phone, onSend }) {
   const [text, setText] = useState(drafts.get(id) ?? '')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')

@@ -30,7 +30,7 @@ export default function SuggestedPlans() {
       <PlanHead
         title="Gotovi planovi"
         text="Izaberi plan, zadaj početak, i svi treninzi se sami upisuju u kalendar."
-        back={{ to: '/moj-plan', label: 'Moj plan' }}
+        back={{ to: '/moj-plan/kalendar', label: 'Moj plan' }}
       />
       <div className={styles.content}>
         <div className="container">

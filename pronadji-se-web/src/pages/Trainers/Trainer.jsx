@@ -151,7 +151,7 @@ function Page({ id, user }) {
 /** Glavno dugme zavisi od toga da li je zahtev već poslat i da li trener ima mesta. */
 function ChooseButton({ trainer, relation }) {
   if (relation === 'self') return <span className={styles.state}>Ovako te vide klijenti</span>
-  if (relation === 'mine') return <Link to="/moj-plan" className="button button-coral">Otvori zajednički plan</Link>
+  if (relation === 'mine') return <Link to="/moj-plan/kalendar" className="button button-coral">Otvori zajednički plan</Link>
   if (relation === 'pending') return <Link to="/moji-zahtevi" className="button button-coral">Zahtev je poslat · prati</Link>
   if (relation === 'other') return <Link to="/moji-zahtevi" className="button button-coral">Već imaš trenera</Link>
   if (trainer.availability === 'full') return <span className={styles.state}>Trenutno ne prima nove klijente</span>

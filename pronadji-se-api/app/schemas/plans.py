@@ -1,7 +1,7 @@
 """Oblik podataka za planove i treninge."""
 
 from datetime import date, datetime, time
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
@@ -204,6 +204,72 @@ class WorkoutOut(WorkoutCard):
     feeling: WorkoutFeeling | None
     user_note: str | None
     exercises: list[WorkoutExerciseOut]
+
+
+class WorkoutTotals(BaseModel):
+    """Svi odrađeni treninzi do sada, za statistiku na profilu."""
+
+    done: int
+    # Dan prvog odrađenog treninga, prazno dok ga nema
+    first_on: date | None
+
+
+class WorkoutHistoryItem(BaseModel):
+    id: int
+    name: str
+    type: WorkoutType
+    place: TrainingPlace | None
+    scheduled_on: date
+    duration_min: int | None
+    status: WorkoutStatus
+    exercises: int
+    exercises_done: int
+
+
+class WorkoutHistory(BaseModel):
+    # Koliko ih ukupno ima za izabrane filtere
+    total: int
+    items: list[WorkoutHistoryItem]
+
+
+class StatsWeek(BaseModel):
+    starts_on: date
+    planned: int
+    done: int
+    missed: int
+    minutes: int
+
+
+class StatsDay(BaseModel):
+    day: date
+    status: Literal["done", "missed", "planned", "rest"]
+
+
+class Streak(BaseModel):
+    """Nedelje zaredom sa bar jednim treningom."""
+
+    weeks: int
+    since: date | None
+    record: int
+
+
+class MonthWeight(BaseModel):
+    month: date
+    # Prazno kada te vežbe nije bilo u tom mesecu
+    weight_kg: float | None
+
+
+class ExerciseWeights(BaseModel):
+    exercise_id: int
+    name: str
+    months: list[MonthWeight]
+
+
+class WorkoutStats(BaseModel):
+    weeks: list[StatsWeek]
+    days: list[StatsDay]
+    streak: Streak
+    weights: list[ExerciseWeights]
 
 
 class DayOut(BaseModel):

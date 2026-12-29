@@ -1,6 +1,7 @@
 """Pravila za ciljeve i računanje napretka."""
 
-from datetime import timedelta
+from calendar import monthrange
+from datetime import date, timedelta
 from decimal import Decimal
 
 from fastapi import HTTPException, status
@@ -26,6 +27,7 @@ from app.services import notifications
 from app.services.consents import active_consent
 from app.services.exercises import load_exercises
 from app.services.plans import today
+from app.services.workout_stats import get_streak
 
 MAX_ACTIVE_GOALS = 20
 
@@ -59,6 +61,23 @@ EXERCISE_METRICS = {
 }
 
 
+# Broje se od nule; vrednost je najveći cilj koji ima smisla
+COUNT_METRICS = {
+    GoalMetric.workouts_per_week: (14, "Najviše 14 treninga sedmično."),
+    GoalMetric.workouts_per_month: (60, "Najviše 60 treninga mesečno."),
+    GoalMetric.weeks_in_row: (260, "Najviše 260 nedelja zaredom."),
+}
+
+
+def _current_period(metric: GoalMetric) -> tuple[date, date]:
+    """Tekuća nedelja ili tekući mesec."""
+    now = today()
+    if metric == GoalMetric.workouts_per_week:
+        monday = now - timedelta(days=now.weekday())
+        return monday, monday + timedelta(days=6)
+    return now.replace(day=1), now.replace(day=monthrange(now.year, now.month)[1])
+
+
 def invalid(message: str) -> HTTPException:
     return HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, message)
 
@@ -77,15 +96,18 @@ def current_value(
         )
         return Decimal(best) if best is not None else None
 
-    if metric == GoalMetric.workouts_per_week:
-        monday = today() - timedelta(days=today().weekday())
+    if metric == GoalMetric.weeks_in_row:
+        return Decimal(get_streak(db, user_id).weeks)
+
+    if metric in COUNT_METRICS:
+        first, last = _current_period(metric)
         return Decimal(
             db.scalar(
                 select(func.count())
                 .select_from(Workout)
                 .where(
                     Workout.user_id == user_id,
-                    Workout.scheduled_on.between(monday, monday + timedelta(days=6)),
+                    Workout.scheduled_on.between(first, last),
                     Workout.status.in_([WorkoutStatus.done, WorkoutStatus.partial]),
                 )
             )
@@ -147,8 +169,12 @@ def create_goal(db: Session, user: User, data: GoalCreate) -> Goal:
             raise invalid("Ova vrsta cilja ne odgovara izabranoj vežbi.")
     elif data.exercise_id is not None:
         raise invalid("Ovaj cilj nije vezan za vežbu.")
-    if data.metric == GoalMetric.workouts_per_week and data.target_value > 14:
-        raise invalid("Najviše 14 treninga sedmično.")
+    if data.metric in COUNT_METRICS:
+        highest, message = COUNT_METRICS[data.metric]
+        if data.target_value > highest:
+            raise invalid(message)
+        if data.target_value % 1:
+            raise invalid("Upiši ceo broj.")
     if data.metric in BODY_METRICS and not active_consent(db, user.id, ConsentType.body_data):
         raise HTTPException(
             status.HTTP_403_FORBIDDEN, "Prvo prihvati saglasnost za telesne podatke."
@@ -164,7 +190,7 @@ def create_goal(db: Session, user: User, data: GoalCreate) -> Goal:
         )
 
     start = data.start_value
-    if data.metric == GoalMetric.workouts_per_week:
+    if data.metric in COUNT_METRICS:
         start = Decimal(0)
     elif start is None:
         start = current_value(db, user.id, data.metric, data.exercise_id)

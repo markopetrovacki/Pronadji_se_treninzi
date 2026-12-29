@@ -75,7 +75,7 @@ export function SelectField({ label, help, error, placeholder, options, ...input
   const id = useId()
   return (
     <Field id={id} label={label} help={help} error={error}>
-      <select defaultValue="" {...input} {...describe(id, help, error)}>
+      <select defaultValue={input.value === undefined ? '' : undefined} {...input} {...describe(id, help, error)}>
         <option value="" disabled>{placeholder}</option>
         {options.map((option) => (
           <option key={option.value} value={option.value}>{option.label}</option>

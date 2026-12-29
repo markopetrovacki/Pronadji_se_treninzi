@@ -11,16 +11,20 @@
 .tabs > div { display: flex; gap: 8px; padding: 12px 0; }
 .tabs a { padding: 9px 18px; border-radius: 20px; font-size: 15px; line-height: 22px; }
 .tabs a:hover { background: var(--page-soft); }
-.tabs a:global(.active) { background: var(--purple); color: #fff; font-weight: 500; }
+.tabs [aria-current] { background: var(--purple); color: #fff; font-weight: 500; }
 
 @media (max-width: 1199px) {
+  .tabs { overflow-x: auto; scrollbar-width: none; }
+  .tabs a { flex: none; white-space: nowrap; }
   .row { flex-direction: column; align-items: flex-start; }
   .actions { justify-content: flex-start; }
 }
 @media (max-width: 767px) {
-  /* Na telefonu su ostale stranice u listi „Više“, na dnu plana */
-  .path, .tabs, .wide { display: none; }
+  /* Na telefonu kartice klize levo-desno, a na unutrašnjim stranicama je umesto njih link nazad */
+  .path, .wide { display: none; }
   .phone { display: inline; }
+  .tabs > div { width: max-content; margin: 0; padding: 10px 16px; }
+  .tabs a.wide, .tabs.wide { display: none; }
   .head { padding: 20px 0 16px; }
   .inner { padding-top: 8px; }
   .back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--purple); font-size: 16px; font-weight: 500; }

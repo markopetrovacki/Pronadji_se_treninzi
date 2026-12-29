@@ -1,0 +1,64 @@
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; }
+.card { min-width: 0; padding: 28px; border: 1px solid #e8e8e8; border-radius: 20px; background: #fff; }
+.card h3 { font-size: 24px; line-height: 36px; }
+.sub { color: var(--field-muted); font-size: 14px; line-height: 21px; }
+.kicker { color: var(--purple); font-size: 12px; font-weight: 500; letter-spacing: 0.6px; line-height: 18px; text-transform: uppercase; }
+.purple { color: var(--purple); }
+.green { color: #15803d; }
+
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
+.tiles div { padding: 10px 14px; border-radius: 14px; background: #f6f6f6; }
+.tiles dt, .tiles dd + dd { color: var(--field-muted); font-size: 12px; font-weight: 400; line-height: 18px; }
+.tiles dd { font-size: 22px; font-weight: 500; line-height: 33px; white-space: nowrap; }
+.tiles .good { background: var(--mint); }
+.tiles .good dd:nth-child(2) { color: #15803d; }
+.tiles .bad { background: #feeceb; }
+.tiles .bad dd:nth-child(2) { color: #c62828; }
+
+.goals { display: flex; flex-direction: column; }
+.goal { display: flex; flex-direction: column; gap: 9px; margin-top: 20px; padding: 18px; border-radius: 16px; background: #f6f6f6; }
+.goal h4 { margin: 0; font-size: 18px; font-weight: 500; line-height: 27px; }
+.goal dl { display: flex; justify-content: space-between; }
+.goal dl div:nth-child(2) { text-align: center; }
+.goal dl div:last-child { text-align: right; }
+.goal dt { color: var(--field-muted); font-size: 12px; line-height: 17px; }
+.goal dd { font-size: 14px; font-weight: 500; line-height: 21px; }
+.goal small { color: var(--field-muted); font-size: 13px; line-height: 18px; }
+.track { height: 10px; border-radius: 5px; background: #ddd4ef; overflow: hidden; }
+/* Zelena se pojavljuje tek kako se cilj približava */
+.track span { display: block; height: 100%; background: linear-gradient(90deg, var(--purple), var(--green)) 0 / var(--full) 100%; }
+.passed { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; line-height: 21px; }
+.passed strong { color: var(--purple); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.link { align-self: flex-start; margin-top: 12px; padding: 8px 0; color: var(--purple); font-size: 15px; font-weight: 500; }
+.link:hover { text-decoration: underline; }
+.noGoal { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; margin-top: 20px; padding: 24px; border-radius: 16px; background: #f6f6f6; }
+.noGoal p { color: var(--muted); font-size: 16px; line-height: 24px; }
+
+.girths { margin-top: 24px; }
+.girthHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
+.tabs { display: flex; gap: 4px; max-width: 100%; padding: 4px; border-radius: 20px; background: #f6f6f6; overflow-x: auto; scrollbar-width: none; }
+.tabs button { flex: none; min-height: 30px; padding: 0 14px; border-radius: 16px; color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: 0.4px; text-transform: uppercase; }
+.tabs [aria-pressed='true'] { background: var(--purple); color: #fff; }
+.girthBody { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: center; gap: 24px; }
+.girthBody ul { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.girthBody li button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 14px; border-radius: 14px; background: #f6f6f6; color: var(--muted); font-size: 13px; line-height: 19px; text-align: left; }
+.girthBody li button:hover { background: #efefef; }
+.girthBody li [aria-pressed='true'] { background: var(--purple-soft); }
+.girthBody li [aria-pressed='true'] > span:last-child { background-color: #fff; }
+.girthBody strong { display: block; color: var(--ink); font-size: 17px; font-weight: 500; line-height: 25px; }
+.girthBody small { color: var(--field-muted); font-size: 12px; }
+
+@media (max-width: 1199px) {
+  .row, .girthBody { grid-template-columns: minmax(0, 1fr); }
+  .girthBody ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .row { gap: 16px; }
+  .card { padding: 18px 16px; }
+  .card h3 { font-size: 21px; line-height: 31px; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+  .goal { margin-top: 16px; padding: 16px; }
+  .girths { margin-top: 16px; }
+  .tabs button { min-height: 40px; border-radius: 20px; }
+  .girthBody ul { grid-template-columns: minmax(0, 1fr); }
+}

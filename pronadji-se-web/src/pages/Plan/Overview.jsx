@@ -6,8 +6,8 @@ import styles from './Overview.module.css'
 const RADIUS = 77
 const LENGTH = 2 * Math.PI * RADIUS
 
-/** Realizacija ove nedelje i četiri kartice sa brojevima. workouts: poslednjih 8 nedelja */
-export default function Overview({ workouts }) {
+/** Realizacija ove nedelje i četiri kartice sa brojevima. workouts: poslednjih 8 nedelja, streak: niz nedelja sa backenda */
+export default function Overview({ workouts, streak }) {
   const now = today()
   const monday = mondayOf(now)
   const inWeek = (start) =>
@@ -24,9 +24,6 @@ export default function Overview({ workouts }) {
   const monthDone = month.filter(isDone).length
   // Od najstarije do tekuće nedelje: da li je bilo bar jednog treninga
   const weeks = Array.from({ length: 8 }, (_, index) => inWeek(addDays(monday, (index - 7) * 7)).some(isDone))
-  // Tekuća nedelja još traje, pa ne prekida niz dok u njoj nema treninga
-  const past = (weeks.at(-1) ? weeks : weeks.slice(0, -1)).toReversed()
-  const streak = past.includes(false) ? past.indexOf(false) : past.length
 
   return (
     <section className={`container ${styles.overview}`} aria-label="Pregled">
@@ -57,8 +54,8 @@ export default function Overview({ workouts }) {
           note={`od planiranih: ${month.length}`} />
         <Card icon="sat" label="Vreme u treningu" value={duration(minutes(week))}
           note={`ove nedelje · ${duration(minutes(month))} ovog meseca, po proceni trajanja`} />
-        <Card icon="plamen" label="Kontinuitet" value={count(streak, 'nedelja', 'nedelje', 'nedelja')}
-          note={streak === 8 ? 'najmanje, zaredom sa bar jednim treningom' : 'zaredom sa bar jednim treningom'}>
+        <Card icon="plamen" label="Kontinuitet" value={count(streak.weeks, 'nedelja', 'nedelje', 'nedelja')}
+          note={`zaredom sa bar jednim treningom${streak.record > streak.weeks ? ` · rekord ${streak.record}` : ''}`}>
           <div className={styles.weeks} aria-hidden="true">
             {weeks.map((active, index) => <span key={index} className={active ? styles.active : undefined} />)}
           </div>

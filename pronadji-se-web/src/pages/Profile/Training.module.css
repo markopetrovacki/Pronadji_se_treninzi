@@ -1,0 +1,115 @@
+/* ---------- PLAN ZA OVU NEDELJU ---------- */
+.plan { display: flex; align-items: center; gap: 32px; padding: 24px 28px; border-radius: 20px; background: #fff; }
+.about { flex: 0 1 330px; min-width: 0; }
+.kicker { color: var(--purple); font-size: 12px; font-weight: 500; letter-spacing: 0.8px; line-height: 18px; text-transform: uppercase; }
+.about h3 { font-size: 28px; line-height: 40px; overflow-wrap: anywhere; }
+.about p:not(.kicker) { color: var(--muted); font-size: 14px; line-height: 21px; }
+.about small { color: var(--field-muted); font-size: 13px; line-height: 19px; }
+.numbers { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.numbers div { padding: 12px 16px; border-radius: 14px; background: #f6f6f6; }
+.numbers dt { color: var(--muted); font-size: 12px; line-height: 18px; }
+.numbers dd { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.numbers strong { color: var(--ink); font-size: 30px; font-weight: 500; line-height: 44px; }
+.numbers .done { background: var(--mint); }
+.numbers .done strong { color: #15803d; }
+.numbers .planned { background: var(--purple-soft); }
+.numbers .planned strong { color: var(--purple); }
+.numbers .missed { background: #feeceb; }
+.numbers .missed strong { color: #c62828; }
+.realized { flex: 0 0 230px; }
+.realized p { display: flex; align-items: baseline; justify-content: space-between; color: var(--muted); font-size: 14px; }
+.realized strong { color: var(--purple); font-size: 26px; font-weight: 500; line-height: 38px; }
+.track { height: 10px; margin: 8px 0; border-radius: 5px; background: #ddd4ef; overflow: hidden; }
+.track span { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, var(--purple), #6a4fb0); }
+.realized small { color: var(--field-muted); font-size: 12px; }
+
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 32px 0; }
+.legend h3 { font-size: 22px; line-height: 33px; }
+.mark { display: inline-flex; align-items: center; gap: 5px; width: fit-content; padding: 3px 9px; border-radius: 12px; font-size: 11px; font-weight: 500; letter-spacing: 0.5px; line-height: 16px; text-transform: uppercase; }
+.mark.done { background: var(--mint); color: #15803d; }
+.legend .mark.done { background: #d3f5da; }
+.mark.planned { background: var(--purple-soft); color: var(--purple); }
+.mark.missed { background: #feeceb; color: #c62828; }
+.mark.rest { background: #f6f6f6; color: var(--field-muted); }
+
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px; }
+.days a { display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 16px; border: 2px solid #fff; border-radius: 18px; background: #fff; }
+.days a:hover { border-color: var(--purple-light); }
+.days .today a { border-color: var(--coral); }
+.date { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; color: var(--field-muted); font-size: 12px; line-height: 29px; }
+.date b { color: var(--ink); font-size: 20px; font-weight: 500; text-transform: uppercase; }
+.date i { margin-left: auto; padding: 2px 8px; border-radius: 10px; background: #d93c3c; color: #fff; font-size: 10px; font-style: normal; font-weight: 500; letter-spacing: 0.5px; line-height: 15px; text-transform: uppercase; }
+.name strong { display: block; font-size: 16px; font-weight: 500; line-height: 23px; overflow-wrap: anywhere; }
+.name small { color: var(--field-muted); font-size: 12px; line-height: 18px; }
+.faded strong { color: var(--field-muted); }
+.note { margin-top: auto; padding: 8px 10px; border-radius: 10px; background: #f6f6f6; color: var(--muted); font-size: 12px; line-height: 16px; }
+.doneNote { background: #ebffee99; }
+.note em { display: block; color: var(--purple); font-style: normal; }
+
+.empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 48px 24px; border-radius: 20px; background: #fff; text-align: center; }
+.empty h3 { font-size: 24px; line-height: 36px; }
+.empty p { max-width: 520px; color: var(--muted); font-size: 16px; line-height: 24px; }
+.empty > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 10px; }
+
+/* ---------- STATISTIKA ---------- */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.stats article { display: flex; flex-direction: column; gap: 10px; padding: 22px 24px; border: 1px solid #e8e8e8; border-radius: 20px; }
+.icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--purple-soft); }
+.stats h3 { font-size: 15px; line-height: 22px; }
+.stats p { color: var(--muted); font-size: 16px; }
+.stats p strong { margin-right: 2px; color: var(--ink); font-size: 46px; font-weight: 500; line-height: 60px; }
+.stats small { margin-top: auto; color: var(--field-muted); font-size: 13px; line-height: 19px; }
+.ringRow { display: flex; align-items: center; gap: 16px; }
+.ringRow p { font-size: 14px; }
+.ring { flex: none; position: relative; width: 80px; height: 80px; }
+.ring circle { fill: none; stroke: #ddd4ef; stroke-width: 8; }
+.ring .value { stroke: var(--purple); stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; }
+.ring strong { position: absolute; inset: 0; display: grid; place-items: center; color: var(--purple); font-size: 18px; font-weight: 500; }
+
+.activity { margin-top: 32px; padding: 28px; border: 1px solid #e8e8e8; border-radius: 20px; }
+.activityHead { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.activityHead > div:first-child { flex: 1; min-width: 240px; }
+.activityHead h3 { font-size: 24px; line-height: 36px; }
+.activityHead p { color: var(--field-muted); font-size: 14px; line-height: 21px; }
+.colors { display: flex; gap: 16px; color: var(--muted); font-size: 13px; }
+.colors li::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 3px; background: #cdbfe8; vertical-align: -1px; }
+.colors li + li::before { background: var(--purple); }
+.switch { display: flex; gap: 4px; padding: 4px; border-radius: 20px; background: #f6f6f6; overflow-x: auto; scrollbar-width: none; }
+.switch button { flex: none; min-height: 28px; padding: 0 13px; border-radius: 16px; color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: 0.4px; text-transform: uppercase; }
+.switch [aria-pressed='true'] { background: var(--purple); color: #fff; }
+
+.summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.summary div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 14px; background: #f6f6f6; }
+.summary dt { color: var(--muted); font-size: 13px; }
+.summary dd { font-size: 15px; font-weight: 500; white-space: nowrap; }
+
+@media (max-width: 1199px) {
+  .plan { flex-wrap: wrap; gap: 20px 32px; }
+  .about { flex: 1 1 280px; }
+  .numbers { order: 3; flex: 1 0 100%; }
+  .days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+}
+@media (max-width: 767px) {
+  .plan { padding: 18px 16px; }
+  .realized { flex: 1 0 100%; }
+  .numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); order: 0; }
+  .legend { gap: 8px; margin: 24px 0 16px; }
+  .legend h3 { flex: 1 0 100%; }
+  /* Dan po dan, jedan ispod drugog */
+  .days { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .days a { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 4px 12px; padding: 12px 14px; }
+  .days .mark { grid-column: 2; grid-row: 1; align-self: center; justify-self: end; }
+  .date { white-space: nowrap; }
+  .date i { margin: 0; }
+  .name { grid-column: 1 / -1; }
+  .note { display: none; }
+  .stats { gap: 12px; }
+  .stats article { padding: 16px; }
+  .stats article:nth-child(n + 3) { grid-column: 1 / -1; }
+  .stats p strong { font-size: 36px; line-height: 48px; }
+  .activity { margin-top: 16px; padding: 18px 16px; }
+  .activityHead h3 { font-size: 21px; line-height: 31px; }
+  .switch button { min-height: 40px; border-radius: 20px; }
+  .summary { grid-template-columns: minmax(0, 1fr); }
+}

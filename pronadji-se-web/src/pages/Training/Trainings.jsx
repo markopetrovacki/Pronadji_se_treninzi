@@ -36,7 +36,7 @@ export default function Trainings() {
       <PlanHead
         title="Moji treninzi"
         text={id ? undefined : 'Napravi trening jednom, pa ga zakaži za sve dane koji ti odgovaraju.'}
-        back={id ? { to: PAGE, label: 'Moji treninzi' } : { to: '/moj-plan', label: 'Moj plan' }}
+        back={id ? { to: PAGE, label: 'Moji treninzi' } : { to: '/moj-plan/kalendar', label: 'Moj plan' }}
       />
       <div className={`${styles.content} ${id ? styles.opened : ''}`}>
         <div className={`container ${styles.columns}`}>

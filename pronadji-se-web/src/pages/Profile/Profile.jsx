@@ -4,28 +4,35 @@ import { useAuth } from '../../auth.jsx'
 import Icon from '../../components/Icon.jsx'
 import { formatDate } from '../../format.js'
 import { updateProfile } from '../../profileApi.js'
+import { useLoad } from '../../useLoad.js'
 import { isBlank, wasSkipped } from '../Onboarding/firstEntry.js'
 import BodyData from './BodyData.jsx'
 import EditProfileModal from './EditProfileModal.jsx'
 import FigureCard from './FigureCard.jsx'
 import FirstSteps, { isNew } from './FirstSteps.jsx'
 import GoalModal from './GoalModal.jsx'
+import HistoryCard from './HistoryCard.jsx'
 import Loading from './Loading.jsx'
 import MeasurementModal from './MeasurementModal.jsx'
 import PersonalCard from './PersonalCard.jsx'
+import PlanWeek from './PlanWeek.jsx'
 import ProfileSection from './ProfileSection.jsx'
+import Progress, { hasProgress } from './Progress.jsx'
+import Statistics from './Statistics.jsx'
+import { loadTraining } from './ownTraining.js'
 import { useProfile } from './useProfile.js'
 import styles from './Profile.module.css'
 
 export default function Profile() {
   const { refresh } = useAuth()
   const { data, error, reload } = useProfile()
+  const training = useLoad(loadTraining, 'treninzi')
   const [modal, setModal] = useState(null) // null | 'edit' | 'measure' | 'goal'
   const close = () => setModal(null)
 
   // Link sa # (npr. /moj-profil#telesni-podaci) može da se otvori tek kad podaci stignu
   const { hash } = useLocation()
-  const loaded = data !== null
+  const loaded = data !== null && (training.data !== null || Boolean(training.error))
   useEffect(() => {
     if (loaded && hash) document.getElementById(hash.slice(1))?.scrollIntoView()
   }, [loaded, hash])
@@ -77,6 +84,18 @@ export default function Profile() {
       </ProfileSection>
 
       <ProfileSection
+        id="plan"
+        title="Moj plan treninga"
+        text="Tvoj trenutni plan i realizacija za ovu nedelju."
+        theme="mint"
+        action={<Link to="/moj-plan/kalendar" className={styles.openPlan}>Otvori moj plan <Icon name="strelica-desno-bela" /></Link>}
+      >
+        {training.data
+          ? <PlanWeek data={data} workouts={training.data.workouts} />
+          : <TrainingState error={training.error} onRetry={training.reload} />}
+      </ProfileSection>
+
+      <ProfileSection
         id="telesni-podaci"
         title="Moji telesni podaci"
         text={last
@@ -86,6 +105,19 @@ export default function Profile() {
       >
         <BodyData data={data} onMeasure={() => setModal('measure')} />
       </ProfileSection>
+
+      {training.data && (training.data.totals.done > 0 || training.data.workouts.length > 0) && (
+        <ProfileSection id="statistika" title="Moja statistika treninga" text="Prati svoju aktivnost i realizaciju plana treninga.">
+          <Statistics {...training.data} />
+        </ProfileSection>
+      )}
+
+      {hasProgress(data) && (
+        <ProfileSection id="napredak" title="Moj napredak" text="Prati kako se tvoje telo i rezultati menjaju tokom vremena." theme="mint">
+          <Progress data={data} onGoal={() => setModal('goal')} onMeasure={() => setModal('measure')} />
+        </ProfileSection>
+      )}
+      {last && <HistoryCard measurements={data.measurements} totals={training.data?.totals} />}
 
       {modal === 'edit' && (
         <EditProfileModal
@@ -101,6 +133,12 @@ export default function Profile() {
       {modal === 'goal' && <GoalModal data={data} onClose={close} onChanged={reload} />}
     </>
   )
+}
+
+/** Ostatak profila radi i dok treninzi ne stignu */
+function TrainingState({ error, onRetry }) {
+  if (!error) return <p role="status" className={styles.state}>Učitavam treninge...</p>
+  return <p role="alert" className={styles.state}>{error} <button type="button" onClick={onRetry}>Pokušaj ponovo</button></p>
 }
 
 function ProfileHeader({ data, onEdit }) {

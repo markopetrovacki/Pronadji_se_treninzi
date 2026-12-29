@@ -10,8 +10,12 @@ from app.models import PostStatus, ReviewStatus
 from app.schemas.auth import Email
 from app.schemas.trainers import text_field
 
+# Slika sa interneta (https://...) ili slika koja je već na sajtu (/slike/...)
 ImageUrl = Annotated[
-    str, StringConstraints(strip_whitespace=True, max_length=500, pattern=r"^https://[^\s\"'<>]+$")
+    str,
+    StringConstraints(
+        strip_whitespace=True, max_length=500, pattern=r"^(https://|/slike/)[^\s\"'<>]+$"
+    ),
 ]
 
 

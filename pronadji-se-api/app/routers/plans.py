@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy import select
 
 from app.dependencies import CurrentUser, DbSession
-from app.models import Plan, PlanChange, User
+from app.models import Plan, PlanChange, User, WorkoutStatus, WorkoutType
 from app.routers.trainer_clients import ActiveClient
 from app.schemas.plans import (
     PlanChangeOut,
@@ -28,10 +28,14 @@ from app.schemas.plans import (
     WorkoutContent,
     WorkoutCreate,
     WorkoutFinish,
+    WorkoutHistory,
     WorkoutMove,
     WorkoutOut,
+    WorkoutStats,
+    WorkoutTotals,
 )
 from app.services import plans as service
+from app.services import workout_stats
 from app.services.plans import PlanAccess, to_workout_out
 from app.services.running_plan import create_running_plan
 
@@ -144,6 +148,33 @@ add_shared_routes(trainer_router, trainer_access)
 
 
 # ---------- SAMO KORISNIK ----------
+
+
+@router.get("/workout-totals")
+def get_totals(access: OwnAccess, db: DbSession) -> WorkoutTotals:
+    return service.get_totals(db, access)
+
+
+@router.get("/workout-history")
+def get_history(
+    access: OwnAccess,
+    db: DbSession,
+    first: PlanDate | None = None,
+    last: PlanDate | None = None,
+    type: WorkoutType | None = None,
+    status: WorkoutStatus | None = None,
+    limit: Annotated[int, Query(ge=1, le=1000)] = 10,
+) -> WorkoutHistory:
+    """Prošli treninzi, najnoviji prvo."""
+    return workout_stats.get_history(db, access.owner.id, first, last, type, status, limit)
+
+
+@router.get("/workout-stats")
+def get_stats(
+    access: OwnAccess, db: DbSession, weeks: Annotated[int, Query(ge=1, le=53)] = 8
+) -> WorkoutStats:
+    """Statistika za poslednjih `weeks` nedelja, računajući i tekuću."""
+    return workout_stats.get_stats(db, access.owner.id, weeks)
 
 
 @router.post("/plans/running", status_code=status.HTTP_201_CREATED)
