@@ -20,6 +20,7 @@ from app.models import (
     WorkoutExercise,
     WorkoutStatus,
 )
+from app.services import images
 from app.services.notifications import account_deleted, full_name
 
 
@@ -74,6 +75,7 @@ def delete_account(db: Session, user: User) -> None:
         )
     )
 
+    avatar = user.profile.avatar_url if user.profile else None
     own_exercises = db.scalars(
         select(Exercise.id).where(Exercise.created_by == user.id, Exercise.is_official.is_(False))
     ).all()
@@ -90,3 +92,4 @@ def delete_account(db: Session, user: User) -> None:
         .execution_options(synchronize_session=False)
     )
     db.commit()
+    images.remove(avatar)

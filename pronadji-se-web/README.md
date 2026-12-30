@@ -121,6 +121,12 @@ Sve je u `src/pages/Admin` i učitava se tek kada se otvori `/admin`. Pristup da
 Slike za objave: adresa sa interneta (`https://...`) ili slika iz `public/slike/objave`. Kada tamo dodaš
 novu sliku, upiši njeno ime i u listu `SITE_IMAGES` u `src/pages/Admin/postForm.js`.
 
+## Slike i zatvaranje naloga
+
+`src/components/ImageButton.jsx` otvara izbor slike, `src/images.js` je smanjuje pre slanja, a
+`src/components/ProfilePhoto.jsx` je slika na profilu. Administrator zatvara nalog koji krši pravila na
+`/admin/korisnici` (`src/pages/Admin/Users.jsx`).
+
 ## O nama i pravne stranice
 
 `/o-nama` je u `src/pages/About`, a `/politika-privatnosti` i `/uslovi-koriscenja` u `src/pages/Legal`.

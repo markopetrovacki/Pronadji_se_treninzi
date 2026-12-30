@@ -2,19 +2,21 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 
-from app.dependencies import CurrentUser, DbSession, OptionalUser
-from app.models import Equipment, Park, ParkEquipment, ParkRating, ReviewStatus
+from app.dependencies import CurrentUser, DbSession, OptionalUser, Tasks, Upload
+from app.models import Equipment, Park, ParkEquipment, ParkImage, ParkRating, ReviewStatus
 from app.schemas.content import NamedOut, ParkOut, ParkSuggestion, RatingIn
+from app.services import images, limits
 from app.services.emails import tell_admin
 from app.services.parks import save_park, to_parks_out
 
 router = APIRouter(tags=["Parkovi"])
 
 MAX_PENDING = 10
+MAX_IMAGES = 5
 
 
 def get_approved(db: DbSession, park_id: int) -> Park:
@@ -58,7 +60,7 @@ def get_park(park_id: int, user: OptionalUser, db: DbSession) -> ParkOut:
 
 @router.post("/parks", status_code=status.HTTP_201_CREATED)
 def suggest_park(
-    data: ParkSuggestion, user: CurrentUser, db: DbSession, tasks: BackgroundTasks
+    data: ParkSuggestion, user: CurrentUser, db: DbSession, tasks: Tasks
 ) -> ParkOut:
     waiting = db.scalar(
         select(func.count())
@@ -74,6 +76,27 @@ def suggest_park(
     if data.rating:
         _rate(db, park.id, user.id, data.rating)
     tasks.add_task(tell_admin, "Novi predlog parka", f"{park.name}\n\nČeka odobrenje u admin delu.")
+    return to_parks_out(db, [park], user)[0]
+
+
+@router.post("/parks/{park_id}/images", status_code=status.HTTP_201_CREATED)
+def add_park_image(park_id: int, user: CurrentUser, data: Upload, db: DbSession) -> ParkOut:
+    """Telo zahteva je sama slika. Administrator dodaje slike svakom parku, a korisnik samo svom
+    predlogu dok čeka proveru."""
+    limits.require(db, "image", str(user.id), limit=60 if user.is_staff else 20, minutes=60)
+    park = db.get(Park, park_id, with_for_update=True)
+    own = park is not None and park.submitted_by == user.id and park.status == ReviewStatus.pending
+    if park is None or not (user.is_staff or own):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Park ne postoji.")
+    count = db.scalar(
+        select(func.count()).select_from(ParkImage).where(ParkImage.park_id == park.id)
+    )
+    if count >= MAX_IMAGES:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, f"Park može da ima najviše {MAX_IMAGES} slika."
+        )
+    db.add(ParkImage(park_id=park.id, image_url=images.save(data, images.PARKS)))
+    db.commit()
     return to_parks_out(db, [park], user)[0]
 
 

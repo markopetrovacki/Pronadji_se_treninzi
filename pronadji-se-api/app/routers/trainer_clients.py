@@ -2,10 +2,10 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 
-from app.dependencies import CurrentTrainer, CurrentUser, DbSession
+from app.dependencies import CurrentTrainer, CurrentUser, DbSession, Tasks
 from app.models import (
     BodyMeasurement,
     Collaboration,
@@ -115,7 +115,7 @@ def mark_seen(request_id: int, trainer: CurrentTrainer, db: DbSession) -> Traine
     return to_request_out(db, request)
 
 
-def send_answer_email(db: DbSession, request_id: int, tasks: BackgroundTasks) -> None:
+def send_answer_email(db: DbSession, request_id: int, tasks: Tasks) -> None:
     client = db.get_one(User, db.get_one(CollaborationRequest, request_id).client_id)
     if notifications.wants_request_email(db, client):
         tasks.add_task(emails.send_email, *emails.request_answered_email(client))
@@ -123,7 +123,7 @@ def send_answer_email(db: DbSession, request_id: int, tasks: BackgroundTasks) ->
 
 @router.post("/requests/{request_id}/accept", status_code=status.HTTP_201_CREATED)
 def accept_request(
-    request_id: int, trainer: CurrentTrainer, db: DbSession, tasks: BackgroundTasks
+    request_id: int, trainer: CurrentTrainer, db: DbSession, tasks: Tasks
 ) -> ClientPage:
     collaboration = service.accept_request(db, trainer, request_id)
     send_answer_email(db, request_id, tasks)
@@ -136,7 +136,7 @@ def reject_request(
     data: RejectIn,
     trainer: CurrentTrainer,
     db: DbSession,
-    tasks: BackgroundTasks,
+    tasks: Tasks,
 ) -> None:
     service.reject_request(db, trainer, request_id, data.reply)
     send_answer_email(db, request_id, tasks)

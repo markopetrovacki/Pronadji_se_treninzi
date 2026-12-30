@@ -4,10 +4,11 @@ import { useAuth } from '../../auth.jsx'
 import { getCities } from '../../authApi.js'
 import Icon from '../../components/Icon.jsx'
 import { StarChoice } from '../../components/Stars.jsx'
-import { Choices, FormError, SelectField, SubmitButton, TextArea, TextField } from '../../components/form/fields.jsx'
+import { Choices, FormError, ImageField, SelectField, SubmitButton, TextArea, TextField } from '../../components/form/fields.jsx'
 import { useSubmit } from '../../components/form/useSubmit.js'
 import { collect, required } from '../../components/form/validate.js'
-import { getEquipment, suggestPark } from '../../parksApi.js'
+import { shrinkImage } from '../../images.js'
+import { addParkImage, getEquipment, suggestPark } from '../../parksApi.js'
 import { useLoad } from '../../useLoad.js'
 import { PARKS_PAGE, SURFACES, readLocation } from './parks.js'
 import styles from './SuggestPark.module.css'
@@ -18,7 +19,7 @@ const LIGHT = 'osvetljenje'
 
 export default function SuggestPark() {
   const { user } = useAuth()
-  const [sent, setSent] = useState(false)
+  const [sent, setSent] = useState(false) // false | true | 'bez slike'
   return (
     <section id="predlozi" className={`container ${styles.section}`}>
       <div>
@@ -38,11 +39,11 @@ export default function SuggestPark() {
         {user && sent && (
           <div className={styles.message} role="status">
             <h3>Hvala, predlog je poslat</h3>
-            <p>Park će se pojaviti na mapi kada proverimo podatke.</p>
+            <p>Park će se pojaviti na mapi kada proverimo podatke.{sent === 'bez slike' && ' Slika nije uspela da se pošalje, ali su svi ostali podaci stigli.'}</p>
             <button type="button" className="button button-outline" onClick={() => setSent(false)}>Pošalji još jedan park</button>
           </div>
         )}
-        {user && !sent && <Form onSent={() => setSent(true)} />}
+        {user && !sent && <Form onSent={(photoFailed) => setSent(photoFailed ? 'bez slike' : true)} />}
       </div>
     </section>
   )
@@ -65,7 +66,9 @@ function Form({ onSent }) {
     }),
     async (form) => {
       const chosen = form.getAll('equipment')
-      await suggestPark({
+      const file = form.get('photo')
+      const photo = file.size ? await shrinkImage(file) : null
+      const park = await suggestPark({
         name: form.get('name').trim(),
         city_id: Number(form.get('city_id')),
         ...readLocation(form.get('location')),
@@ -77,7 +80,9 @@ function Form({ onSent }) {
         rating: Number(form.get('rating')) || null,
         submitted_name: form.get('submitted_name').trim() || null,
       })
-      onSent()
+      // Park je već sačuvan, pa greška sa slikom ne sme da vrati korisnika na početak
+      const failed = photo && await addParkImage(park.id, photo).then(() => false, () => true)
+      onSent(failed)
     },
   )
   if (!data) {
@@ -101,6 +106,7 @@ function Form({ onSent }) {
         <StarChoice />
       </div>
       <TextArea label="Opis (opciono)" name="description" rows={3} maxLength={3000} placeholder="Šta treba znati pre dolaska?" />
+      <ImageField label="Fotografija parka (opciono)" name="photo" help="Pošalji samo sliku koju si ti napravio/la, bez prepoznatljivih lica." />
       <TextField label="Tvoje ime (opciono)" name="submitted_name" maxLength={80} placeholder="Prikazuje se kao „Poslao/la: ime“" />
       <FormError>{error}</FormError>
       <div className={styles.send}>

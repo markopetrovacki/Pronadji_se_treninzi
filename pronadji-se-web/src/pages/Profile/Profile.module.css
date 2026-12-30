@@ -2,7 +2,7 @@
 /* Ukrasni krug desno */
 .header::after { content: ''; position: absolute; top: -170px; right: calc(50% - 810px); width: 420px; height: 420px; border: 1px solid #ffffff26; border-radius: 50%; pointer-events: none; }
 .headerRow { position: relative; z-index: 1; display: flex; align-items: center; gap: 32px; }
-.photo { flex: none; display: grid; place-items: center; width: 132px; height: 132px; border: 4px solid #fff; border-radius: 50%; background: var(--purple-light); color: var(--purple); font-size: 46px; font-weight: 500; }
+.photo { flex: none; display: grid; place-items: center; width: 132px; height: 132px; border: 4px solid #fff; border-radius: 50%; background: var(--purple-light); color: var(--purple); font-size: 46px; font-weight: 500; overflow: hidden; }
 .identity { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .kicker { color: #ffffffb3; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; }
 .identity h1 { font-size: 46px; line-height: 60px; overflow-wrap: anywhere; }

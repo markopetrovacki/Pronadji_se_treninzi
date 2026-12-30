@@ -1,9 +1,9 @@
 """Saradnja iz ugla korisnika: zahtevi, dozvole i prekid."""
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, status
+from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 
-from app.dependencies import CurrentUser, DbSession
+from app.dependencies import CurrentUser, DbSession, Tasks
 from app.models import City, Collaboration, CollaborationRequest, Profile, TrainerProfile, User
 from app.schemas.collaborations import (
     ClientRequestOut,
@@ -80,7 +80,7 @@ def get_active(db: DbSession, user: User) -> Collaboration:
 
 @router.post("/collaboration-requests", status_code=status.HTTP_201_CREATED)
 def send_request(
-    data: RequestCreate, user: CurrentUser, db: DbSession, tasks: BackgroundTasks
+    data: RequestCreate, user: CurrentUser, db: DbSession, tasks: Tasks
 ) -> ClientRequestOut:
     request = service.create_request(db, user, data)
     trainer = notifications.trainer_user(db, request.trainer_id)

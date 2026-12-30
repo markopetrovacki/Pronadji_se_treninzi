@@ -1,3 +1,4 @@
+.photoTitle { margin-bottom: 14px; font-size: 22px; line-height: 32px; }
 .columns { display: grid; grid-template-columns: minmax(0, 1fr) 380px; align-items: start; gap: 24px; }
 .columns aside { display: flex; flex-direction: column; gap: 24px; }
 .columns aside > section { padding: 24px; }

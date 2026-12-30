@@ -2,10 +2,10 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
-from sqlalchemy import func, or_, select, update
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import delete, func, or_, select, update
 
-from app.dependencies import DbSession, get_current_admin
+from app.dependencies import DbSession, Tasks, get_current_admin
 from app.models import (
     Conversation,
     ConversationKind,
@@ -13,6 +13,7 @@ from app.models import (
     Message,
     NotificationSettings,
     Park,
+    ParkImage,
     Post,
     ReviewStatus,
     User,
@@ -20,6 +21,7 @@ from app.models import (
 from app.routers.support import support_messages, to_support_out
 from app.schemas.content import (
     AdminUserOut,
+    CloseAccount,
     EditorPostOut,
     Featured,
     FeedbackOut,
@@ -31,7 +33,7 @@ from app.schemas.content import (
 )
 from app.schemas.extras import Decision
 from app.schemas.messages import MessageIn
-from app.services import emails, notifications
+from app.services import emails, images, notifications
 from app.services.notifications import full_name
 from app.services.parks import save_park, to_parks_out
 from app.services.posts import to_editor_out
@@ -58,6 +60,7 @@ def find_users(
     db: DbSession,
     search: Annotated[str | None, Query(max_length=80)] = None,
     only_writers: bool = False,
+    only_closed: bool = False,
     limit: Limit = 20,
     offset: Offset = 0,
 ) -> list[AdminUserOut]:
@@ -72,6 +75,8 @@ def find_users(
         )
     if only_writers:
         query = query.where(User.can_write_posts)
+    if only_closed:
+        query = query.where(User.is_active.is_(False))
     return db.scalars(query.order_by(User.id).limit(limit).offset(offset)).all()
 
 
@@ -81,6 +86,35 @@ def set_writing_right(user_id: int, data: WritingRight, db: DbSession) -> AdminU
     user = get_or_404(db, User, user_id, "Korisnik ne postoji.")
     user.can_write_posts = data.can_write_posts
     db.commit()
+    return user
+
+
+@router.post("/users/{user_id}/close")
+def close_account(
+    user_id: int, data: CloseAccount, db: DbSession, tasks: Tasks
+) -> AdminUserOut:
+    """Zatvara nalog koji krši pravila. Podaci ostaju, a osoba je odmah odjavljena svuda, ne može
+    da se prijavi i njen trenerski profil se više ne vidi. Razlog joj stiže na email."""
+    user = get_or_404(db, User, user_id, "Korisnik ne postoji.")
+    if user.is_staff:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Nalog administratora ne može da se zatvori odavde."
+        )
+    if user.is_active:
+        user.is_active = False
+        user.session_version += 1
+        db.commit()
+        tasks.add_task(emails.send_email, *emails.account_closed_email(user, data.reason))
+    return user
+
+
+@router.post("/users/{user_id}/reopen")
+def reopen_account(user_id: int, db: DbSession, tasks: Tasks) -> AdminUserOut:
+    user = get_or_404(db, User, user_id, "Korisnik ne postoji.")
+    if not user.is_active:
+        user.is_active = True
+        db.commit()
+        tasks.add_task(emails.send_email, *emails.account_reopened_email(user))
     return user
 
 
@@ -125,6 +159,18 @@ def decide_park(park_id: int, data: Decision, db: DbSession) -> None:
     park = get_or_404(db, Park, park_id, "Park ne postoji.")
     park.status = ReviewStatus.approved if data.approve else ReviewStatus.rejected
     db.commit()
+
+
+@router.delete("/parks/{park_id}/images")
+def delete_park_image(park_id: int, url: str, db: DbSession) -> ParkOut:
+    park = get_or_404(db, Park, park_id, "Park ne postoji.")
+    removed = db.execute(
+        delete(ParkImage).where(ParkImage.park_id == park.id, ParkImage.image_url == url)
+    )
+    db.commit()
+    if removed.rowcount:
+        images.remove(url)
+    return to_parks_out(db, [park])[0]
 
 
 # ---------- UTISCI O SAJTU ----------
@@ -208,7 +254,7 @@ def read_support(
 
 @router.post("/support/{conversation_id}/messages", status_code=status.HTTP_201_CREATED)
 def answer_support(
-    data: MessageIn, conversation: Support, db: DbSession, tasks: BackgroundTasks
+    data: MessageIn, conversation: Support, db: DbSession, tasks: Tasks
 ) -> SupportMessageOut:
     """Odgovor stiže korisniku kao poruka tima, bez imena administratora."""
     # Email ide samo za prvi nepročitan odgovor, da ih ne stigne više zaredom

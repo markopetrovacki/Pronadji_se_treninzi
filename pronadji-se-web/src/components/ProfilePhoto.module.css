@@ -1,0 +1,11 @@
+.row { display: flex; align-items: center; gap: 20px; }
+.row > div { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.photo { flex: none; display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; background: var(--purple-light); color: var(--purple); font-size: 32px; font-weight: 500; overflow: hidden; }
+.help { color: var(--muted); font-size: 15px; line-height: 22px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+
+@media (max-width: 767px) {
+  .row { gap: 14px; }
+  .photo { width: 72px; height: 72px; font-size: 26px; }
+  .actions > button { min-height: 44px; }
+}

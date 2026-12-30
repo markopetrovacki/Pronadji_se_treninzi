@@ -4,9 +4,10 @@ from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 
-from app.dependencies import CurrentUser, DbSession
+from app.dependencies import CurrentUser, DbSession, Upload
 from app.models import BodyMeasurement, City, CollaborationRequest, Consent, ConsentType, User
 from app.schemas.profile import CityOut, ConsentOut, ProfileOut, ProfileUpdate
+from app.services import images, limits
 from app.services.consents import grant_consent, withdraw_consent
 from app.services.goals import delete_body_goals
 from app.services.sharing import revoke_body_scopes
@@ -54,6 +55,26 @@ def update_profile(data: ProfileUpdate, user: CurrentUser, db: DbSession) -> Pro
     except IntegrityError:
         db.rollback()
         raise HTTPException(status.HTTP_409_CONFLICT, "Korisničko ime je zauzeto.")
+    return to_profile_out(user)
+
+
+@router.put("/profile/avatar")
+def save_avatar(user: CurrentUser, data: Upload, db: DbSession) -> ProfileOut:
+    """Telo zahteva je sama slika. Nova slika zamenjuje staru."""
+    limits.require(db, "image", str(user.id), limit=20, minutes=60)
+    old = user.profile.avatar_url
+    user.profile.avatar_url = images.save(data, images.PROFILES, square=400)
+    db.commit()
+    images.remove(old)
+    return to_profile_out(user)
+
+
+@router.delete("/profile/avatar")
+def delete_avatar(user: CurrentUser, db: DbSession) -> ProfileOut:
+    old = user.profile.avatar_url
+    user.profile.avatar_url = None
+    db.commit()
+    images.remove(old)
     return to_profile_out(user)
 
 

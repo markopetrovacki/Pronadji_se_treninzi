@@ -40,7 +40,13 @@ za Gmail je u `.env.example`), ponovo pokreni backend i probaj `python -m app.se
 | `alembic upgrade head` | primenjuje migracije |
 | `python -m app.make_admin tvoj@email.com` | daje nalogu pristup admin delu |
 | `python -m app.send_test_email tvoj@email.com` | proverava da li slanje emailova radi |
+| `python -m app.setup_storage` | pravi mesto za slike na Supabase-u i proverava ga (vidi `OBJAVLJIVANJE.md`) |
 | `python -m app.send_reminders` | podsetnici za merenje, na pravom sajtu jednom dnevno |
+
+### Slike
+
+Dok je `SUPABASE_URL` prazan, slike profila i parkova čuvaju se u folderu `uploads` na tvom računaru.
+Pravila za slike su u `app/services/images.py`.
 
 ### Admin deo
 

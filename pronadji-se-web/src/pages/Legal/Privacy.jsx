@@ -19,7 +19,7 @@ const SECTIONS = [
       <ul>
         <li>Nalog: ime, prezime, email i lozinka u zaštićenom obliku, koji niko ne može da pročita.</li>
         <li>Prijava preko Google naloga: od Google-a dobijamo ime, email i oznaku tvog Google naloga, nikada tvoju lozinku.</li>
-        <li>Profil: datum rođenja, i ako ih uneseš, pol, grad, telefon, cilj i iskustvo.</li>
+        <li>Profil: datum rođenja, i ako ih uneseš, pol, grad, telefon, cilj, iskustvo i slika.</li>
         <li>Telesni podaci: visina, masa, sastav tela, obimi i povrede koje navedeš.</li>
         <li>Treninzi: planovi, odrađeni treninzi, ciljevi i termini sa trenerom.</li>
         <li>Poruke koje razmenjuješ sa trenerom i pitanja koja pošalješ našem timu.</li>
@@ -34,7 +34,7 @@ const SECTIONS = [
     content: (
       <>
         <p>Nalog, planove, treninge i poruke čuvamo da bi sajt radio i da bismo ti pružili uslugu za koju si napravio/la nalog. Datum rođenja nam je potreban zbog najmanjeg broja godina za nalog.</p>
-        <p>Na email šaljemo poruke važne za nalog, na primer potvrdu adrese i novu lozinku, i obaveštenja koja možeš da isključiš u {settings}. Broj pokušaja prijave ograničavamo da bismo zaštitili naloge, a za to pamtimo samo šifrovan otisak adrese sa koje je pokušaj stigao.</p>
+        <p>Na email šaljemo poruke važne za nalog, na primer potvrdu adrese i novu lozinku, i obaveštenja koja možeš da isključiš u {settings}. Broj pokušaja prijave ograničavamo da bismo zaštitili naloge, a za to pamtimo samo šifrovan otisak adrese sa koje je pokušaj stigao. Iz slika koje dodaš uklanjamo skrivene podatke, na primer mesto snimanja.</p>
       </>
     ),
   },
@@ -49,7 +49,7 @@ const SECTIONS = [
     content: (
       <>
         <p>Dok nemaš trenera, svoje treninge i merenja na sajtu vidiš samo ti. Kada pošalješ zahtev, trener vidi ime, poruku, cilj, iskustvo, termine i povrede ako ih navedeš. Kada saradnja počne, vidi i tvoj plan treninga, a telesne podatke i telefon samo ako mu to dozvoliš. Kada se saradnja završi, plan i merenja više ne vidi, a zadržava svoje beleške o saradnji i vaše poruke.</p>
-        <p>Trenerski profil je javan tek kada ga trener objavi. Utisak o treneru je javan kada ga odobrimo.</p>
+        <p>Sliku sa profila vide treneri kojima pošalješ zahtev ili sa kojima sarađuješ, a sliku trenera i njegovi klijenti. Trenerski profil, zajedno sa slikom, javan je tek kada ga trener objavi. Slika ima nasumičnu adresu i može da je otvori samo onaj ko tu adresu ima. Utisak o treneru je javan kada ga odobrimo.</p>
         <p>Podatke za nas mogu da obrađuju i firme koje pomažu da sajt radi: firma kod koje se nalaze sajt i baza, i Google, preko kog šaljemo emailove i nudimo prijavu. Njihovi serveri mogu da budu van Srbije. Tvoje podatke ne prodajemo.</p>
       </>
     ),
@@ -57,7 +57,7 @@ const SECTIONS = [
   {
     id: 'koliko-dugo',
     title: 'Koliko dugo ih čuvamo',
-    content: <p>Dok imaš nalog. Nalog brišeš u {settings}, i tada odmah brišemo profil, merenja, planove, treninge i poruke. U rezervnim kopijama, ako postoje, podaci ostaju još kratko, dok te kopije ne isteknu. Park koji si predložio/la ostaje na mapi, ali bez tvog imena. Duže čuvamo samo ono što zakon traži.</p>,
+    content: <p>Dok imaš nalog. Nalog brišeš u {settings}, i tada odmah brišemo profil, sliku, merenja, planove, treninge i poruke. U rezervnim kopijama, ako postoje, podaci ostaju još kratko, dok te kopije ne isteknu. Park koji si predložio/la ostaje na mapi zajedno sa fotografijom parka, ali bez tvog imena. Duže čuvamo samo ono što zakon traži.</p>,
   },
   {
     id: 'prava',

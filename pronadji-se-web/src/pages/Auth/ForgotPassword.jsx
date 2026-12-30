@@ -23,7 +23,7 @@ export default function ForgotPassword() {
       <AuthCard key="sent" title="Proveri email" icon="koverta">
         <p className={styles.text} role="status">
           Ako postoji nalog sa ovom adresom, na nju je stigao link za novu lozinku. Link važi 60
-          minuta.
+          minuta. Ako ga ne vidiš, pogledaj i folder Nepoželjno (Spam).
         </p>
         <Link to="/prijava" className="button button-coral">Nazad na prijavu</Link>
         <div className={styles.links}><Resend send={() => forgotPassword(sentTo)} /></div>

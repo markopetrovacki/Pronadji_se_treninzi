@@ -23,10 +23,11 @@ function CheckInbox() {
     <AuthCard title="Potvrdi email" icon="koverta">
       <p className={styles.text}>
         Poslali smo link na {user.email}. Klikni na njega da potvrdiš svoju adresu.
+        Ako ga ne vidiš, pogledaj i folder Nepoželjno (Spam).
       </p>
       <Link to={homeOf(user)} className="button button-coral">Nastavi</Link>
       <p className={styles.small}>
-        Email nije stigao? Pogledaj neželjenu poštu ili ga pošalji ponovo.
+        Email nije stigao ni posle nekoliko minuta? Pošalji ga ponovo.
       </p>
       <div className={styles.links}><Resend send={resendVerification} /></div>
     </AuthCard>

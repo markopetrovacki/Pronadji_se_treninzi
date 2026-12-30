@@ -45,6 +45,7 @@ export default function AdminPanel() {
     { to: '/admin/pitanja', label: 'Pitanja', badge: summary.questions },
     { to: '/admin/predlozi', label: 'Predlozi', badge: summary.feedback },
     { to: '/admin/autori', label: 'Autori' },
+    { to: '/admin/korisnici', label: 'Korisnici' },
   ] : [{ to: '/admin/objave', label: 'Moje objave' }]
   return (
     <>

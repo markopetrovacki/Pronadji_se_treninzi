@@ -1,11 +1,11 @@
 """Registracija, prijava i odjava."""
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response, status
+from fastapi import APIRouter, HTTPException, Request, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from app.config import COOKIE_NAME, COOKIE_SECURE, LOGIN_DAYS
-from app.dependencies import CurrentUser, DbSession
+from app.dependencies import CurrentUser, DbSession, Tasks
 from app.models import User
 from app.schemas.auth import LoginIn, RegisterIn, UserOut
 from app.security import LOGIN, create_token, hash_password, verify_password
@@ -32,6 +32,7 @@ def to_user_out(user: User) -> UserOut:
         email=user.email,
         first_name=user.first_name,
         last_name=user.last_name,
+        avatar_url=user.profile.avatar_url if user.profile else None,
         is_trainer=user.trainer_profile is not None,
         is_admin=user.is_staff,
         can_write_posts=user.is_staff or user.can_write_posts,
@@ -41,7 +42,7 @@ def to_user_out(user: User) -> UserOut:
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
 def register(
-    data: RegisterIn, request: Request, response: Response, db: DbSession, tasks: BackgroundTasks
+    data: RegisterIn, request: Request, response: Response, db: DbSession, tasks: Tasks
 ) -> UserOut:
     limits.require(db, "register-ip", limits.client_ip(request), limit=10, minutes=60)
     try:
@@ -71,8 +72,14 @@ def login(data: LoginIn, request: Request, response: Response, db: DbSession) ->
     limits.require(db, "login", f"{data.email}|{ip}", limit=8, minutes=15)
     user = db.scalar(select(User).where(User.email == data.email))
     password_ok = verify_password(data.password, user.password_hash if user else None)
-    if user is None or not password_ok or not user.is_active:
+    if user is None or not password_ok:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Pogrešan email ili lozinka.")
+    if not user.is_active:
+        # Ovo vidi samo onaj ko zna lozinku
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Ovaj nalog je zatvoren. Razlog smo ti poslali na email. Ako misliš da je greška, piši nam.",
+        )
 
     limits.clear(db, "login", f"{data.email}|{ip}")
     user.last_login_at = func.now()

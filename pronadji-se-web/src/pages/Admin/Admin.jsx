@@ -10,6 +10,7 @@ import PostEditor from './PostEditor.jsx'
 import Posts from './Posts.jsx'
 import Questions from './Questions.jsx'
 import Reviews from './Reviews.jsx'
+import Users from './Users.jsx'
 import Writers from './Writers.jsx'
 
 /** Sve stranice ispod /admin. Autor koji nije administrator vidi samo objave. Prava proverava i backend. */
@@ -24,6 +25,7 @@ export default function Admin() {
         {user.is_admin ? (
           <>
             <Route index element={<Overview />} />
+            <Route path="korisnici" element={<Users />} />
             <Route path="autori" element={<Writers />} />
             <Route path="utisci" element={<Reviews />} />
             <Route path="diplome" element={<Certificates />} />

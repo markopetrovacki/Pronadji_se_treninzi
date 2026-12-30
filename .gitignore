@@ -2,14 +2,17 @@
 .env
 .env.*
 !.env.example
-# Izuzetak: u ovom fajlu je samo javna adresa backenda na tvom računaru
+# Izuzetak: u ovim fajlovima je samo javna adresa backenda
 !pronadji-se-web/.env
+!pronadji-se-web/.env.production
 
 .venv/
 __pycache__/
 *.pyc
 .pytest_cache/
 node_modules/
+pronadji-se-api/uploads/
+.vercel/
 dist/
 
 .vscode/

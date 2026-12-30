@@ -23,4 +23,6 @@ const byRank = (parks) =>
 
 export const getEquipment = () => api('/equipment')
 export const suggestPark = (data) => api('/parks', { method: 'POST', body: data })
+/** Uz svoj predlog, dok čeka proveru. Administrator može svakom parku. */
+export const addParkImage = (id, image) => api(`/parks/${id}/images`, { method: 'POST', body: image })
 export const ratePark = (id, rating) => api(`/parks/${id}/rating`, { method: 'PUT', body: { rating } })

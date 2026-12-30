@@ -7,6 +7,7 @@ import {
 } from '../../components/form/fields.jsx'
 import { useSubmit } from '../../components/form/useSubmit.js'
 import { collect, email, required } from '../../components/form/validate.js'
+import ProfilePhoto from '../../components/ProfilePhoto.jsx'
 import Icon from '../../components/Icon.jsx'
 import { addCertificate, deleteCertificate, saveWorkingHours, updateTrainer } from '../../trainerApi.js'
 import { AVAILABILITY } from '../../trainers.js'
@@ -42,6 +43,10 @@ export default function TrainerProfile() {
         <div className={styles.columns}>
           <Details data={data} onSaved={reload} />
           <aside>
+            <section className={panel.card}>
+              <h2 className={styles.photoTitle}>Tvoja slika</h2>
+              <ProfilePhoto help="Klijenti je vide na stranici Treneri i u porukama. Ista slika je i na tvom profilu." />
+            </section>
             <Publish trainer={trainer} onSaved={reload} />
             <WorkingHours hours={trainer.working_hours} onSave={async (hours) => { await saveWorkingHours(hours); await reload() }} />
             <Certificates items={trainer.certificates} onSaved={reload} />

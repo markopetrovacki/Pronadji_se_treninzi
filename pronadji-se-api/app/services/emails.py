@@ -1,4 +1,4 @@
-"""Slanje emailova. Pozivaj preko BackgroundTasks, da korisnik ne čeka."""
+"""Slanje emailova. Iz ruta pozivaj preko `tasks: Tasks` (app/dependencies.py)."""
 
 import logging
 import smtplib
@@ -121,6 +121,25 @@ def support_answered_email(user: User) -> tuple[str, str, str]:
         "Odgovorili smo na tvoje pitanje",
         f"Zdravo!\n\nOdgovor te čeka ovde: {FRONTEND_URL}/podrska\n\n"
         "Ova obaveštenja možeš da isključiš u podešavanjima.\n\nPronađi se",
+    )
+
+
+def account_closed_email(user: User, reason: str) -> tuple[str, str, str]:
+    contact = f" Ako misliš da je greška, piši nam na {ADMIN_EMAIL}." if ADMIN_EMAIL else ""
+    return (
+        user.email,
+        "Tvoj nalog je zatvoren",
+        f"Zdravo!\n\nZatvorili smo tvoj nalog na sajtu Pronađi se.\n\nRazlog: {reason}\n\n"
+        f"Pravila su na {FRONTEND_URL}/uslovi-koriscenja.{contact}\n\nPronađi se",
+    )
+
+
+def account_reopened_email(user: User) -> tuple[str, str, str]:
+    return (
+        user.email,
+        "Tvoj nalog je ponovo otvoren",
+        f"Zdravo!\n\nTvoj nalog ponovo radi. Prijavi se ovde: {FRONTEND_URL}/prijava\n\n"
+        "Pronađi se",
     )
 
 

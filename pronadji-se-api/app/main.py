@@ -1,11 +1,14 @@
+from urllib.parse import quote
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from starlette.middleware.sessions import SessionMiddleware
 
-from app.config import COOKIE_SECURE, FRONTEND_URL, IS_PRODUCTION, SECRET_KEY
+from app.config import API_PREFIX, COOKIE_SECURE, FRONTEND_URL, IS_PRODUCTION, SECRET_KEY
 from app.dependencies import DbSession
 from app.routers import (
     account,
@@ -31,10 +34,25 @@ from app.routers import (
     trainer_clients,
     trainers,
 )
+from app.services import images
 
 # Na pravom sajtu se /docs ne prikazuje
 hidden = {"docs_url": None, "redoc_url": None, "openapi_url": None} if IS_PRODUCTION else {}
 app = FastAPI(title="Pronađi se API", **hidden)
+
+
+class WithoutPrefix:
+    """Rute rade i sa /api na početku (pravi sajt) i bez toga (tvoj računar)."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        path = scope.get("path", "")
+        if path.startswith(f"{API_PREFIX}/"):
+            path = path.removeprefix(API_PREFIX)
+            scope = scope | {"path": path, "raw_path": quote(path).encode()}
+        await self.app(scope, receive, send)
 
 
 @app.exception_handler(RequestValidationError)
@@ -78,6 +96,9 @@ app.add_middleware(
     https_only=COOKIE_SECURE,
 )
 
+# Dodat poslednji, pa radi pre svih ostalih
+app.add_middleware(WithoutPrefix)
+
 app.include_router(auth.router)
 app.include_router(account.router)
 app.include_router(google.router)
@@ -103,6 +124,11 @@ app.include_router(parks.router)
 app.include_router(support.router)
 app.include_router(admin.router)
 app.include_router(admin_content.router)
+
+# Slike sa tvog računara. Na pravom sajtu su u Supabase Storage-u.
+if not IS_PRODUCTION:
+    images.LOCAL_FOLDER.mkdir(exist_ok=True)
+    app.mount("/uploads", StaticFiles(directory=images.LOCAL_FOLDER), name="uploads")
 
 
 @app.get("/health", tags=["Sistem"])

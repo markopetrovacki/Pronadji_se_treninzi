@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { IMAGE_TYPES } from '../../images.js'
 import styles from './form.module.css'
 
 // Sva polja primaju „error“ (tekst greške). Ako ga ima, polje postaje crveno.
@@ -66,6 +67,16 @@ export function TextArea({ label, help, error, ...input }) {
   return (
     <Field id={id} label={label} help={help} error={error} area>
       <textarea {...input} {...describe(id, help, error)} />
+    </Field>
+  )
+}
+
+/** Izbor jedne slike u formi. Šalje se tek uz ostatak forme. */
+export function ImageField({ label, help, error, ...input }) {
+  const id = useId()
+  return (
+    <Field id={id} label={label} help={help} error={error}>
+      <input type="file" accept={IMAGE_TYPES} className={styles.file} {...input} {...describe(id, help, error)} />
     </Field>
   )
 }

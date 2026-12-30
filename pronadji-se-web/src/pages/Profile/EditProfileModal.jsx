@@ -1,4 +1,5 @@
 import { DAYS_OPTIONS, EXPERIENCE_OPTIONS, PLACE_OPTIONS, SEX_OPTIONS } from '../../body.js'
+import ProfilePhoto from '../../components/ProfilePhoto.jsx'
 import Modal from '../../components/Modal.jsx'
 import {
   Choices, FormError, NumberField, SelectField, SubmitButton, TextField,
@@ -44,6 +45,9 @@ export default function EditProfileModal({ data, onClose, onSaved }) {
 
   return (
     <Modal title="Izmeni profil" onClose={onClose}>
+      <div style={{ marginBottom: 24 }}>
+        <ProfilePhoto help="Nije obavezno. Vide je treneri sa kojima sarađuješ ili kojima pošalješ zahtev, a ako imaš objavljen trenerski profil, i svi posetioci." />
+      </div>
       <form {...formProps} className={styles.form}>
         <div className={styles.grid}>
           <TextField label="Ime" name="first_name" autoComplete="given-name" maxLength={80} defaultValue={profile.first_name} error={errors.first_name} />

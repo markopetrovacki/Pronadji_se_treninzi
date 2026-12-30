@@ -44,7 +44,7 @@ from decimal import Decimal
 from sqlalchemy import delete, select
 
 from app.config import IS_PRODUCTION
-from app.database import SessionLocal
+from app.database import IS_LOCAL_DATABASE, SessionLocal
 from app.models import (
     Appointment,
     BodyMeasurement,
@@ -877,7 +877,7 @@ ACTIONS = {"": add, "ponovo": again, "obrisi": remove}
 
 
 def main() -> None:
-    if IS_PRODUCTION:
+    if IS_PRODUCTION or not IS_LOCAL_DATABASE:
         sys.exit("Ovo su test nalozi sa poznatom lozinkom i ne smeju na pravi sajt.")
     action = ACTIONS.get(" ".join(sys.argv[1:]))
     if action is None:

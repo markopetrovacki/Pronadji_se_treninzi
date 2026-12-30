@@ -218,3 +218,9 @@ class AdminUserOut(BaseModel):
 
 class WritingRight(BaseModel):
     can_write_posts: bool
+
+
+class CloseAccount(BaseModel):
+    """Razlog stiže korisniku na email."""
+
+    reason: text_field(1000)

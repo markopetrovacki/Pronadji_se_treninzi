@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth.jsx'
 import { useUnread } from '../unread.jsx'
 import { PAGES, SPORTS, totalUnread, userMenu } from '../navigation.js'
+import Avatar from './Avatar.jsx'
 import Badge from './Badge.jsx'
 import styles from './Header.module.css'
 import Icon from './Icon.jsx'
@@ -11,7 +12,6 @@ import SearchBox from './SearchBox.jsx'
 import { useDropdown } from './useDropdown.js'
 
 const fullName = (user) => `${user.first_name} ${user.last_name}`.trim()
-const initials = (user) => (user.first_name.slice(0, 1) + user.last_name.slice(0, 1)).toUpperCase()
 
 function SportsMenu() {
   const { open, setOpen, ref } = useDropdown()
@@ -74,7 +74,7 @@ function UserMenu({ user, onLogout }) {
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        <span className={styles.avatar} aria-hidden="true">{initials(user)}</span>
+        <Avatar name={fullName(user)} url={user.avatar_url} className={styles.avatar} />
         <span className={styles.name}>{fullName(user)}</span>
         <Badge count={totalUnread(unread)} />
         <span className={open ? styles.flipped : undefined}>
@@ -184,7 +184,7 @@ function MobileMenu({ focusSearch, onClose, onLogout }) {
       {user ? (
         <div className={styles.mobileUser}>
           <p className={styles.mobileWho}>
-            <span className={styles.avatar} aria-hidden="true">{initials(user)}</span>
+            <Avatar name={fullName(user)} url={user.avatar_url} className={styles.avatar} />
             <span>
               <strong>{fullName(user)}</strong>
               <small>{user.email}</small>
@@ -268,8 +268,8 @@ export default function Header() {
             <Icon name="lupa-telefon" size={22} />
           </button>
           {user ? (
-            <Link to="/moj-profil" className={styles.avatar} aria-label="Moj profil">
-              {initials(user)}
+            <Link to="/moj-profil" className={styles.profileLink} aria-label="Moj profil">
+              <Avatar name={fullName(user)} url={user.avatar_url} className={styles.avatar} />
             </Link>
           ) : (
             <Link

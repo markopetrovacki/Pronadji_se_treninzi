@@ -3,11 +3,11 @@
 from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 
-from app.dependencies import CurrentUser, DbSession
+from app.dependencies import CurrentUser, DbSession, Tasks
 from app.models import (
     Collaboration,
     Conversation,
@@ -215,7 +215,7 @@ def send_message(
     data: MessageIn,
     user: CurrentUser,
     db: DbSession,
-    tasks: BackgroundTasks,
+    tasks: Tasks,
 ) -> MessageOut:
     limits.require(db, "message", str(user.id), limit=60, minutes=10)
     chat = get_chat(db, user, conversation_id)

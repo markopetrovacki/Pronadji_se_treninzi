@@ -48,6 +48,7 @@ class UserOut(BaseModel):
     email: str
     first_name: str
     last_name: str
+    avatar_url: str | None
     is_trainer: bool
     is_admin: bool
     can_write_posts: bool

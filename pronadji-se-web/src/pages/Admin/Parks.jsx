@@ -1,6 +1,10 @@
 import { useState } from 'react'
-import { PARKS_PAGE_SIZE, decidePark, getAdminParks } from '../../adminApi.js'
+import { PARKS_PAGE_SIZE, decidePark, deleteParkImage, getAdminParks } from '../../adminApi.js'
+import ConfirmButton from '../../components/ConfirmButton.jsx'
+import { FormError } from '../../components/form/fields.jsx'
+import ImageButton from '../../components/ImageButton.jsx'
 import Stars from '../../components/Stars.jsx'
+import { addParkImage } from '../../parksApi.js'
 import { useLoad } from '../../useLoad.js'
 import { PARKS_PAGE, googleMapsUrl, placeOf, positionOf } from '../Parks/parks.js'
 import Loading from '../Profile/Loading.jsx'
@@ -10,6 +14,7 @@ import { Decision, Nothing, StatusTabs, useStatus } from './Moderation.jsx'
 import ParkModal from './ParkModal.jsx'
 import styles from './Admin.module.css'
 
+const MAX_PHOTOS = 5 // isto kao na backendu (app/routers/parks.py)
 const EMPTY = {
   pending: 'Nema novih predloga parkova.',
   approved: 'Još nema objavljenih parkova.',
@@ -49,6 +54,7 @@ export default function Parks() {
           {data.items.map((park) => (
             <li key={park.id} className={panel.card}>
               <Park park={park} />
+              <Photos park={park} onChanged={reload} />
               <Decision status={status} labels={{ approve: 'Objavi park', reject: status === 'approved' ? 'Skloni sa sajta' : 'Odbij' }} onDecide={async (approve) => { await decidePark(park.id, approve); await refresh() }}>
                 <button type="button" className="button button-outline" onClick={() => setEditing(park)}>Izmeni podatke</button>
               </Decision>
@@ -61,6 +67,29 @@ export default function Parks() {
         <ParkModal park={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onSaved={async () => { await refresh(); setEditing(null) }} />
       )}
     </Page>
+  )
+}
+
+/** Prva slika se vidi na stranici parkova. */
+function Photos({ park, onChanged }) {
+  const [error, setError] = useState('')
+  return (
+    <div className={styles.photos}>
+      {park.images.length > 0 && (
+        <ul>
+          {park.images.map((url) => (
+            <li key={url}>
+              <a href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt={`Slika parka ${park.name}`} loading="lazy" /></a>
+              <ConfirmButton question="Obrisati sliku?" onConfirm={async () => { await deleteParkImage(park.id, url); await onChanged() }}>Obriši</ConfirmButton>
+            </li>
+          ))}
+        </ul>
+      )}
+      {park.images.length < MAX_PHOTOS && (
+        <ImageButton className={panel.link} onError={setError} onImage={async (image) => { await addParkImage(park.id, image); await onChanged() }}>+ Dodaj sliku</ImageButton>
+      )}
+      <FormError>{error}</FormError>
+    </div>
   )
 }
 

@@ -14,8 +14,20 @@ if len(SECRET_KEY) < 32:
 # Na pravom sajtu (HTTPS) mora biti true, a na tvom računaru false
 COOKIE_SECURE = os.getenv("COOKIE_SECURE", "true").lower() == "true"
 
-# Adresa frontenda kome je dozvoljeno da poziva ovaj API
-FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
+# Vercel sam postavlja ove promenljive, pa po njima znamo da kod radi tamo i na kojoj je adresi
+ON_VERCEL = bool(os.getenv("VERCEL"))
+_vercel_domain = os.getenv("VERCEL_PROJECT_PRODUCTION_URL", "") if ON_VERCEL else ""
+
+# Adresa sajta. Na Vercel-u se uzima sama, a na tvom računaru je localhost.
+FRONTEND_URL = os.getenv("FRONTEND_URL", "").rstrip("/") or (
+    f"https://{_vercel_domain}" if _vercel_domain else "http://localhost:3000"
+)
+if ON_VERCEL and not FRONTEND_URL.startswith("https://"):
+    # Inače bi linkovi u emailovima vodili na localhost
+    raise RuntimeError("Na Vercel-u upiši FRONTEND_URL, na primer https://pronadji-se.vercel.app")
+
+# Na pravom sajtu backend je na istoj adresi kao i sajt, ispod /api. Bez /api radi i dalje.
+API_PREFIX = "/api"
 
 COOKIE_NAME = "access_token"
 LOGIN_DAYS = 7
@@ -30,8 +42,10 @@ MIN_AGE = 16
 GOOGLE_CLIENT_ID = os.environ["GOOGLE_CLIENT_ID"]
 GOOGLE_CLIENT_SECRET = os.environ["GOOGLE_CLIENT_SECRET"]
 # Mora biti potpuno ista adresa kao u Google konzoli
-GOOGLE_REDIRECT_URI = os.getenv(
-    "GOOGLE_REDIRECT_URI", "http://localhost:8000/auth/google/callback"
+GOOGLE_REDIRECT_URI = os.getenv("GOOGLE_REDIRECT_URI") or (
+    f"{FRONTEND_URL}{API_PREFIX}/auth/google/callback"
+    if ON_VERCEL
+    else "http://localhost:8000/auth/google/callback"
 )
 
 # COOKIE_SECURE=false koristi se samo na tvom računaru, pa po njemu znamo da li je ovo pravi sajt
@@ -50,5 +64,11 @@ if IS_PRODUCTION and not SMTP_HOST:
 # Na ovu adresu stižu obaveštenja o novim parkovima, utiscima i pitanjima
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "")
 
-# Zaglavlje u kome hosting šalje pravu IP adresu posetioca. Podešava se tek pri objavljivanju.
-CLIENT_IP_HEADER = os.getenv("CLIENT_IP_HEADER", "")
+# Zaglavlje u kome hosting šalje pravu IP adresu posetioca. Za Vercel je već podešeno.
+CLIENT_IP_HEADER = os.getenv("CLIENT_IP_HEADER") or ("x-real-ip" if ON_VERCEL else "")
+
+# Slike se čuvaju u Supabase Storage-u. Dok je ovo prazno, na tvom računaru idu u folder uploads.
+SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+# Tajni ključ (sb_secret_...). Zna ga samo backend i nikad ne ide u frontend.
+SUPABASE_SECRET_KEY = os.getenv("SUPABASE_SECRET_KEY", "").strip()
+STORAGE_BUCKET = os.getenv("STORAGE_BUCKET", "slike")

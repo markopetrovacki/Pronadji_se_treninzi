@@ -3,6 +3,8 @@ import { api } from './api.js'
 
 export const getProfile = () => api('/profile')
 export const updateProfile = (changes) => api('/profile', { method: 'PATCH', body: changes })
+export const saveAvatar = (image) => api('/profile/avatar', { method: 'PUT', body: image })
+export const deleteAvatar = () => api('/profile/avatar', { method: 'DELETE' })
 
 // ---------- MERENJA ----------
 

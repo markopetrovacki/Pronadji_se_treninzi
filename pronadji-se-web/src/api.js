@@ -22,17 +22,19 @@ function errorFields(detail) {
 
 /**
  * Poziv backenda, na primer: await api('/auth/login', { method: 'POST', body: { email, password } })
+ * body može da bude i slika (Blob).
  * Kolačić za prijavu browser šalje sam.
  */
 export async function api(path, { method = 'GET', body, signal } = {}) {
+  const file = body instanceof Blob
   let response
   try {
     response = await fetch(API_URL + path, {
       method,
       signal,
       credentials: 'include',
-      headers: body ? { 'Content-Type': 'application/json' } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
+      headers: body ? { 'Content-Type': file ? body.type : 'application/json' } : undefined,
+      body: file ? body : body ? JSON.stringify(body) : undefined,
     })
   } catch (error) {
     if (error.name === 'AbortError') throw error

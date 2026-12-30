@@ -25,6 +25,13 @@ export const findUsers = (search) => api(`/admin/users${query({ search, limit: 1
 export const getWriters = () => api('/admin/users?only_writers=true&limit=100')
 export const setWritingRight = (id, allowed) => patch(`/admin/users/${id}/writing-right`, { can_write_posts: allowed })
 
+// ---------- KORISNICI ----------
+
+export const getClosedUsers = () => api('/admin/users?only_closed=true&limit=100')
+/** Razlog stiže korisniku na email. */
+export const closeAccount = (id, reason) => post(`/admin/users/${id}/close`, { reason })
+export const reopenAccount = (id) => post(`/admin/users/${id}/reopen`)
+
 // ---------- ODOBRAVANJE ----------
 // status: pending | approved | rejected
 
@@ -39,6 +46,8 @@ export const getAdminParks = (status, offset = 0) =>
 export const decidePark = (id, approve) => post(`/admin/parks/${id}/decision`, { approve })
 /** Bez id pravi nov park, koji je odmah javan. */
 export const savePark = (id, data) => (id ? put(`/admin/parks/${id}`, data) : post('/admin/parks', data))
+
+export const deleteParkImage = (id, url) => remove(`/admin/parks/${id}/images${query({ url })}`)
 
 // ---------- PITANJA KORISNIKA ----------
 

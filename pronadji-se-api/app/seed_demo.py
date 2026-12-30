@@ -19,7 +19,7 @@ from fastapi import HTTPException
 from sqlalchemy import delete, func, or_, select, update
 
 from app.config import IS_PRODUCTION
-from app.database import SessionLocal
+from app.database import IS_LOCAL_DATABASE, SessionLocal
 from app.demo_content import add_parks, add_posts, remove_content
 from app.models import (
     Appointment,
@@ -390,7 +390,7 @@ ACTIONS = {
 
 
 def main() -> None:
-    if IS_PRODUCTION:
+    if IS_PRODUCTION or not IS_LOCAL_DATABASE:
         sys.exit("Ovo su izmišljeni podaci i ne smeju na pravi sajt.")
     name, *rest = sys.argv[1:] or [""]
     if name == "klijenti" and len(rest) == 1:

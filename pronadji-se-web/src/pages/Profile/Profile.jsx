@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { useAuth } from '../../auth.jsx'
+import Avatar from '../../components/Avatar.jsx'
 import Icon from '../../components/Icon.jsx'
 import { formatDate } from '../../format.js'
 import { useLoad } from '../../useLoad.js'
@@ -49,7 +50,7 @@ export default function Profile() {
   return (
     <>
       <title>Moj profil | Pronađi se</title>
-      <ProfileHeader data={data} trainer={user.is_trainer} onEdit={() => setModal('edit')} />
+      <ProfileHeader data={data} photo={user.avatar_url} trainer={user.is_trainer} onEdit={() => setModal('edit')} />
 
       {isNew(data) && (
         <ProfileSection title="Prvi koraci" text="Još malo i sve je spremno za trening." theme="mint">
@@ -131,13 +132,12 @@ function TrainingState({ error, onRetry }) {
   return <p role="alert" className={styles.state}>{error} <button type="button" onClick={onRetry}>Pokušaj ponovo</button></p>
 }
 
-function ProfileHeader({ data, trainer, onEdit }) {
+function ProfileHeader({ data, photo, trainer, onEdit }) {
   const { profile, collaboration, measurements } = data
-  const initials = (profile.first_name.slice(0, 1) + profile.last_name.slice(0, 1)).toUpperCase()
   return (
     <div className={styles.header}>
       <div className={`container ${styles.headerRow}`}>
-        <span className={styles.photo} aria-hidden="true">{initials}</span>
+        <Avatar name={`${profile.first_name} ${profile.last_name}`.trim()} url={photo} className={styles.photo} />
         <div className={styles.identity}>
           <p className={styles.kicker}>Moj profil</p>
           <h1>

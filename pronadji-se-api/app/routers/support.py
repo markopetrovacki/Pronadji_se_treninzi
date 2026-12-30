@@ -2,11 +2,11 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Query, Request, status
+from fastapi import APIRouter, Query, Request, status
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from app.dependencies import CurrentUser, DbSession, OptionalUser
+from app.dependencies import CurrentUser, DbSession, OptionalUser, Tasks
 from app.models import Conversation, ConversationKind, Feedback, Message, User
 from app.schemas.content import FeedbackIn, SupportMessageOut
 from app.schemas.messages import MessageIn
@@ -45,7 +45,7 @@ def own_support(db: Session, user: User) -> Conversation | None:
 
 @router.post("/feedback", status_code=status.HTTP_204_NO_CONTENT)
 def send_feedback(
-    data: FeedbackIn, user: OptionalUser, request: Request, db: DbSession, tasks: BackgroundTasks
+    data: FeedbackIn, user: OptionalUser, request: Request, db: DbSession, tasks: Tasks
 ) -> None:
     """Radi i bez prijave."""
     limits.require(db, "feedback-ip", limits.client_ip(request), limit=5, minutes=60)
@@ -71,7 +71,7 @@ def list_support(
 
 @router.post("/support/messages", status_code=status.HTTP_201_CREATED)
 def write_to_team(
-    data: MessageIn, user: CurrentUser, db: DbSession, tasks: BackgroundTasks
+    data: MessageIn, user: CurrentUser, db: DbSession, tasks: Tasks
 ) -> SupportMessageOut:
     """Prva poruka sama otvara razgovor."""
     limits.require(db, "message", str(user.id), limit=60, minutes=10)

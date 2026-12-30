@@ -25,6 +25,8 @@ npm run dev
 
 Spisak svih adresa backenda je na http://localhost:8000/docs.
 
+Kako se sajt objavljuje na internetu piše u `OBJAVLJIVANJE.md`.
+
 ## Kako radimo
 
 - `main` je uvek ispravna verzija. Svaka nova celina ide u svoju granu, na primer `prijava`,

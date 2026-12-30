@@ -1,10 +1,12 @@
 """Bezbednost naloga: potvrda emaila, lozinka, odjava svuda i brisanje naloga."""
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response, status
+from time import monotonic, sleep
+
+from fastapi import APIRouter, HTTPException, Request, Response, status
 from sqlalchemy import delete, func, select
 
-from app.config import COOKIE_NAME, COOKIE_SECURE
-from app.dependencies import CurrentUser, DbSession
+from app.config import COOKIE_NAME, COOKIE_SECURE, ON_VERCEL
+from app.dependencies import CurrentUser, DbSession, Tasks
 from app.models import SocialAccount, User
 from app.routers.auth import set_login_cookie
 from app.schemas.auth import (
@@ -28,6 +30,7 @@ from app.services.google import PROVIDER
 
 router = APIRouter(prefix="/auth", tags=["Bezbednost naloga"])
 
+FORGOT_SECONDS = 4
 INVALID_LINK = "Link nije ispravan ili je istekao. Zatraži novi."
 
 
@@ -39,7 +42,7 @@ def remove_login_cookie(response: Response) -> None:
 
 
 @router.post("/verify-email/send", status_code=status.HTTP_204_NO_CONTENT)
-def send_verification(user: CurrentUser, db: DbSession, tasks: BackgroundTasks) -> None:
+def send_verification(user: CurrentUser, db: DbSession, tasks: Tasks) -> None:
     if user.email_verified_at is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "Email je već potvrđen.")
     limits.require(db, "verify-send", str(user.id), limit=3, minutes=60)
@@ -62,19 +65,23 @@ def verify_email(data: TokenIn, db: DbSession) -> None:
 
 @router.post("/forgot-password", status_code=status.HTTP_204_NO_CONTENT)
 def forgot_password(
-    data: ForgotPasswordIn, request: Request, db: DbSession, tasks: BackgroundTasks
+    data: ForgotPasswordIn, request: Request, db: DbSession, tasks: Tasks
 ) -> None:
-    """Odgovor je uvek isti, da ne otkriva da li nalog postoji."""
+    """Odgovor je uvek isti i jednako traje, da ne otkriva da li nalog postoji."""
+    started = monotonic()
     limits.require(db, "forgot-ip", limits.client_ip(request), limit=20, minutes=60)
     allowed = limits.allow(db, "forgot-email", data.email, limit=3, minutes=60)
     user = db.scalar(select(User).where(User.email == data.email))
     if allowed and user is not None and user.is_active:
         tasks.add_task(emails.send_email, *emails.reset_email(user))
+    if ON_VERCEL:  # tu se email šalje pre odgovora
+        db.close()
+        sleep(max(0, FORGOT_SECONDS - (monotonic() - started)))
 
 
 @router.post("/reset-password", status_code=status.HTTP_204_NO_CONTENT)
 def reset_password(
-    data: ResetPasswordIn, response: Response, db: DbSession, tasks: BackgroundTasks
+    data: ResetPasswordIn, response: Response, db: DbSession, tasks: Tasks
 ) -> None:
     """Posle ovoga se korisnik prijavljuje novom lozinkom."""
     payload = read_token(RESET_PASSWORD, data.token)
@@ -100,7 +107,7 @@ def change_password(
     user: CurrentUser,
     response: Response,
     db: DbSession,
-    tasks: BackgroundTasks,
+    tasks: Tasks,
 ) -> None:
     """Odjavljuje sve druge uređaje, a ovaj ostaje prijavljen."""
     if user.password_hash is None:
@@ -156,7 +163,7 @@ def remove_account(
     user: CurrentUser,
     response: Response,
     db: DbSession,
-    tasks: BackgroundTasks,
+    tasks: Tasks,
 ) -> None:
     """Trajno briše nalog i sve lične podatke. Ne može da se vrati."""
     limits.require(db, "password-check", str(user.id), limit=8, minutes=15)

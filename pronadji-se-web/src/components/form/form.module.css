@@ -87,3 +87,7 @@
 
 .submit { min-height: 49px; padding: 11px 28px; border-radius: 24px; font-size: 17px; }
 .wide { width: 100%; }
+
+/* Izbor slike */
+.box .file { height: auto; padding: 10px 12px; font-size: 15px; }
+.file::file-selector-button { margin-right: 12px; padding: 6px 14px; border: 0; border-radius: 16px; background: var(--purple-soft); color: var(--purple); font: inherit; font-weight: 500; cursor: pointer; }
