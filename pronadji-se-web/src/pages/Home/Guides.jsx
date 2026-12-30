@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { getPosts } from '../../blogApi.js'
+import { BLOG_READY } from '../../navigation.js'
 import { SPORT_COLORS, coverOf } from '../../posts.js'
 import styles from './Guides.module.css'
 import Section from './Section.jsx'
@@ -12,7 +13,7 @@ const TABS = [
   { label: 'Početnici', filter: { tag: 'Početnici' } },
 ]
 
-// Primeri iz dizajna. Prikazuju se samo dok u bazi nema nijedne objavljene objave.
+// Primeri iz dizajna. Prikazuju se dok blog nije spreman i dok u bazi nema nijedne objavljene objave.
 const EXAMPLES = [
   { id: 'p1', tab: 'Kod kuće', slug: 'kod-kuce', image: 'moj-plan', title: 'Trening celog tela kod kuće, bez opreme', excerpt: 'Jednostavan plan od pet vežbi koji možeš da uradiš u dnevnoj sobi, za samo 30 minuta.' },
   { id: 'p2', tab: 'U teretani', slug: 'teretana', image: 'teretana', title: 'Prvi dolazak u teretanu: kako da počneš pametno', excerpt: 'Koje sprave prvo upoznati, koliko ponavljanja raditi i kako izbeći najčešće greške.' },
@@ -46,6 +47,10 @@ const postCard = (post) => ({
 function usePosts(tab) {
   const [cards, setCards] = useState(() => exampleCards('Sve'))
   useEffect(() => {
+    if (!BLOG_READY) {
+      setCards(exampleCards(tab.label))
+      return
+    }
     const controller = new AbortController()
     const options = { signal: controller.signal }
     const load = async () => {
@@ -69,8 +74,8 @@ export default function Guides() {
   return (
     <Section
       title="Smernice za treninge"
-      text="Kod kuće ili u teretani, jasno objašnjeno korak po korak."
-      link={{ to: '/blog', label: 'Pogledaj sve', phoneLabel: 'Pogledaj sve objave' }}
+      text={BLOG_READY ? 'Kod kuće ili u teretani, jasno objašnjeno korak po korak.' : 'Prve objave su u pripremi. Evo o čemu ćemo pisati.'}
+      link={BLOG_READY && { to: '/blog', label: 'Pogledaj sve', phoneLabel: 'Pogledaj sve objave' }}
     >
       <div className={styles.tabs} role="group" aria-label="Vrsta objava">
         {TABS.map((item) => (
@@ -96,7 +101,7 @@ export default function Guides() {
               <p className={styles.meta}>
                 <span className={styles.author}>{card.author}</span>
                 <span className={styles.label}>{card.label}</span>
-                {' · '}{card.minutes} min čitanja
+                {' · '}{BLOG_READY ? `${card.minutes} min čitanja` : 'uskoro'}
               </p>
               <h3>{card.title}</h3>
               <p className={styles.excerpt}>{card.excerpt}</p>

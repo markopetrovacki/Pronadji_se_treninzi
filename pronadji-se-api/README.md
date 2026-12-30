@@ -29,7 +29,8 @@ uvicorn app.main:app --reload     # http://localhost:8000/docs
 ```
 
 Dok je `SMTP_HOST` prazan, emailovi se ne šalju, nego se ispisuju u ovom terminalu. Odatle kopiraj
-link za potvrdu emaila ili novu lozinku.
+link za potvrdu emaila ili novu lozinku. Da bi stvarno stizali, popuni `SMTP_` podešavanja (uputstvo
+za Gmail je u `.env.example`), ponovo pokreni backend i probaj `python -m app.send_test_email tvoj@email.com`.
 
 ## Ostale komande
 
@@ -38,6 +39,7 @@ link za potvrdu emaila ili novu lozinku.
 | `alembic revision --autogenerate -m "opis"` | pravi migraciju posle izmene u `models.py` |
 | `alembic upgrade head` | primenjuje migracije |
 | `python -m app.make_admin tvoj@email.com` | daje nalogu pristup admin delu |
+| `python -m app.send_test_email tvoj@email.com` | proverava da li slanje emailova radi |
 | `python -m app.send_reminders` | podsetnici za merenje, na pravom sajtu jednom dnevno |
 
 ### Admin deo

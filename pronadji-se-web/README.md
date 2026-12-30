@@ -121,7 +121,15 @@ Sve je u `src/pages/Admin` i učitava se tek kada se otvori `/admin`. Pristup da
 Slike za objave: adresa sa interneta (`https://...`) ili slika iz `public/slike/objave`. Kada tamo dodaš
 novu sliku, upiši njeno ime i u listu `SITE_IMAGES` u `src/pages/Admin/postForm.js`.
 
+## O nama i pravne stranice
+
+`/o-nama` je u `src/pages/About`, a `/politika-privatnosti` i `/uslovi-koriscenja` u `src/pages/Legal`.
+Ime i adresa onoga ko vodi sajt i datum poslednje izmene upisuju se na dnu fajla `src/pages/Legal/LegalPage.jsx`.
+
 ## Blog i sportovi
+
+Dok je `BLOG_READY` u `src/navigation.js` na `false`, posetioci na blogu vide „Uskoro“, a administratori i
+autori pravi blog. Kad objave budu spremne, upiši `true`.
 
 | Adresa | Stranica | Folder |
 |---|---|---|

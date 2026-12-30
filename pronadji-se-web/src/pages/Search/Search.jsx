@@ -5,6 +5,7 @@ import { SearchField } from '../../components/filters.jsx'
 import PostCard, { PostGrid } from '../../components/PostCard.jsx'
 import { getParks } from '../../parksApi.js'
 import { searchExercises } from '../../planApi.js'
+import { BLOG_READY } from '../../navigation.js'
 import { query } from '../../request.js'
 import { matching, matchingPages, wordsOf } from '../../search.js'
 import { fullName, modesText } from '../../trainers.js'
@@ -21,7 +22,7 @@ const LIMIT = 6
 async function searchAll(text, user) {
   const words = wordsOf(text)
   const [posts, trainers, parks, exercises] = await Promise.all([
-    getPosts({ search: text, limit: LIMIT }),
+    BLOG_READY ? getPosts({ search: text, limit: LIMIT }) : { total: 0, items: [] },
     getTrainers({ search: text, sort: 'name', limit: LIMIT }),
     getParks(),
     user ? searchExercises({}) : [],
@@ -69,7 +70,7 @@ export default function Search() {
       {nothing && (
         <div className={styles.hint} role="status">
           <p>Nema rezultata za „{text}“. Proveri da li je reč dobro napisana, ili probaj sa kraćom.</p>
-          <Link to="/blog" className="button button-outline">Pogledaj sve objave</Link>
+          {BLOG_READY && <Link to="/blog" className="button button-outline">Pogledaj sve objave</Link>}
         </div>
       )}
       {text && data && (

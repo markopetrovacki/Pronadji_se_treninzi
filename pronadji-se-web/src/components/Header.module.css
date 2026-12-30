@@ -112,7 +112,7 @@
 
 .userPanel { top: calc(100% + 10px); right: 0; width: 230px; font-size: 15px; }
 .who { padding: 6px 12px 10px; border-bottom: 1px solid #ede7f7; overflow-wrap: anywhere; }
-.userPanel ul { padding: 4px 0; border-bottom: 1px solid #ede7f7; }
+.userPanel ul { padding: 6px 0; border-bottom: 1px solid #ede7f7; }
 .userPanel li a, .userPanel .logout {
   display: block;
   width: 100%;
@@ -189,7 +189,8 @@
 }
 .mobileUser { margin-top: 16px; padding: 10px 12px; border-radius: 14px; background: #ffffff14; }
 .mobileUser a, .mobileUser .logout { display: block; padding: 9px 0; color: #ffffffe6; font-size: 16px; }
-.mobileUser .logout { color: #ff8a8a; }
+.mobileUser ul { padding: 6px 0; border-top: 1px solid #ffffff2e; }
+.mobileUser .logout { width: 100%; padding-top: 15px; border-top: 1px solid #ffffff2e; color: #ff8a8a; text-align: left; }
 .mobileWho { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; }
 .mobileWho strong { display: block; font-size: 17px; font-weight: 500; }
 .mobileWho small { color: #ffffffa6; font-size: 12px; overflow-wrap: anywhere; }

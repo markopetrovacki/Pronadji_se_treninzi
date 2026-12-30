@@ -23,6 +23,9 @@ LOGIN_DAYS = 7
 # Verzija uslova korišćenja i politike privatnosti koju korisnik prihvata
 DOCUMENT_VERSION = "1.0"
 
+# Najmlađi kome je dozvoljen nalog. Isti broj je i na sajtu (src/pages/Profile/personalForm.js).
+MIN_AGE = 16
+
 # Google prijava (podaci iz Google Cloud konzole)
 GOOGLE_CLIENT_ID = os.environ["GOOGLE_CLIENT_ID"]
 GOOGLE_CLIENT_SECRET = os.environ["GOOGLE_CLIENT_SECRET"]

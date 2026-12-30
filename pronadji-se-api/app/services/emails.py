@@ -19,23 +19,32 @@ from app.security import RESET_PASSWORD, VERIFY_EMAIL, create_token
 logger = logging.getLogger("uvicorn.error")
 
 
+def deliver(to: str, subject: str, body: str) -> None:
+    """Šalje email. Ako slanje ne uspe, baca grešku."""
+    message = EmailMessage()
+    message["From"] = EMAIL_FROM
+    message["To"] = to
+    message["Subject"] = subject
+    message.set_content(body)
+    with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=15) as server:
+        server.starttls()
+        if SMTP_USER:
+            server.login(SMTP_USER, SMTP_PASSWORD)
+        server.send_message(message)
+
+
 def send_email(to: str, subject: str, body: str) -> None:
     """Greška u slanju se upisuje u log i ne ruši zahtev."""
+    if not SMTP_HOST:
+        line = "-" * 60
+        print(
+            f"\n{line}\nEMAIL NIJE POSLAT, jer je SMTP_HOST u .env fajlu prazan. Ovo bi stiglo:\n"
+            f"ZA: {to}\nNASLOV: {subject}\n\n{body}\n{line}\n",
+            flush=True,
+        )
+        return
     try:
-        if not SMTP_HOST:
-            line = "-" * 60
-            print(f"\n{line}\nEMAIL ZA: {to}\nNASLOV: {subject}\n\n{body}\n{line}\n", flush=True)
-            return
-        message = EmailMessage()
-        message["From"] = EMAIL_FROM
-        message["To"] = to
-        message["Subject"] = subject
-        message.set_content(body)
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=15) as server:
-            server.starttls()
-            if SMTP_USER:
-                server.login(SMTP_USER, SMTP_PASSWORD)
-            server.send_message(message)
+        deliver(to, subject, body)
     except Exception:
         logger.exception("Email „%s“ nije poslat", subject)
 

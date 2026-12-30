@@ -3,6 +3,8 @@
 .card form { display: flex; flex-direction: column; gap: 28px; }
 .card h2 { font-size: 18px; line-height: 27px; }
 
+
+.hint { margin-top: 4px; color: var(--muted); font-size: 15px; line-height: 22px; }
 .progress { margin-bottom: 28px; }
 .progress p { color: var(--purple); font-size: 15px; font-weight: 500; line-height: 22px; }
 .progress div { display: flex; gap: 8px; margin-top: 12px; }

@@ -7,6 +7,7 @@ import {
 } from '../../components/form/fields.jsx'
 import { useSubmit } from '../../components/form/useSubmit.js'
 import * as check from '../../components/form/validate.js'
+import { MIN_AGE, birthDateError, latestBirthDate } from '../Profile/personalForm.js'
 import GoogleButton from './GoogleButton.jsx'
 import { homeOf } from './GuestOnly.jsx'
 import styles from './Auth.module.css'
@@ -23,6 +24,7 @@ const yearsError = (value) => {
 const accountErrors = (data, trainer) => ({
   first_name: check.required(data.get('first_name'), 'Upiši ime.'),
   last_name: check.required(data.get('last_name'), 'Upiši prezime.'),
+  birth_date: birthDateError(data.get('birth_date'), true),
   email: check.email(data.get('email')),
   password: check.newPassword(data.get('password')),
   repeated: trainer ? undefined : check.repeatedPassword(data.get('repeated'), data.get('password')),
@@ -40,6 +42,7 @@ const trainerErrors = (data) => ({
 const accountFrom = (data) => ({
   first_name: data.get('first_name').trim(),
   last_name: data.get('last_name').trim(),
+  birth_date: data.get('birth_date'),
   email: data.get('email').trim(),
   password: data.get('password'),
 })
@@ -96,14 +99,14 @@ export default function Register() {
 
   return (
     <section className={styles.page}>
-      <title>{`${member ? 'Još samo malo' : 'Napravi nalog'} | Pronađi se`}</title>
+      <title>{`${member ? 'Postani trener' : 'Napravi nalog'} | Pronađi se`}</title>
       <div className={`container ${styles.register}`}>
         <div className={styles.panel}>
           <div>
-            <h1 className={styles.title}>{member ? 'Još samo malo' : 'Napravi nalog'}</h1>
+            <h1 className={styles.title}>{member ? 'Postani trener' : 'Napravi nalog'}</h1>
             <p className={styles.muted}>
               {member
-                ? 'Dodaj podatke o svom radu i otvaramo ti trenerski nalog.'
+                ? 'Ostaje ti isti nalog: plan, merenja i poruke se ne menjaju. Dodaj podatke o svom radu i otvaramo ti trenerski panel.'
                 : 'Izaberi kako ćeš koristiti Pronađi se.'}
             </p>
           </div>
@@ -132,7 +135,7 @@ export default function Register() {
               </nav>
               <GoogleButton acceptTerms next={trainer ? '/registracija/trener' : ''}>
                 <p className={styles.googleTerms}>
-                  Nastavkom preko Google-a prihvataš{' '}
+                  Nastavkom preko Google-a potvrđuješ da imaš najmanje {MIN_AGE} godina i prihvataš{' '}
                   <Link to="/uslovi-koriscenja" target="_blank">uslove korišćenja</Link> i{' '}
                   <Link to="/politika-privatnosti" target="_blank">politiku privatnosti</Link>.
                 </p>
@@ -212,7 +215,16 @@ function AccountFields({ trainer, errors }) {
           placeholder="Tvoje prezime"
           error={errors.last_name}
         />
-        <div className={trainer ? undefined : styles.wide}>
+        <TextField
+          label="Datum rođenja"
+          name="birth_date"
+          type="date"
+          autoComplete="bday"
+          max={latestBirthDate()}
+          help={`Potrebno je najmanje ${MIN_AGE} godina`}
+          error={errors.birth_date}
+        />
+        <div>
           <TextField
             label="Email adresa"
             name="email"

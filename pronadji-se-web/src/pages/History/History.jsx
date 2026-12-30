@@ -215,7 +215,7 @@ function Row({ measurement: m, older, rate, onOpen }) {
   const initials = (m.entered_by_name ?? '?').split(' ').map((word) => word[0]).slice(0, 2).join('')
   const role = [
     m.by_trainer ? 'Personalni trener' : 'Unosim ja',
-    m.source === 'scale' && 'vaga',
+    m.source === 'scale' && 'sastav tela',
     !older.length && 'početno merenje',
   ].filter(Boolean).join(' · ')
 

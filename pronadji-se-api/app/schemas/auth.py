@@ -1,12 +1,28 @@
 """Oblik podataka koje rute za prijavu primaju i vraćaju."""
 
+from datetime import date
 from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, EmailStr, Field, StringConstraints
 
+from app.config import MIN_AGE
+
 Email = Annotated[EmailStr, Field(max_length=254), AfterValidator(str.lower)]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
 Password = Annotated[str, Field(min_length=8, max_length=128)]
+
+
+def _valid_birth_date(value: date) -> date:
+    today = date.today()
+    if not date(1900, 1, 1) <= value <= today:
+        raise ValueError("Datum rođenja nije ispravan.")
+    age = today.year - value.year - ((today.month, today.day) < (value.month, value.day))
+    if age < MIN_AGE:
+        raise ValueError(f"Za nalog je potrebno da imaš najmanje {MIN_AGE} godina.")
+    return value
+
+
+BirthDate = Annotated[date, AfterValidator(_valid_birth_date)]
 
 
 class RegisterIn(BaseModel):
@@ -14,6 +30,7 @@ class RegisterIn(BaseModel):
     password: Password
     first_name: Name
     last_name: Name
+    birth_date: BirthDate
     # Moraju biti true, inače registracija ne prolazi
     accept_terms: Literal[True]
     accept_privacy: Literal[True]

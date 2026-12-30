@@ -1,4 +1,6 @@
 .search input { width: 320px; padding-left: 44px; background: #fff url('/ikone/lupa-siva.svg') no-repeat 18px center; }
+.soon { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 20px 24px; border-radius: 14px; background: var(--purple-soft); color: var(--muted); font-size: 17px; line-height: 25px; }
+.soon strong { padding: 3px 14px; border-radius: 20px; background: var(--purple); color: #fff; font-size: 14px; font-weight: 500; }
 .empty { padding: 32px 0; color: var(--muted); font-size: 17px; }
 .empty button { color: var(--purple); font-weight: 500; text-decoration: underline; }
 .all { display: flex; justify-content: center; margin-top: 36px; }

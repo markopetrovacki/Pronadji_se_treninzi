@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation, useMatch, useParams } from 'react
 import Footer from './components/Footer.jsx'
 import Header from './components/Header.jsx'
 import RequireUser from './components/RequireUser.jsx'
+import BlogGate from './pages/Blog/BlogGate.jsx'
 import ComingSoon from './pages/ComingSoon.jsx'
 import ConfirmEmail from './pages/Auth/ConfirmEmail.jsx'
 import ForgotPassword from './pages/Auth/ForgotPassword.jsx'
@@ -28,11 +29,14 @@ import { usePhone } from './usePhone.js'
 
 // Učitavaju se tek kada zatrebaju, da bi se ostatak sajta otvarao brže
 const Admin = lazy(() => import('./pages/Admin/Admin.jsx'))
+const About = lazy(() => import('./pages/About/About.jsx'))
 const Blog = lazy(() => import('./pages/Blog/Blog.jsx'))
 const EditWorkout = lazy(() => import('./pages/Workout/EditWorkout.jsx'))
 const Gym = lazy(() => import('./pages/Sports/Gym.jsx'))
 const HomeTraining = lazy(() => import('./pages/Sports/HomeTraining.jsx'))
 const Onboarding = lazy(() => import('./pages/Onboarding/Onboarding.jsx'))
+const Privacy = lazy(() => import('./pages/Legal/Privacy.jsx'))
+const Terms = lazy(() => import('./pages/Legal/Terms.jsx'))
 const Parks = lazy(() => import('./pages/Parks/Parks.jsx'))
 const PlanGuide = lazy(() => import('./pages/PlanGuide/PlanGuide.jsx'))
 const Post = lazy(() => import('./pages/Blog/Post.jsx'))
@@ -129,8 +133,8 @@ export default function App() {
             <Route path="/obavestenja" element={<RequireUser><Notifications /></RequireUser>} />
             <Route path="/podesavanja" element={<RequireUser><Settings /></RequireUser>} />
             <Route path="/nalog-obrisan" element={<AccountDeleted />} />
-            <Route path="/blog" element={<Blog />} />
-            <Route path="/blog/:slug" element={<Post />} />
+            <Route path="/blog" element={<BlogGate><Blog /></BlogGate>} />
+            <Route path="/blog/:slug" element={<BlogGate><Post /></BlogGate>} />
             <Route path="/sacuvane-objave" element={<RequireUser><SavedPosts /></RequireUser>} />
             <Route path="/pretraga" element={<Search />} />
             <Route path="/sportovi/teretana" element={<Gym />} />
@@ -138,6 +142,9 @@ export default function App() {
             <Route path="/sportovi/street-workout" element={<StreetWorkout />} />
             <Route path="/sportovi/street-workout/parkovi" element={<Parks />} />
             <Route path="/sportovi/trcanje" element={<Running />} />
+            <Route path="/o-nama" element={<About />} />
+            <Route path="/politika-privatnosti" element={<Privacy />} />
+            <Route path="/uslovi-koriscenja" element={<Terms />} />
             {/* Nove stranice dodajemo iznad ovog reda */}
             <Route path="*" element={<ComingSoon />} />
           </Routes>

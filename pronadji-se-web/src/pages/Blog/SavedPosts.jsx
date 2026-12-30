@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { getSavedPosts } from '../../blogApi.js'
 import PostCard, { PostGrid } from '../../components/PostCard.jsx'
 import UserNav from '../../components/UserNav.jsx'
+import { BLOG_READY } from '../../navigation.js'
 import { useLoad } from '../../useLoad.js'
 import Loading from '../Profile/Loading.jsx'
 import styles from './Blog.module.css'
@@ -24,8 +25,8 @@ export default function SavedPosts() {
         {data.length === 0 ? (
           <div className={styles.empty}>
             <h2>Još nemaš sačuvanih objava</h2>
-            <p>Kad naiđeš na tekst koji želiš da pročitaš kasnije, izaberi „Sačuvaj objavu“.</p>
-            <Link to="/blog" className="button button-coral">Otvori blog</Link>
+            <p>{BLOG_READY ? '' : 'Prve objave uskoro stižu. '}Kad naiđeš na tekst koji želiš da pročitaš kasnije, izaberi „Sačuvaj objavu“.</p>
+            {BLOG_READY && <Link to="/blog" className="button button-coral">Otvori blog</Link>}
           </div>
         ) : (
           <div className={styles.list}>

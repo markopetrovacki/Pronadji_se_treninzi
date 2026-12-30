@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { FIGURES, GOAL_OPTIONS } from '../../body.js'
+import { GOAL_OPTIONS, SEXES } from '../../body.js'
 import { ageFrom, formatDate, formatNumber } from '../../format.js'
 import { updateProfile } from '../../profileApi.js'
 import styles from './PersonalCard.module.css'
@@ -11,7 +11,7 @@ export default function PersonalCard({ data, onChanged }) {
     ['Datum rođenja', profile.birth_date && `${formatDate(profile.birth_date)} (${ageFrom(profile.birth_date)} god.)`],
     ['Grad', city],
     ['Visina', profile.height_cm && `${formatNumber(profile.height_cm)} cm`],
-    ['Figura', FIGURES[profile.figure]],
+    ['Pol', SEXES[profile.figure]],
     ['Email', profile.email],
     ['Telefon', profile.phone],
   ]

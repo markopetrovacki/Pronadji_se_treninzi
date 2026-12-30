@@ -50,6 +50,7 @@ def register(
             email=data.email,
             first_name=data.first_name,
             last_name=data.last_name,
+            birth_date=data.birth_date,
             password_hash=hash_password(data.password),
         )
         db.commit()

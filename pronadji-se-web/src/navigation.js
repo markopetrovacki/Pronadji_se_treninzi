@@ -17,17 +17,35 @@ export const SPORTS = [
 
 export const totalUnread = (unread) => Object.values(unread).reduce((all, number) => all + number, 0)
 
-/** Stavke korisničkog menija. Trenerski panel vide samo treneri, a admin deo administratori i autori objava. badge: broj nepročitanog */
-export const userLinks = (user, unread) => [
-  { to: '/moj-profil', label: 'Moj profil' },
-  { to: '/moj-plan/kalendar', label: 'Moj plan treninga' },
+/** Dok je false, posetioci na blogu vide „Uskoro“, a administratori i autori pravi blog. Kad objave budu spremne, upiši true. */
+export const BLOG_READY = false
+
+/** Stranice naloga: u korisničkom meniju i u traci na vrhu tih stranica. badge: broj nepročitanog */
+export const accountLinks = (unread) => [
   { to: '/poruke', label: 'Poruke', badge: unread.messages + unread.notifications },
   { to: '/moji-zahtevi', label: 'Moji zahtevi' },
   { to: '/sacuvane-objave', label: 'Sačuvane objave' },
-  ...(user.is_trainer ? [{ to: '/trener', label: 'Trenerski panel', badge: unread.trainer_messages + unread.trainer_notifications }] : []),
-  ...(user.is_admin ? [{ to: '/admin', label: 'Admin deo' }] : user.can_write_posts ? [{ to: '/admin/objave', label: 'Pisanje objava' }] : []),
   { to: '/podrska', label: 'Pitaj tim' },
   { to: '/podesavanja', label: 'Podešavanja' },
+]
+
+/** Korisnički meni po grupama, između kojih je linija. Trenerski panel vide samo treneri, a admin deo administratori i autori objava. */
+export const userMenu = (user, unread) => [
+  [
+    { to: '/moj-profil', label: 'Moj profil' },
+    { to: '/moj-plan/kalendar', label: 'Moj plan treninga' },
+  ],
+  accountLinks(unread),
+  [
+    ...(user.is_trainer ? [{ to: '/trener', label: 'Trenerski panel', badge: unread.trainer_messages + unread.trainer_notifications }] : []),
+    ...(user.is_admin ? [{ to: '/admin', label: 'Admin deo' }] : user.can_write_posts ? [{ to: '/admin/objave', label: 'Pisanje objava' }] : []),
+  ],
+].filter((group) => group.length)
+
+/** Linkovi na dnu footera */
+export const LEGAL = [
+  { to: '/politika-privatnosti', label: 'Politika privatnosti' },
+  { to: '/uslovi-koriscenja', label: 'Uslovi korišćenja' },
 ]
 
 /** Kontakt adresa sajta, prikazuje se u footeru */

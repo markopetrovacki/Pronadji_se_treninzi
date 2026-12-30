@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth.jsx'
 import { useUnread } from '../unread.jsx'
-import { PAGES, SPORTS, totalUnread, userLinks } from '../navigation.js'
+import { PAGES, SPORTS, totalUnread, userMenu } from '../navigation.js'
 import Badge from './Badge.jsx'
 import styles from './Header.module.css'
 import Icon from './Icon.jsx'
@@ -50,6 +50,19 @@ function SportsMenu() {
   )
 }
 
+/** Grupe linkova; liniju između njih crta CSS */
+function UserLinks({ user, unread }) {
+  return userMenu(user, unread).map((links) => (
+    <ul key={links[0].to}>
+      {links.map((link) => (
+        <li key={link.to}>
+          <Link to={link.to}>{link.label}<Badge count={link.badge} /></Link>
+        </li>
+      ))}
+    </ul>
+  ))
+}
+
 function UserMenu({ user, onLogout }) {
   const { unread } = useUnread()
   const { open, setOpen, ref } = useDropdown()
@@ -74,13 +87,7 @@ function UserMenu({ user, onLogout }) {
             <strong>{fullName(user)}</strong>
             <small>{user.email}</small>
           </p>
-          <ul>
-            {userLinks(user, unread).map((link) => (
-              <li key={link.to}>
-                <Link to={link.to}>{link.label}<Badge count={link.badge} /></Link>
-              </li>
-            ))}
-          </ul>
+          <UserLinks user={user} unread={unread} />
           <button type="button" className={styles.logout} onClick={onLogout}>
             Odjavi se
           </button>
@@ -183,13 +190,7 @@ function MobileMenu({ focusSearch, onClose, onLogout }) {
               <small>{user.email}</small>
             </span>
           </p>
-          <ul>
-            {userLinks(user, unread).map((link) => (
-              <li key={link.to}>
-                <Link to={link.to}>{link.label}<Badge count={link.badge} /></Link>
-              </li>
-            ))}
-          </ul>
+          <UserLinks user={user} unread={unread} />
           <button type="button" className={styles.logout} onClick={onLogout}>
             Odjavi se
           </button>

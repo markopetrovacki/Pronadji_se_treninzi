@@ -1,5 +1,7 @@
 """Pravljenje naloga, zajedničko za registraciju lozinkom i preko Google-a."""
 
+from datetime import date
+
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -13,6 +15,7 @@ def create_user(
     email: str,
     first_name: str,
     last_name: str,
+    birth_date: date | None = None,
     password_hash: str | None = None,
     email_verified: bool = False,
 ) -> User:
@@ -27,7 +30,7 @@ def create_user(
         last_name=last_name,
         email_verified_at=func.now() if email_verified else None,
         last_login_at=func.now(),
-        profile=Profile(),
+        profile=Profile(birth_date=birth_date),
     )
     db.add(user)
     db.flush()  # dobijamo ID korisnika, ali još ništa nije trajno

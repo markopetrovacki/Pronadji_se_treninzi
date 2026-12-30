@@ -1,11 +1,14 @@
 // Zajedničko za predloge u headeru i za stranicu Pretraga.
 import { getPosts } from './blogApi.js'
-import { SPORTS } from './navigation.js'
+import { BLOG_READY, SPORTS } from './navigation.js'
 import { PARKS_PAGE } from './pages/Parks/parks.js'
 import { getAllExercises } from './planApi.js'
 import { plain } from './text.js'
 
 const PAGES = [
+  { to: '/o-nama', title: 'O nama', text: 'Ko stoji iza sajta i zašto je nastao' },
+  { to: '/politika-privatnosti', title: 'Politika privatnosti', text: 'Koje podatke čuvamo i zašto' },
+  { to: '/uslovi-koriscenja', title: 'Uslovi korišćenja', text: 'Pravila za korišćenje sajta' },
   ...SPORTS.map((sport) => ({ to: sport.to, title: sport.label, text: sport.text })),
   { to: PARKS_PAGE, title: 'Parkovi u Srbiji', text: 'Mapa i ocene parkova za vežbanje' },
   { to: '/sportovi/trcanje#plan', title: 'Od kauča do 5 km', text: 'Plan trčanja za početnike, 8 nedelja' },
@@ -39,7 +42,7 @@ function loadExercises(user) {
 export async function suggest(text, user) {
   const words = wordsOf(text)
   const [posts, all] = await Promise.all([
-    getPosts({ search: text, title_only: true, limit: 5 }),
+    BLOG_READY ? getPosts({ search: text, title_only: true, limit: 5 }) : { items: [] },
     user ? loadExercises(user) : [],
   ])
   // Prvo ono što počinje onim što je ukucano

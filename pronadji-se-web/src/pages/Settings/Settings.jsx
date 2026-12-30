@@ -31,6 +31,7 @@ const SECTIONS = [
   ['moji-podaci', 'Moji podaci'],
   ['brisanje', 'Brisanje naloga'],
 ]
+const BECOME_TRAINER = ['postani-trener', 'Postani trener']
 
 export default function Settings() {
   const { user } = useAuth()
@@ -52,6 +53,8 @@ export default function Settings() {
   if (!data) return <Loading error={error} onRetry={reload} />
 
   const { security, profile, consent, collaboration, emails } = data
+  // Ko je već trener, ovaj deo ne vidi
+  const sections = user.is_trainer ? SECTIONS : SECTIONS.toSpliced(1, 0, BECOME_TRAINER)
   const close = () => setOpen(null)
   const done = async (text) => {
     await reload()
@@ -72,10 +75,11 @@ export default function Settings() {
 
           <div className={styles.columns}>
             <nav className={styles.menu} aria-label="Na ovoj strani">
-              {SECTIONS.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+              {sections.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
             </nav>
             <div className={styles.sections}>
               <Account user={user} security={security} profile={profile} onOpen={setOpen} />
+              {!user.is_trainer && <BecomeTrainer />}
               <Sharing collaboration={collaboration} onOpen={() => setOpen('share')} />
               <Consent consent={consent} onGrant={async () => { await grantBodyConsent(); await done('Saglasnost je sačuvana.') }} onWithdraw={() => setOpen('withdraw')} />
               <Emails settings={emails} verified={user.email_verified} trainer={user.is_trainer} />
@@ -172,6 +176,22 @@ function Account({ user, security, profile, onOpen }) {
         {user.is_trainer && <Row label="Trenerski profil" value="Opis, radno vreme, kontakt i diplome"><Link to="/trener/profil">Izmeni</Link></Row>}
         <Row label="Prijavljeni uređaji" value="Izgubljen telefon ili tuđ računar?"><button type="button" onClick={() => onOpen('logout')}>Odjavi sve uređaje</button></Row>
       </dl>
+    </section>
+  )
+}
+
+/** Od običnog naloga pravi trenerski. Podaci o radu upisuju se na sledećoj stranici. */
+function BecomeTrainer() {
+  return (
+    <section id="postani-trener" className={`${styles.card} ${styles.trainerCard}`}>
+      <h2>Postani trener</h2>
+      <p>Radiš kao personalni trener? Svoj nalog možeš da pretvoriš u trenerski, besplatno.</p>
+      <ul>
+        <li>Dobijaš trenerski panel: klijente, zahteve, termine i poruke</li>
+        <li>Tvoj lični profil, plan treninga i merenja ostaju isti</li>
+        <li>Na stranici Treneri si tek kada popuniš i objaviš trenerski profil</li>
+      </ul>
+      <Link to="/registracija/trener" className="button button-purple">Pretvori u trenerski nalog</Link>
     </section>
   )
 }

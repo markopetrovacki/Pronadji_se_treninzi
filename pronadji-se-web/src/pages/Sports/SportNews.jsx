@@ -4,6 +4,7 @@ import { getPosts } from '../../blogApi.js'
 import { SearchField } from '../../components/filters.jsx'
 import Icon from '../../components/Icon.jsx'
 import PostCard, { PostGrid } from '../../components/PostCard.jsx'
+import { BLOG_READY } from '../../navigation.js'
 import { SPORT_TAGS } from '../../posts.js'
 import { query } from '../../request.js'
 import { useLoad } from '../../useLoad.js'
@@ -11,8 +12,18 @@ import Block from './Block.jsx'
 import Chips from './Chips.jsx'
 import styles from './SportNews.module.css'
 
-/** Najnovije objave jednog sporta, sa temama i pretragom. */
+/** Novosti na stranici sporta. Dok blog nije spreman, samo najava. */
 export default function SportNews({ sport }) {
+  if (BLOG_READY) return <News sport={sport} />
+  return (
+    <Block id="novosti" title="Novosti i objave" text="Tekstovi, saveti i vesti za ovaj sport.">
+      <p className={styles.soon}><strong>Uskoro</strong>Prve objave su u pripremi.</p>
+    </Block>
+  )
+}
+
+/** Najnovije objave jednog sporta, sa temama i pretragom. */
+function News({ sport }) {
   const [tag, setTag] = useState('')
   const [search, setSearch] = useState('')
   const { data, error, reload } = useLoad(

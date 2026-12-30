@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import {
-  DAYS_OPTIONS, EXPERIENCE_OPTIONS, FIGURE_OPTIONS, GOAL_OPTIONS, PLACE_OPTIONS, bmiFrom,
+  DAYS_OPTIONS, EXPERIENCE_OPTIONS, GOAL_OPTIONS, PLACE_OPTIONS, SEX_OPTIONS, bmiFrom,
 } from '../../body.js'
 import {
   Choices, FormError, NumberField, SelectField, SubmitButton, TextField,
@@ -15,7 +15,7 @@ import Loading from '../Profile/Loading.jsx'
 import {
   hasValues, measurementErrors, measurementFrom, numberError, saveConsent, toInput,
 } from '../Profile/measurementForm.js'
-import { cityOptions, personalErrors, personalFrom } from '../Profile/personalForm.js'
+import { cityOptions, latestBirthDate, personalErrors, personalFrom } from '../Profile/personalForm.js'
 import { useProfile } from '../Profile/useProfile.js'
 import { markSkipped } from './firstEntry.js'
 import styles from './Onboarding.module.css'
@@ -75,7 +75,7 @@ function Title({ children, text }) {
 function Personal({ data, onNext, onLeave }) {
   const { profile, cities } = data
   const { formProps, errors, error, sending } = useSubmit(
-    (form) => collect(personalErrors(form)),
+    (form) => collect(personalErrors(form, { birthRequired: true })),
     async (form) => {
       await updateProfile(personalFrom(form))
       await onNext()
@@ -85,16 +85,16 @@ function Personal({ data, onNext, onLeave }) {
     <form {...formProps}>
       <Title text="Reci nam nešto o sebi, da plan prilagodimo tebi.">Zdravo, {profile.first_name}!</Title>
       <div className={styles.row}>
-        <TextField label="Datum rođenja" name="birth_date" type="date" autoComplete="bday" max={isoDate()} defaultValue={profile.birth_date ?? ''} error={errors.birth_date} />
+        <TextField label="Datum rođenja" name="birth_date" type="date" autoComplete="bday" max={latestBirthDate()} defaultValue={profile.birth_date ?? ''} error={errors.birth_date} />
         <SelectField label="Grad" name="city_id" placeholder="Izaberi grad" options={cityOptions(cities)} defaultValue={profile.city_id ?? ''} />
       </div>
       <Choices
         single
-        label="Figura na profilu"
+        label="Pol"
         name="figure"
-        options={FIGURE_OPTIONS}
+        options={SEX_OPTIONS}
         selected={profile.figure}
-        help="Koristimo je samo za vizuelni prikaz napretka."
+        help="Koristimo ga samo za izgled figure na tvom profilu."
       />
       <TextField
         label="Telefon (nije obavezno)"
@@ -163,7 +163,10 @@ function Body({ data, onBack, onNext, onSkip }) {
           </p>
         </div>
       )}
-      <h2>Ako imaš merenje sa vage (nije obavezno)</h2>
+      <div>
+        <h2>Sastav tela (nije obavezno)</h2>
+        <p className={styles.hint}>Ako znaš svoj procenat masti ili mišićnu masu, upiši ih. Ako ne znaš, ostavi prazno.</p>
+      </div>
       <div className={styles.row}>
         <NumberField label="Telesne masti" name="body_fat_pct" suffix="%" placeholder="npr. 28" defaultValue={toInput(existing?.body_fat_pct)} error={errors.body_fat_pct} />
         <NumberField label="Mišićna masa" name="muscle_mass_kg" suffix="kg" placeholder="npr. 48" defaultValue={toInput(existing?.muscle_mass_kg)} error={errors.muscle_mass_kg} />

@@ -12,12 +12,12 @@ export default function Section({ title, text, link, theme = 'white', children }
             <h2>{title}</h2>
             <p>{text}</p>
           </div>
-          <Link to={link.to} className={`button ${button} ${styles.link}`}>{link.label}</Link>
+          {link && <Link to={link.to} className={`button ${button} ${styles.link}`}>{link.label}</Link>}
         </div>
         {children}
-        <Link to={link.to} className={`button-phone ${link.filled ? 'filled' : ''} ${styles.phoneLink}`}>
+        {link && <Link to={link.to} className={`button-phone ${link.filled ? 'filled' : ''} ${styles.phoneLink}`}>
           {link.phoneLabel ?? link.label}
-        </Link>
+        </Link>}
       </div>
     </section>
   )

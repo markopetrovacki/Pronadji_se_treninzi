@@ -113,7 +113,7 @@ export default function MeasurementModal({ data, measurement, save = saveMeasure
         </div>
 
         <details className={styles.more} open={scaleOpen}>
-          <summary>Još podataka sa vage (nije obavezno)</summary>
+          <summary>Sastav tela (nije obavezno)</summary>
           <div className={styles.grid}>{SCALE.map(field)}</div>
         </details>
 

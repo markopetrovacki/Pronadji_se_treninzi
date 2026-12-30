@@ -7,13 +7,7 @@ from typing import Annotated
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
 from app.models import ConsentType, ExperienceLevel, FigureType, GoalType, TrainingPlace
-from app.schemas.auth import Name
-
-
-def _valid_birth_date(value: date) -> date:
-    if not date(1900, 1, 1) <= value <= date.today():
-        raise ValueError("Datum rođenja nije ispravan.")
-    return value
+from app.schemas.auth import BirthDate, Name
 
 
 Username = Annotated[
@@ -34,7 +28,7 @@ class ProfileUpdate(BaseModel):
     first_name: Name = None
     last_name: Name = None
     username: Username | None = None
-    birth_date: Annotated[date, AfterValidator(_valid_birth_date)] | None = None
+    birth_date: BirthDate | None = None
     city_id: int | None = None
     phone: Phone | None = None
     figure: FigureType | None = None

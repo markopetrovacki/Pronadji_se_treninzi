@@ -14,12 +14,12 @@ export const GOALS = {
 }
 export const EXPERIENCE = { beginner: 'Početnik', intermediate: 'Srednji', advanced: 'Napredni' }
 export const PLACES = { home: 'Kod kuće', gym: 'Teretana', outdoor: 'Napolju' }
-export const FIGURES = { male: 'Muška', female: 'Ženska' }
+export const SEXES = { male: 'Muški', female: 'Ženski' }
 
 export const GOAL_OPTIONS = toOptions(GOALS)
 export const EXPERIENCE_OPTIONS = toOptions(EXPERIENCE)
 export const PLACE_OPTIONS = toOptions(PLACES)
-export const FIGURE_OPTIONS = toOptions(FIGURES)
+export const SEX_OPTIONS = toOptions(SEXES)
 export const DAYS_OPTIONS = ['2', '3', '4', '5', '6'].map((value) => ({ value, label: value }))
 
 export const GIRTHS = [
