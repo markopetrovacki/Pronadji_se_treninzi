@@ -1,4 +1,5 @@
 // Stanje editora treninga: iz podataka backenda u tekst u poljima, i nazad.
+import { parseNumber } from '../../format.js'
 import { SET_FIELDS, fromText, short, toText } from '../../training.js'
 
 let lastKey = 0
@@ -54,7 +55,10 @@ export function formErrors(form) {
         const value = fromText(field, set[field.name])
         if (value === undefined || (position === 0 && value === null)) {
           errors[setErrorKey(row, index, field)] = true
-          errors.exercises = 'Proveri crvena polja: svaka serija mora da ima ispravnu vrednost.'
+          const number = parseNumber(set[field.name])
+          errors.exercises = field.whole && number && !Number.isInteger(number)
+            ? `${field.label} se upisuju kao ceo broj. Decimale mogu samo u težini, u polju „kg“.`
+            : 'Proveri crvena polja: svaka serija mora da ima ispravnu vrednost.'
         }
       })
     })

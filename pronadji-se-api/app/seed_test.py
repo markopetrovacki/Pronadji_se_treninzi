@@ -224,10 +224,10 @@ def add_measurements(db, user, days, weight, fat, muscle, waist, *, full=True, t
     """
     grant_consent(db, user.id, ConsentType.body_data)
     male = user.profile.figure == "male"
-    base = {"chest_cm": 104, "hips_cm": 102, "left_arm_cm": 36, "right_arm_cm": 36.5,
+    base = {"shoulders_cm": 122, "chest_cm": 104, "hips_cm": 102, "left_arm_cm": 36, "right_arm_cm": 36.5,
             "left_thigh_cm": 60, "right_thigh_cm": 60.5, "calf_cm": 39}  # fmt: skip
     if not male:
-        base = {"chest_cm": 93, "hips_cm": 101, "left_arm_cm": 29, "right_arm_cm": 29.3,
+        base = {"shoulders_cm": 104, "chest_cm": 93, "hips_cm": 101, "left_arm_cm": 29, "right_arm_cm": 29.3,
                 "left_thigh_cm": 58, "right_thigh_cm": 58.4, "calf_cm": 36.5}  # fmt: skip
     last = max(len(days) - 1, 1)
     for step, day in enumerate(days):
@@ -254,7 +254,7 @@ def add_measurements(db, user, days, weight, fat, muscle, waist, *, full=True, t
             row.waist_cm = value(waist)
             change = value((0, (weight[1] - weight[0]) * 0.3))
             for name, size in base.items():
-                limb = "arm" in name or "calf" in name
+                limb = "arm" in name or "calf" in name or "shoulders" in name
                 setattr(row, name, Decimal(str(size)) + (0 if limb else change))
         if trainer and step % 2 == 1:
             row.entered_by = trainer.id

@@ -1,6 +1,6 @@
-.page { min-height: 60vh; padding: 40px 0 48px; background: var(--page-soft); }
-.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 24px; }
-.head h1 { color: var(--purple); font-size: 36px; line-height: 53px; }
+.page { min-height: 60vh; padding: 24px 0 40px; background: var(--page-soft); }
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 16px; }
+.head h1 { color: var(--purple); font-size: 30px; line-height: 42px; }
 .head p { color: var(--muted); font-size: 16px; line-height: 24px; }
 /* U panelu trenera naslovi i pozadina su kao na ostalim stranicama panela */
 .trainer { background: #f5f5f5; }
@@ -18,7 +18,7 @@
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .filters button { min-height: 36px; padding: 0 14px; border-radius: 18px; background: var(--purple-soft); color: var(--purple); font-size: 14px; font-weight: 500; }
 .filters [aria-pressed='true'] { background: var(--ink); color: #fff; }
-.list ul { max-height: 600px; overflow-y: auto; }
+.list ul { max-height: clamp(540px, calc(100dvh - 270px), 880px); overflow-y: auto; }
 .list a { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; }
 .list a:hover { background: var(--page-soft); }
 .list a[aria-current] { background: var(--purple-soft); }

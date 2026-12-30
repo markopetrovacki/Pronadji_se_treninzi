@@ -3,7 +3,6 @@ import { Link, Navigate, useLocation } from 'react-router'
 import { useAuth } from '../../auth.jsx'
 import Icon from '../../components/Icon.jsx'
 import { formatDate } from '../../format.js'
-import { updateProfile } from '../../profileApi.js'
 import { useLoad } from '../../useLoad.js'
 import { isBlank, wasSkipped } from '../Onboarding/firstEntry.js'
 import BodyData from './BodyData.jsx'
@@ -24,7 +23,7 @@ import { useProfile } from './useProfile.js'
 import styles from './Profile.module.css'
 
 export default function Profile() {
-  const { refresh } = useAuth()
+  const { user, refresh } = useAuth()
   const { data, error, reload } = useProfile()
   const training = useLoad(loadTraining, 'treninzi')
   const [modal, setModal] = useState(null) // null | 'edit' | 'measure' | 'goal'
@@ -45,20 +44,12 @@ export default function Profile() {
     await reload()
     close()
   }
-  const changeFigure = async (figure) => {
-    try {
-      await updateProfile({ figure })
-      await reload()
-    } catch (problem) {
-      alert(problem.message)
-    }
-  }
   const last = data.measurements[0]
 
   return (
     <>
       <title>Moj profil | Pronađi se</title>
-      <ProfileHeader data={data} onEdit={() => setModal('edit')} />
+      <ProfileHeader data={data} trainer={user.is_trainer} onEdit={() => setModal('edit')} />
 
       {isNew(data) && (
         <ProfileSection title="Prvi koraci" text="Još malo i sve je spremno za trening." theme="mint">
@@ -69,17 +60,16 @@ export default function Profile() {
       <ProfileSection
         id="cilj"
         title="Lični podaci"
-        text="Osnovne informacije o tebi. Ovde ih menjaš kad god želiš."
+        text="Osnovne informacije o tebi. Menjaš ih dugmetom „Izmeni profil“ na vrhu stranice."
       >
         <div className={styles.row}>
           <FigureCard
             data={data}
-            onFigure={changeFigure}
             onMeasure={() => setModal('measure')}
             onGoal={() => setModal('goal')}
             onChanged={reload}
           />
-          <PersonalCard data={data} onEdit={() => setModal('edit')} onChanged={reload} />
+          <PersonalCard data={data} onChanged={reload} />
         </div>
       </ProfileSection>
 
@@ -141,7 +131,7 @@ function TrainingState({ error, onRetry }) {
   return <p role="alert" className={styles.state}>{error} <button type="button" onClick={onRetry}>Pokušaj ponovo</button></p>
 }
 
-function ProfileHeader({ data, onEdit }) {
+function ProfileHeader({ data, trainer, onEdit }) {
   const { profile, collaboration, measurements } = data
   const initials = (profile.first_name.slice(0, 1) + profile.last_name.slice(0, 1)).toUpperCase()
   return (
@@ -165,10 +155,22 @@ function ProfileHeader({ data, onEdit }) {
             <Icon name="olovka" />
             Izmeni profil
           </button>
+          <Link to="/moj-plan/kalendar" className={styles.historyButton}>
+            <Icon name="kalendar" size={18} />
+            Moj plan treninga
+            <Icon name="strelica-desno" />
+          </Link>
           {measurements.length > 0 && (
             <Link to="/moj-profil/istorija" className={styles.historyButton}>
               <Icon name="grafikon" />
               Moja istorija napretka
+              <Icon name="strelica-desno" />
+            </Link>
+          )}
+          {trainer && (
+            <Link to="/trener" className={styles.historyButton}>
+              <Icon name="klijenti" size={20} />
+              Trenerski panel
               <Icon name="strelica-desno" />
             </Link>
           )}

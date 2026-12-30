@@ -196,6 +196,8 @@ class WorkoutCard(BaseModel):
     status: WorkoutStatus
     sets_planned: int
     sets_done: int
+    # Dodao ga je trener, a ne sam korisnik
+    by_trainer: bool
 
 
 class WorkoutOut(WorkoutCard):

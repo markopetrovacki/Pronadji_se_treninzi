@@ -7,31 +7,11 @@ import Badge from './Badge.jsx'
 import styles from './Header.module.css'
 import Icon from './Icon.jsx'
 import Logo from './Logo.jsx'
+import SearchBox from './SearchBox.jsx'
 import { useDropdown } from './useDropdown.js'
 
 const fullName = (user) => `${user.first_name} ${user.last_name}`.trim()
 const initials = (user) => (user.first_name.slice(0, 1) + user.last_name.slice(0, 1)).toUpperCase()
-
-function Search({ inputRef }) {
-  const navigate = useNavigate()
-  const submit = (event) => {
-    event.preventDefault()
-    const text = new FormData(event.currentTarget).get('search').trim()
-    if (text) navigate(`/pretraga?q=${encodeURIComponent(text)}`)
-  }
-  return (
-    <form role="search" className={styles.search} onSubmit={submit}>
-      <Icon name="lupa" size={18} />
-      <input
-        ref={inputRef}
-        name="search"
-        type="search"
-        aria-label="Pretraga"
-        placeholder="Pretraži vežbe, planove i članke..."
-      />
-    </form>
-  )
-}
 
 function SportsMenu() {
   const { open, setOpen, ref } = useDropdown()
@@ -155,7 +135,7 @@ function MobileMenu({ focusSearch, onClose, onLogout }) {
           <Icon name="zatvori-meni" size={22} />
         </button>
       </div>
-      <Search inputRef={searchRef} />
+      <SearchBox inputRef={searchRef} />
       <nav aria-label="Glavni meni">
         <ul className={styles.mobileNav}>
           {links.map((page) => (
@@ -264,7 +244,7 @@ export default function Header() {
         </nav>
 
         <div className={styles.desktopSearch}>
-          <Search />
+          <SearchBox />
         </div>
 
         <div className={styles.user}>

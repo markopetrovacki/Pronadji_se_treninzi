@@ -77,8 +77,15 @@ def collaboration_ended(db: Session, collaboration: Collaboration, ended_by: Use
         _notify(db, collaboration.client_id, "saradnja_zavrsena", title, "/moj-plan/trener")
 
 
-def tell_client(db: Session, client_id: int, trainer: User, kind: str, text: str) -> None:
-    _notify(db, client_id, kind, f"{text}: {full_name(trainer)}", "/moj-plan/kalendar")
+def tell_client(
+    db: Session,
+    client_id: int,
+    trainer: User,
+    kind: str,
+    text: str,
+    link: str = "/moj-plan/kalendar",
+) -> None:
+    _notify(db, client_id, kind, f"{text}: {full_name(trainer)}", link)
 
 
 def tell_trainer(db: Session, client: User, kind: str, text: str) -> None:

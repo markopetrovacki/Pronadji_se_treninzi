@@ -7,6 +7,7 @@
 .done { --soft: var(--done-soft); --badge: var(--done); }
 .partial { --soft: var(--partial-soft); --badge: var(--partial); }
 .planned, .in_progress { --soft: var(--purple-soft); --badge: var(--purple); }
+.proposed { --soft: #fff4cc; --badge: #735400; }
 .missed { --soft: var(--missed-soft); --badge: var(--missed); }
 .title { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .title h4 { margin: 0; font-size: 20px; font-weight: 500; line-height: 30px; overflow-wrap: anywhere; }
@@ -19,6 +20,9 @@
 .actions :global(.button) { flex-grow: 1; padding: 10px 18px; font-size: 15px; }
 .open { background: var(--purple); color: #fff; }
 
+.workout > p { color: var(--muted); font-size: 14px; line-height: 21px; overflow-wrap: anywhere; }
+.workout > .error { color: var(--error); }
+
 .rest { padding: 18px; border-radius: 14px; background: #f4f4f5; }
 .rest h4 { margin: 0; font-size: 20px; font-weight: 500; line-height: 30px; }
 .rest p { color: var(--muted); font-size: 14px; line-height: 21px; }
@@ -26,7 +30,7 @@
 .nextTitle { margin-top: 6px; font-size: 18px; line-height: 27px; }
 .next { display: flex; flex-direction: column; gap: 10px; }
 .next li { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 14px; background: var(--purple-soft); }
-.next a { flex: 1; min-width: 0; }
+.next :is(a, div) { flex: 1; min-width: 0; }
 .next small { display: block; color: var(--purple); font-size: 11px; font-weight: 500; line-height: 16px; text-transform: uppercase; }
 .next strong { display: block; font-size: 17px; font-weight: 500; line-height: 25px; overflow-wrap: anywhere; }
 .next span { color: var(--muted); font-size: 13px; line-height: 19px; }

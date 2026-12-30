@@ -139,6 +139,7 @@ class PlanStatus(str, enum.Enum):
 
 
 class WorkoutStatus(str, enum.Enum):
+    proposed = "proposed"  # Trener predložio, a klijent još nije odobrio
     planned = "planned"
     in_progress = "in_progress"
     done = "done"
@@ -496,6 +497,8 @@ class Appointment(Base):
         Enum(AppointmentStatus, name="appointment_status"), server_default="pending"
     )
 
+    workout: Mapped["Workout | None"] = relationship()
+
 
 class TrainerReview(Base):
     __tablename__ = "trainer_reviews"
@@ -543,6 +546,7 @@ class BodyMeasurement(Base):
     bone_mineral_kg: Mapped[Decimal | None] = mapped_column(Numeric(4, 2))
     visceral_fat_level: Mapped[int | None] = mapped_column(SmallInteger)
     body_score: Mapped[int | None] = mapped_column(SmallInteger)
+    shoulders_cm: Mapped[Decimal | None] = mapped_column(Numeric(5, 1))
     chest_cm: Mapped[Decimal | None] = mapped_column(Numeric(5, 1))
     waist_cm: Mapped[Decimal | None] = mapped_column(Numeric(5, 1))
     hips_cm: Mapped[Decimal | None] = mapped_column(Numeric(5, 1))
@@ -608,6 +612,19 @@ class WorkoutTemplate(Base):
 
     exercises: Mapped[list["TemplateExercise"]] = relationship(
         order_by="TemplateExercise.position", cascade="all, delete-orphan", passive_deletes=True
+    )
+
+
+class HiddenTemplate(Base):
+    """Gotov trening sajta koji je korisnik obrisao iz svoje liste. Ostali ga i dalje vide."""
+
+    __tablename__ = "hidden_templates"
+
+    user_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    template_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("workout_templates.id", ondelete="CASCADE"), primary_key=True
     )
 
 
@@ -726,6 +743,10 @@ class Workout(Base):
     user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("users.id", ondelete="CASCADE"))
     plan_id: Mapped[int | None] = mapped_column(
         BigInteger, ForeignKey("plans.id", ondelete="SET NULL")
+    )
+    # Ko je dodao trening. Prazno = sam korisnik
+    created_by: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("users.id", ondelete="SET NULL")
     )
     # Iz kog šablona je kopiran
     template_id: Mapped[int | None] = mapped_column(

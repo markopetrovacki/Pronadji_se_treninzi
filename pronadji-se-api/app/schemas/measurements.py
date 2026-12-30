@@ -33,6 +33,7 @@ class MeasurementValues(BaseModel):
     bone_mineral_kg: BoneKg | None = None
     visceral_fat_level: int | None = Field(None, ge=0, le=60)
     body_score: int | None = Field(None, ge=0, le=100)
+    shoulders_cm: Cm | None = None
     chest_cm: Cm | None = None
     waist_cm: Cm | None = None
     hips_cm: Cm | None = None
@@ -69,6 +70,7 @@ class MeasurementOut(BaseModel):
     bone_mineral_kg: float | None
     visceral_fat_level: int | None
     body_score: int | None
+    shoulders_cm: float | None
     chest_cm: float | None
     waist_cm: float | None
     hips_cm: float | None

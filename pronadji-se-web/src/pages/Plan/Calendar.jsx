@@ -4,30 +4,37 @@ import {
   DAY_SHORT, addDays, addMonths, dayNumber, daysBetween, longDay, mondayOf, monthTitle,
   today, weekTitle, weekday,
 } from '../../dates.js'
-import { addWorkout, moveWorkout } from '../../planApi.js'
+import { ownPlan } from '../../planApi.js'
 import { STATUSES, TYPE_COLORS, describe, isDone } from '../../training.js'
 import DayPanel from './DayPanel.jsx'
 import { planFor } from './planFor.js'
 import styles from './Calendar.module.css'
 
 const VIEWS = [['week', 'nedelja', 'Nedelja'], ['month', 'mesec', 'Mesec']]
-const LEGEND = [['done', 'Završen'], ['planned', 'Planiran'], ['missed', 'Propušten'], ['rest', 'Odmor']]
+const LEGEND = [['done', 'Završen'], ['planned', 'Planiran'], ['proposed', 'Čeka odobrenje'], ['missed', 'Propušten'], ['rest', 'Odmor']]
 
 /** Jedan znak za ceo dan, za telefon gde nema mesta za nazive treninga. */
 function dayStatus(workouts) {
   if (!workouts.length) return 'rest'
   if (workouts.some((item) => item.status === 'missed')) return 'missed'
+  if (workouts.every((item) => item.status === 'proposed')) return 'proposed'
   if (workouts.every(isDone)) return workouts.every((item) => item.status === 'done') ? 'done' : 'partial'
   return 'planned'
 }
 
-/** Sedmični i mesečni prikaz. Na računaru trening može da se prevuče na drugi dan. */
+/**
+ * Sedmični i mesečni prikaz. Na računaru trening može da se prevuče na drugi dan.
+ * workouts: treninzi i termini bez treninga; appointments: svi termini, zbog podataka uz trening
+ * client: { calls, page, canMove, canEdit } kad trener gleda kalendar klijenta
+ */
 export default function Calendar({
-  view, day, range, workouts, upcoming, templates, plans, onShow, onAdd, onMove, onChanged,
+  view, day, range, workouts, appointments = [], upcoming, templates, plans, client, onShow, onAdd, onMove, onChanged,
 }) {
   const [dragged, setDragged] = useState(null) // { template } ili { workout }
   const [error, setError] = useState('')
   const now = today()
+  const calls = client?.calls ?? ownPlan
+  const canMove = client?.canMove ?? ((item) => !item.appointment && ['planned', 'missed'].includes(item.status))
   const days = daysBetween(...range)
   const byDay = Object.groupBy(workouts, (item) => item.scheduled_on)
   const shift = (direction) =>
@@ -42,9 +49,9 @@ export default function Calendar({
     setError('')
     try {
       if (template) {
-        await addWorkout({ template_id: template.id, scheduled_on: on, plan_id: planFor(plans, on) })
+        await calls.addWorkout({ template_id: template.id, scheduled_on: on, plan_id: planFor(plans, on) })
       } else {
-        await moveWorkout(workout.id, { scheduled_on: on, scheduled_time: workout.scheduled_time })
+        await calls.moveWorkout(workout.id, { scheduled_on: on, scheduled_time: workout.scheduled_time })
       }
       onShow({ dan: on })
       await onChanged()
@@ -121,18 +128,23 @@ export default function Calendar({
                 outside={view === 'month' && on.slice(0, 7) !== day.slice(0, 7)}
                 detailed={view === 'week'}
                 dragged={dragged}
+                canMove={canMove}
                 onDrag={setDragged}
                 onDrop={() => drop(on)}
                 onSelect={() => onShow({ dan: on })}
               />
             ))}
           </div>
-          {view === 'week' && <Progress workouts={workouts} current={mondayOf(day) === mondayOf(now)} />}
+          {view === 'week' && <Progress workouts={workouts.filter((item) => !item.appointment && item.status !== 'proposed')} current={mondayOf(day) === mondayOf(now)} />}
         </div>
         <DayPanel
           day={day}
           workouts={byDay[day] ?? []}
+          appointments={appointments}
           next={next}
+          client={client}
+          canMove={canMove}
+          onChanged={onChanged}
           onAdd={() => onAdd(day)}
           onMove={onMove}
         />
@@ -147,13 +159,13 @@ function Mark({ status }) {
       {status === 'done' && <Icon name="znak-zavrsen" />}
       {status === 'missed' && <Icon name="znak-propusten" />}
       {status === 'partial' && '◐'}
-      {status === 'planned' && '•'}
+      {(status === 'planned' || status === 'proposed') && '•'}
       {status === 'rest' && '–'}
     </span>
   )
 }
 
-function Day({ day, workouts, selected, now, outside, detailed, dragged, onDrag, onDrop, onSelect }) {
+function Day({ day, workouts, selected, now, outside, detailed, dragged, canMove, onDrag, onDrop, onSelect }) {
   const [over, setOver] = useState(false)
   // Trening se ne planira u prošlosti
   const canDrop = dragged && day >= now
@@ -181,7 +193,7 @@ function Day({ day, workouts, selected, now, outside, detailed, dragged, onDrag,
           <div
             key={item.id}
             className={`${styles.chip} ${styles[item.status]}`}
-            draggable={item.status === 'planned' || item.status === 'missed'}
+            draggable={canMove(item)}
             onDragStart={(event) => {
               event.dataTransfer.effectAllowed = 'move'
               event.dataTransfer.setData('text/plain', item.name)
@@ -191,8 +203,8 @@ function Day({ day, workouts, selected, now, outside, detailed, dragged, onDrag,
             onClick={onSelect}
           >
             <strong>{item.name}</strong>
-            {detailed && describe(item).slice(1).map((text) => <small key={text}>{text}</small>)}
-            {detailed && <small>{item.sets_done} / {item.sets_planned} serija</small>}
+            {detailed && describe(item).slice(item.type ? 1 : 0).map((text) => <small key={text}>{text}</small>)}
+            {detailed && !item.appointment && <small>{item.sets_done} / {item.sets_planned} serija</small>}
           </div>
         ))}
         {!workouts.length && !outside && <div className={`${styles.chip} ${styles.rest}`}><strong>Odmor</strong></div>}

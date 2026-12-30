@@ -26,6 +26,7 @@ Backend mora da radi na http://localhost:8000.
 - `src/appointments.js`: nazivi i pravila za termine
 - `src/trainers.js`: nazivi i pravila za trenere i saradnju
 - `src/training.js`: nazivi, boje i pravila za treninge i serije
+- `src/search.js`: predlozi u pretrazi i pretraga stranica i vežbi
 - `src/posts.js`: nazivi i boje kategorija bloga
 - `src/dates.js`: računanje sa danima, nedeljama i mesecima
 - `src/useLoad.js`: učitavanje podataka (`data`, `error`, `reload`)
@@ -44,14 +45,18 @@ Dok ga nema, dugme radi i prikazuje samo tekst.
 | Adresa | Stranica | Folder |
 |---|---|---|
 | `/moj-plan` | uputstvo: kako sajt funkcioniše, za goste i korisnike | `src/pages/PlanGuide` |
-| `/moj-plan/kalendar` | pregled, kalendar, evidencija, ciljevi, istorija i statistika, jedno ispod drugog | `src/pages/Plan` |
-| `/moj-plan/gotovi` | gotovi planovi | `src/pages/Plan` |
-| `/moj-plan/treninzi/:id` | šabloni, vežbe i zakazivanje | `src/pages/Training` |
+| `/moj-plan/kalendar` | pregled, kalendar, moji treninzi, evidencija, ciljevi, istorija i statistika, jedno ispod drugog | `src/pages/Plan` |
+| `/trener/treninzi` | treninzi trenera, koje šalje klijentima | `src/pages/TrainerPanel/PanelTrainings.jsx` |
+| `/trener/klijenti/:id/pregled` | klijentova stranica kako je vidi trener, prema dozvolama | `src/pages/TrainerPanel/ClientView.jsx` |
+| `/moj-plan/kalendar?sablon=12#treninzi` | moji treninzi: šabloni, vežbe i zakazivanje (`sablon=novi` za nov) | `src/pages/Training` |
 | `/moj-plan/trening/:id` | upis urađenog na telefonu; na računaru vodi na evidenciju u `/moj-plan/kalendar` | `src/pages/Workout` |
 
-Delovi stranice `/moj-plan/kalendar` imaju svoje adrese: `#pregled`, `#kalendar`, `#evidencija`, `#ciljevi`,
+Delovi stranice `/moj-plan/kalendar` imaju svoje adrese: `#pregled`, `#kalendar`, `#treninzi`, `#evidencija`, `#ciljevi`,
 `#istorija` i `#statistika`. Kalendar i evidencija dele izabrani dan iz adrese (`?dan=2026-12-28`), a `&trening=`
 kaže koji trening je otvoren kada ih u danu ima više. Vrste ciljeva su u `src/pages/Plan/goalTypes.js`.
+
+**Gotovi planovi** se trenutno nigde ne prikazuju. Stranica je sačuvana u `src/pages/Plan/SuggestedPlans.jsx`, gde
+piše i kako se vraća.
 
 **Video uputstva** su u `src/pages/PlanGuide/videos.js`. Svaki video je jedna stavka u listi: upiši YouTube
 link u `video` i trajanje u `duration`. Za novi video dodaj još jednu stavku, a strelice i tačkice se

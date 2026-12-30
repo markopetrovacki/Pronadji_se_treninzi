@@ -1,4 +1,4 @@
-// Primer nedeljnog rasporeda za odeljak „Napravi svoj plan treninga“. Pravi planovi su na /moj-plan/gotovi.
+// Primer nedeljnog rasporeda za odeljak „Napravi svoj plan treninga“.
 
 export const TYPES = { snaga: 'Snaga', trcanje: 'Trčanje', street: 'Street workout', kondicija: 'Kondicija', zdravlje: 'Pokretljivost', odmor: 'Odmor' }
 

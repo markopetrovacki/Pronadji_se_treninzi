@@ -3,10 +3,6 @@
 .head h3 { font-size: 28px; line-height: 41px; }
 .head p { margin-top: 4px; color: #ffffffb3; font-size: 14px; }
 
-.toggle { display: flex; gap: 6px; }
-.toggle button { padding: 5px 12px; border-radius: 20px; background: #4a4a4a; font-size: 12px; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; }
-.toggle button[aria-pressed='true'] { background: var(--coral); }
-
 .body { flex: 1; display: flex; align-items: center; gap: 28px; }
 .stage {
   flex: 1.9;
@@ -61,7 +57,6 @@
 @media (max-width: 767px) {
   .card { gap: 14px; padding: 18px 16px; border-radius: 18px; }
   .head h3 { font-size: 22px; line-height: 33px; }
-  .toggle button { padding: 8px 12px; }
   .body { flex-direction: column; align-items: stretch; gap: 14px; }
   .stage { align-items: flex-start; min-height: 0; padding: 0; background: none; }
   .person { flex: 1 1 40%; gap: 6px; }

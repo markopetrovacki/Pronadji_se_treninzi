@@ -76,6 +76,7 @@ def get_history(
     missed = and_(Workout.status == WorkoutStatus.planned, Workout.scheduled_on < today())
     where = [
         Workout.user_id == user_id,
+        Workout.status != WorkoutStatus.proposed,
         or_(Workout.status != WorkoutStatus.planned, missed),
     ]
     if first:
@@ -145,6 +146,7 @@ def get_stats(db: Session, user_id: int, weeks: int) -> WorkoutStats:
     rows = db.execute(
         select(Workout.scheduled_on, Workout.status, Workout.duration_min).where(
             Workout.user_id == user_id,
+            Workout.status != WorkoutStatus.proposed,
             Workout.scheduled_on.between(
                 min(first, heat_first), this_monday + timedelta(days=6)
             ),

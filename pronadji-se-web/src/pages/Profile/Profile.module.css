@@ -36,7 +36,7 @@
 @media (max-width: 1199px) {
   .row { flex-direction: column; }
   .headerRow { flex-wrap: wrap; }
-  .headerActions { flex-direction: row; width: 100%; }
+  .headerActions { flex-flow: row wrap; width: 100%; }
 }
 @media (max-width: 767px) {
   .header { padding: 24px 0; background: var(--purple); }
@@ -47,7 +47,7 @@
   .identity h1 { font-size: 28px; line-height: 36px; }
   .identity h1 small { display: block; margin: 0; font-size: 15px; line-height: 22px; }
   .identity ul { gap: 6px; }
-  .headerActions { flex-direction: column; }
+  .headerActions { flex-flow: column; }
   .editButton { background: #fff; color: var(--purple); }
   .editButton img { display: none; }
   .historyButton { background: #ffffff24; color: #fff; }

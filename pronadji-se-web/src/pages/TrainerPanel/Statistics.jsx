@@ -5,13 +5,13 @@ import { fullName } from '../../trainers.js'
 import { count } from '../../training.js'
 import styles from './Statistics.module.css'
 
-const WEEKS = 8
+const WEEKS = 4 // koliko nedelja pokazuju i broj i grafikon; toliko prethodnih služi za poređenje
 
 /** Održani termini, prosečan napredak i najaktivniji klijenti. */
 export default function Statistics({ clients, appointments, now }) {
   const monday = mondayOf(now)
-  const weeks = Array.from({ length: WEEKS }, (_, index) => {
-    const first = addDays(monday, (index - WEEKS + 1) * 7)
+  const all = Array.from({ length: 2 * WEEKS }, (_, index) => {
+    const first = addDays(monday, (index - 2 * WEEKS + 1) * 7)
     const last = addDays(first, 6)
     const number = appointments.filter((item) => {
       const day = dayOf(item.starts_at)
@@ -19,9 +19,10 @@ export default function Statistics({ clients, appointments, now }) {
     }).length
     return { first, last, number }
   })
-  const sum = (list) => list.reduce((all, week) => all + week.number, 0)
-  const recent = sum(weeks.slice(4))
-  const difference = recent - sum(weeks.slice(0, 4))
+  const sum = (list) => list.reduce((total, week) => total + week.number, 0)
+  const weeks = all.slice(WEEKS)
+  const recent = sum(weeks)
+  const difference = recent - sum(all.slice(0, WEEKS))
   const highest = Math.max(...weeks.map((week) => week.number), 1)
 
   const withGoal = clients.filter((client) => client.progress_pct !== null)
@@ -38,7 +39,7 @@ export default function Statistics({ clients, appointments, now }) {
         <div className={styles.cards}>
           <article>
             <h3>Održani termini</h3>
-            <p>Poslednje 4 nedelje</p>
+            <p>Poslednje 4 nedelje, sa tekućom</p>
             <div className={styles.total}>
               <strong>{recent}</strong>
               {difference !== 0 && (
@@ -74,7 +75,7 @@ export default function Statistics({ clients, appointments, now }) {
             <h3>Aktivnost klijenata</h3>
             <p>Završeni treninzi iz plana u poslednjih 30 dana</p>
             {active.length ? (
-              <Ranking items={active.map((client) => [client, client.workouts_30_days, client.workouts_30_days])} max={active[0].workouts_30_days} />
+              <Ranking items={active.map((client) => [client, client.workouts_30_days, client.workouts_30_days, `${client.workouts_30_days} od ${client.planned_30_days} zakazanih`])} max={active[0].workouts_30_days} />
             ) : <p className={styles.none}>U poslednjih 30 dana nema završenih treninga.</p>}
           </article>
         </div>
@@ -83,14 +84,15 @@ export default function Statistics({ clients, appointments, now }) {
   )
 }
 
+/** items: [klijent, vrednost, tekst, objašnjenje kad se mišem pređe preko trake] */
 function Ranking({ items, max }) {
   return (
     <ol className={styles.ranking}>
-      {items.map(([client, value, text]) => (
+      {items.map(([client, value, text, tip]) => (
         <li key={client.collaboration_id}>
           <Link to={`/trener/klijenti/${client.collaboration_id}`}>{fullName(client)}</Link>
           <strong>{text}</strong>
-          <span aria-hidden="true"><i style={{ width: `${(value / max) * 100}%` }} /></span>
+          <span className={styles.bar} data-tip={tip} role="img" aria-label={tip ?? text} tabIndex={tip ? 0 : undefined}><i style={{ width: `${(value / max) * 100}%` }} /></span>
         </li>
       ))}
     </ol>

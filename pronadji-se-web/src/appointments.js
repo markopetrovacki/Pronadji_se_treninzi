@@ -24,6 +24,22 @@ export const hoursText = (item) => `${timeOf(item.starts_at)} – ${timeOf(item.
 export const weekOf = (day) => daysBetween(mondayOf(day), addDays(mondayOf(day), 6))
 export const byDay = (items) => Object.groupBy(items, (item) => dayOf(item.starts_at))
 
+/**
+ * Termini bez treninga u istom obliku kao treninzi, da bi stajali u istom kalendaru.
+ * Termin uz koji ide trening već ima svoj trening u kalendaru. nameOf: naziv termina
+ */
+export const asWorkouts = (appointments, nameOf) => appointments
+  .filter((item) => item.workout_id === null && item.status !== 'cancelled')
+  .map((item) => ({
+    id: `termin-${item.id}`,
+    name: nameOf(item),
+    appointment: item,
+    status: { pending: 'proposed', confirmed: 'planned', done: 'done' }[item.status],
+    scheduled_on: dayOf(item.starts_at),
+    scheduled_time: timeOf(item.starts_at),
+    duration_min: minutesOf(item),
+  }))
+
 /** Prvi ceo sat od sada, za nov termin */
 export function nextHour() {
   const date = new Date()

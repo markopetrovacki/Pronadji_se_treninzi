@@ -1,7 +1,7 @@
 """Pravila za zahteve i saradnju."""
 
 from fastapi import HTTPException, status
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -17,6 +17,8 @@ from app.models import (
     TrainerProfile,
     User,
     WorkMode,
+    Workout,
+    WorkoutStatus,
 )
 from app.schemas.collaborations import RequestCreate
 from app.services import notifications
@@ -207,6 +209,13 @@ def end_collaboration(db: Session, collaboration: Collaboration, ended_by: User)
                 Appointment.status.in_([AppointmentStatus.pending, AppointmentStatus.confirmed]),
             )
             .values(status=AppointmentStatus.cancelled)
+        )
+        # Predlozi na koje klijent nije odgovorio nestaju, a prihvaćeni treninzi ostaju njegovi
+        db.execute(
+            delete(Workout).where(
+                Workout.user_id == collaboration.client_id,
+                Workout.status == WorkoutStatus.proposed,
+            )
         )
         notifications.collaboration_ended(db, collaboration, ended_by)
     db.commit()

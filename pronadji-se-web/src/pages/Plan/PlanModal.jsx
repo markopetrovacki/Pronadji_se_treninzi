@@ -32,7 +32,9 @@ export default function PlanModal({ plan, calls = ownPlan, onClose, onSaved }) {
   return (
     <Modal
       title={plan ? 'Izmeni plan' : 'Napravi plan'}
-      text={plan ? undefined : 'Prvo zadaj okvir, a zatim u kalendar dodaj treninge.'}
+      text={plan
+        ? 'Plan je okvir: naziv, cilj i period. Treninzi koje zakažeš u tom periodu pripadaju njemu.'
+        : 'Prvo zadaj okvir, a zatim u kalendar dodaj treninge.'}
       onClose={onClose}
     >
       <form {...formProps} className={modal.form}>

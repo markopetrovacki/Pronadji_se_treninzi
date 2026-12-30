@@ -9,6 +9,8 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models import (
+    Appointment,
+    AppointmentStatus,
     Plan,
     PlanChange,
     PlanStatus,
@@ -43,6 +45,9 @@ TIMEZONE = ZoneInfo("Europe/Belgrade")
 SET_FIELDS = ("reps", "weight_kg", "seconds", "distance_m")
 MAX_SETS = 20
 MAX_RANGE_DAYS = 200
+# Nije započet: sme da se menja i briše
+UNSTARTED = (WorkoutStatus.planned, WorkoutStatus.proposed)
+OPEN_APPOINTMENT = (AppointmentStatus.pending, AppointmentStatus.confirmed)
 
 
 @dataclass
@@ -70,7 +75,13 @@ def conflict(message: str) -> HTTPException:
 
 
 def log_change(
-    db: Session, access: PlanAccess, plan_id: int | None, action: str, details: dict, workout=None
+    db: Session,
+    access: PlanAccess,
+    plan_id: int | None,
+    action: str,
+    details: dict,
+    workout=None,
+    notify: bool = True,
 ) -> None:
     """Upisuje ko je i šta promenio. Treninzi van plana nemaju istoriju."""
     if plan_id is None:
@@ -84,6 +95,8 @@ def log_change(
             details=details,
         )
     )
+    if not notify:
+        return
     # Druga strana dobija obaveštenje da je plan promenjen
     if access.is_owner:
         notifications.tell_trainer(db, access.owner, "plan_izmenjen", "Izmena plana")
@@ -179,7 +192,7 @@ def _delete_upcoming(db: Session, plan: Plan) -> None:
     for workout in db.scalars(
         select(Workout).where(
             Workout.plan_id == plan.id,
-            Workout.status == WorkoutStatus.planned,
+            Workout.status.in_(UNSTARTED),
             Workout.scheduled_on >= today(),
         )
     ):
@@ -191,7 +204,7 @@ def delete_plan(db: Session, access: PlanAccess, plan_id: int) -> None:
     plan = get_plan(db, access, plan_id, lock=True)
     for workout in db.scalars(
         select(Workout).where(
-            Workout.plan_id == plan.id, Workout.status == WorkoutStatus.planned
+            Workout.plan_id == plan.id, Workout.status.in_(UNSTARTED)
         )
     ):
         db.delete(workout)
@@ -233,14 +246,46 @@ def get_workout(db: Session, access: PlanAccess, workout_id: int, lock: bool = F
     return workout
 
 
+def require_accepted(workout: Workout) -> None:
+    if workout.status == WorkoutStatus.proposed:
+        raise conflict("Trener je predložio ovaj trening. Prvo ga prihvati.")
+
+
+def open_appointment(db: Session, workout: Workout) -> Appointment | None:
+    """Zakazan termin sa trenerom kome trening pripada."""
+    return db.scalar(
+        select(Appointment).where(
+            Appointment.workout_id == workout.id, Appointment.status.in_(OPEN_APPOINTMENT)
+        )
+    )
+
+
+def active_plan_id(db: Session, user_id: int, day: date) -> int | None:
+    """Aktivan plan kome taj dan pripada."""
+    return db.scalar(
+        select(Plan.id).where(
+            Plan.user_id == user_id,
+            Plan.status == PlanStatus.active,
+            Plan.starts_on <= day,
+            or_(Plan.ends_on.is_(None), Plan.ends_on >= day),
+        )
+    )
+
+
 def get_editable_workout(db: Session, access: PlanAccess, workout_id: int) -> Workout:
     """Trening čiji sadržaj ili dan smeju da se menjaju."""
     workout = get_workout(db, access, workout_id, lock=True)
-    if not access.is_owner and workout.plan_id is None:
+    if (
+        not access.is_owner
+        and workout.plan_id is None
+        and workout.created_by != access.actor.id
+    ):
         raise HTTPException(
             status.HTTP_403_FORBIDDEN, "Ovo je klijentov trening van plana. Možeš samo da ga vidiš."
         )
-    if workout.status != WorkoutStatus.planned:
+    if access.is_owner:
+        require_accepted(workout)
+    if workout.status not in UNSTARTED:
         raise conflict("Trening je već započet ili urađen, pa plan ne može da se menja.")
     return workout
 
@@ -315,10 +360,11 @@ def _from_content(
 
 
 def create_workout(db: Session, access: PlanAccess, data: WorkoutCreate) -> Workout:
+    """Korisnikov trening odmah važi, a trenerov čeka da ga klijent odobri."""
+    if not access.is_owner and data.scheduled_on < today():
+        raise conflict("Trening ne može da se predloži za dan koji je prošao.")
     if data.plan_id is not None:
         _open_plan_for(db, access, data.plan_id, data.scheduled_on)
-    elif not access.is_owner:
-        raise conflict("Izaberi plan u koji dodaješ trening.")
 
     if data.template_id is not None:
         fields = from_template(db, access, data.template_id)
@@ -329,7 +375,8 @@ def create_workout(db: Session, access: PlanAccess, data: WorkoutCreate) -> Work
         plan_id=data.plan_id,
         scheduled_on=data.scheduled_on,
         scheduled_time=data.scheduled_time,
-        status=WorkoutStatus.planned,
+        created_by=access.actor.id,
+        status=WorkoutStatus.planned if access.is_owner else WorkoutStatus.proposed,
         **fields,
     )
     db.add(workout)
@@ -341,9 +388,54 @@ def create_workout(db: Session, access: PlanAccess, data: WorkoutCreate) -> Work
         "trening_dodat",
         {"name": workout.name, "scheduled_on": str(workout.scheduled_on)},
         workout,
+        notify=access.is_owner,
     )
+    if not access.is_owner:
+        notifications.tell_client(
+            db,
+            access.owner.id,
+            access.actor,
+            "predlog_treninga",
+            "Novi trening čeka tvoje odobrenje",
+            f"/moj-plan/kalendar?dan={workout.scheduled_on}#kalendar",
+        )
     db.commit()
     return workout
+
+
+def answer_proposal(db: Session, access: PlanAccess, workout_id: int, accept: bool) -> None:
+    """Klijent prihvata ili odbija trenerov trening. Isti odgovor važi i za termin uz trening."""
+    # Uvek istim redom: termin, pa trening (vidi app/services/appointments.py)
+    appointment = db.scalar(
+        select(Appointment)
+        .where(Appointment.workout_id == workout_id, Appointment.status.in_(OPEN_APPOINTMENT))
+        .with_for_update()
+    )
+    workout = get_workout(db, access, workout_id, lock=True)
+    if workout.status != WorkoutStatus.proposed:
+        raise conflict("Na ovaj trening je već odgovoreno.")
+    if accept and workout.scheduled_on < today():
+        raise conflict("Dan za ovaj trening je prošao.")
+    if appointment is not None:
+        appointment.status = (
+            AppointmentStatus.confirmed if accept else AppointmentStatus.cancelled
+        )
+    log_change(
+        db,
+        access,
+        workout.plan_id,
+        "trening_prihvacen" if accept else "trening_odbijen",
+        {"name": workout.name, "scheduled_on": str(workout.scheduled_on)},
+        workout if accept else None,
+        notify=False,
+    )
+    if accept:
+        workout.status = WorkoutStatus.planned
+        notifications.tell_trainer(db, access.owner, "trening_prihvacen", "Prihvaćen trening")
+    else:
+        db.delete(workout)
+        notifications.tell_trainer(db, access.owner, "trening_odbijen", "Odbijen trening")
+    db.commit()
 
 
 def _summary(workout: Workout) -> dict:
@@ -388,6 +480,8 @@ def replace_workout(
 
 def move_workout(db: Session, access: PlanAccess, workout_id: int, data: WorkoutMove) -> Workout:
     workout = get_editable_workout(db, access, workout_id)
+    if open_appointment(db, workout):
+        raise conflict("Trening je vezan za termin sa trenerom, pa se pomera zajedno sa terminom.")
     if workout.plan_id is not None:
         _open_plan_for(db, access, workout.plan_id, data.scheduled_on)
 
@@ -418,8 +512,11 @@ def delete_workout(db: Session, access: PlanAccess, workout_id: int) -> None:
     """Trener briše samo nezapočete treninge iz plana, a korisnik bilo koji svoj."""
     if access.is_owner:
         workout = get_workout(db, access, workout_id, lock=True)
+        require_accepted(workout)
     else:
         workout = get_editable_workout(db, access, workout_id)
+        if open_appointment(db, workout):
+            raise conflict("Trening je vezan za termin. Promeni ga ili otkaži u terminu.")
     log_change(
         db,
         access,
@@ -443,6 +540,7 @@ def _start(workout: Workout) -> None:
 
 def start_workout(db: Session, access: PlanAccess, workout_id: int) -> Workout:
     workout = get_workout(db, access, workout_id, lock=True)
+    require_accepted(workout)
     if workout.status != WorkoutStatus.planned:
         raise conflict("Trening je već započet.")
     _start(workout)
@@ -463,6 +561,7 @@ def save_set(
     found = [(e, s) for e in workout.exercises for s in e.sets if s.id == set_id]
     if not found:
         raise not_found("Serija ne postoji.")
+    require_accepted(workout)
     item, row = found[0]
     if data is not None:
         check_set(item.exercise, data.model_dump())
@@ -497,6 +596,7 @@ def add_set(
         raise not_found("Vežba ne postoji u ovom treningu.")
     if len(item.sets) >= MAX_SETS:
         raise conflict(f"Vežba može imati najviše {MAX_SETS} serija.")
+    require_accepted(workout)
     check_set(item.exercise, data.model_dump())
     if workout.status == WorkoutStatus.planned:
         _start(workout)
@@ -546,6 +646,7 @@ def finish_workout(
     workout = get_workout(db, access, workout_id, lock=True)
     if workout.status in (WorkoutStatus.done, WorkoutStatus.partial):
         raise conflict("Trening je već završen.")
+    require_accepted(workout)
     sets = [s for item in workout.exercises for s in item.sets]
     if data.as_planned:
         # Dodatna serija uvek ima upis, pa ovde ostaju samo planirane
@@ -573,11 +674,12 @@ def finish_workout(
 def _card_fields(workout: Workout) -> dict:
     sets = [s for item in workout.exercises for s in item.sets]
     missed = workout.status == WorkoutStatus.planned and workout.scheduled_on < today()
-    names = set(WorkoutCard.model_fields) - {"status", "sets_planned", "sets_done"}
+    names = set(WorkoutCard.model_fields) - {"status", "sets_planned", "sets_done", "by_trainer"}
     return {name: getattr(workout, name) for name in names} | {
         "status": WorkoutStatus.missed if missed else workout.status,
         "sets_planned": len(sets),
         "sets_done": sum(s.done_at is not None for s in sets),
+        "by_trainer": workout.created_by not in (None, workout.user_id),
     }
 
 
@@ -593,17 +695,28 @@ def to_workout_out(workout: Workout) -> WorkoutOut:
 
 
 def list_workouts(
-    db: Session, access: PlanAccess, first: date, last: date
+    db: Session, access: PlanAccess, first: date, last: date, proposed: bool = False
 ) -> list[WorkoutCard]:
-    """Treninzi od prvog do poslednjeg dana, za mesečni kalendar i pregled."""
+    """Treninzi od prvog do poslednjeg dana, za mesečni kalendar i pregled.
+
+    proposed: i predlozi trenera koji čekaju odgovor. Bez toga se nigde ne računaju kao plan.
+    """
     if not 0 <= (last - first).days <= MAX_RANGE_DAYS:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             f"Period mora imati od 1 do {MAX_RANGE_DAYS} dana.",
         )
+    shown = Workout.status != WorkoutStatus.proposed
+    if proposed:
+        # Predlog na koji niko nije odgovorio nestaje kad mu prođe dan
+        shown = or_(shown, Workout.scheduled_on >= today())
     workouts = db.scalars(
         select(Workout)
-        .where(Workout.user_id == access.owner.id, Workout.scheduled_on.between(first, last))
+        .where(
+            Workout.user_id == access.owner.id,
+            Workout.scheduled_on.between(first, last),
+            shown,
+        )
         .options(selectinload(Workout.exercises).selectinload(WorkoutExercise.sets))
         .order_by(Workout.scheduled_on, Workout.scheduled_time.nulls_last(), Workout.id)
     )

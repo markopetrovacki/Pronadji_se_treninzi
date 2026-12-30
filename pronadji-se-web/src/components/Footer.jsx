@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { PAGES, SOCIAL, SPORTS } from '../navigation.js'
+import { EMAIL, PAGES, SOCIAL, SPORTS } from '../navigation.js'
 import FeedbackForm from './FeedbackForm.jsx'
 import styles from './Footer.module.css'
 import Logo from './Logo.jsx'
@@ -53,8 +53,7 @@ export default function Footer() {
           <p>© {new Date().getFullYear()} PRONAĐI SE. Sva prava zadržana.</p>
           <ul>
             <li><Link to="/podrska">Pitaj tim</Link></li>
-            <li><Link to="/politika-privatnosti">Politika privatnosti</Link></li>
-            <li><Link to="/uslovi-koriscenja">Uslovi korišćenja</Link></li>
+            <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
           </ul>
         </div>
       </div>

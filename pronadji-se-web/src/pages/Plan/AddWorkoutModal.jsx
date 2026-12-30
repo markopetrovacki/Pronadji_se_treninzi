@@ -6,11 +6,13 @@ import Modal from '../../components/Modal.jsx'
 import { ownPlan } from '../../planApi.js'
 import { TYPE_COLORS, describe, exerciseCount } from '../../training.js'
 import modal from '../Profile/MeasurementModal.module.css'
+import { TRAINER_PAGE, trainingsPage } from '../Training/trainingsPage.js'
 import { planFor } from './planFor.js'
 import styles from './PlanForms.module.css'
 
 /** Dodaje jedan trening u kalendar, po izabranom šablonu. calls: čiji je plan */
 export default function AddWorkoutModal({ day, templates, plans, calls = ownPlan, onClose, onSaved }) {
+  const forClient = calls !== ownPlan
   const { formProps, errors, error, sending } = useSubmit(
     (form) => collect({
       scheduled_on: required(form.get('scheduled_on'), 'Izaberi dan.'),
@@ -29,7 +31,7 @@ export default function AddWorkoutModal({ day, templates, plans, calls = ownPlan
   )
 
   return (
-    <Modal title="Dodaj trening" text="Izaberi dan i trening. Sadržaj možeš da izmeniš i kasnije." onClose={onClose}>
+    <Modal title={forClient ? 'Predloži trening' : 'Dodaj trening'} text={forClient ? 'Izaberi dan i trening. Vidite ga oboje u kalendaru, a važi kad ga klijent prihvati.' : 'Izaberi dan i trening. Sadržaj možeš da izmeniš i kasnije.'} onClose={onClose}>
       <form {...formProps} className={modal.form}>
         <div className={modal.grid}>
           <TextField label="Dan" name="scheduled_on" type="date" defaultValue={day} error={errors.scheduled_on} />
@@ -48,11 +50,11 @@ export default function AddWorkoutModal({ day, templates, plans, calls = ownPlan
           ))}
           {errors.template_id && <p className={styles.error}>{errors.template_id}</p>}
         </fieldset>
-        <Link to="/moj-plan/treninzi/novi" className={styles.link}>+ Napravi nov trening</Link>
+        <Link to={trainingsPage('novi', undefined, forClient ? TRAINER_PAGE : undefined)} className={styles.link} onClick={onClose}>+ Napravi nov trening</Link>
         <FormError>{error}</FormError>
         <div className={modal.actions}>
           <button type="button" className={modal.cancel} onClick={onClose}>Otkaži</button>
-          <SubmitButton sending={sending} wide={false}>Dodaj u kalendar</SubmitButton>
+          <SubmitButton sending={sending} wide={false}>{forClient ? 'Pošalji klijentu' : 'Dodaj u kalendar'}</SubmitButton>
         </div>
       </form>
     </Modal>

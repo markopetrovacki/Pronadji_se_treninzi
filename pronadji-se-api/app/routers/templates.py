@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
 from app.dependencies import CurrentUser, DbSession
-from app.models import TemplateExercise, TemplateSet, User, WorkoutTemplate
+from app.models import HiddenTemplate, TemplateExercise, TemplateSet, User, WorkoutTemplate
 from app.schemas.exercises import (
     TemplateCard,
     TemplateExerciseOut,
@@ -94,9 +94,13 @@ def list_templates(user: CurrentUser, db: DbSession) -> list[TemplateCard]:
         .where(TemplateExercise.template_id == WorkoutTemplate.id)
         .scalar_subquery()
     )
+    hidden = select(HiddenTemplate.template_id).where(HiddenTemplate.user_id == user.id)
     rows = db.execute(
         select(WorkoutTemplate, exercise_count)
-        .where(or_(WorkoutTemplate.owner_id == user.id, WorkoutTemplate.owner_id.is_(None)))
+        .where(
+            or_(WorkoutTemplate.owner_id == user.id, WorkoutTemplate.owner_id.is_(None)),
+            WorkoutTemplate.id.not_in(hidden),
+        )
         .order_by(WorkoutTemplate.owner_id.is_(None), WorkoutTemplate.name, WorkoutTemplate.id)
     )
     return [
@@ -185,8 +189,15 @@ def copy_template(template_id: int, user: CurrentUser, db: DbSession) -> Templat
 
 @router.delete("/{template_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_template(template_id: int, user: CurrentUser, db: DbSession) -> None:
-    """Treninzi koji su već napravljeni iz ovog šablona ostaju."""
-    db.delete(get_template(db, user, template_id, own=True))
+    """Treninzi koji su već napravljeni iz ovog šablona ostaju.
+
+    Gotov trening sajta je zajednički, pa se sklanja samo iz liste ovog korisnika.
+    """
+    template = get_template(db, user, template_id, own=False)
+    if template.owner_id is None:
+        db.merge(HiddenTemplate(user_id=user.id, template_id=template.id))
+    else:
+        db.delete(template)
     try:
         db.commit()
     except IntegrityError:

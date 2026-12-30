@@ -36,7 +36,7 @@
   color: #ffffff99;
   font-size: 13px;
 }
-.bottom ul { display: flex; gap: 24px; color: #fff; font-size: 14px; }
+.bottom ul { display: flex; flex-wrap: wrap; gap: 8px 24px; color: #fff; font-size: 14px; }
 
 @media (max-width: 1199px) {
   .main { flex-wrap: wrap; }

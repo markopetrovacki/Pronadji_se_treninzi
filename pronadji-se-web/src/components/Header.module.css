@@ -68,30 +68,6 @@
 .sport:hover, .userPanel li a:hover, .userPanel .logout:hover { background: #f7f5fb; }
 .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; }
 
-.search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 40px;
-  padding: 0 16px;
-  border: 1px solid #ffffff38;
-  border-radius: 20px;
-  background: #ffffff1f;
-}
-.search:focus-within { border-color: #fff; }
-.search input {
-  flex: 1;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  outline: 0;
-  background: none;
-  color: #fff;
-  font-size: 14px;
-  appearance: none;
-}
-.search input::placeholder { color: #ffffffb8; opacity: 1; }
-.search input::-webkit-search-cancel-button { filter: invert(1); }
 .desktopSearch { width: 240px; }
 
 .user { display: flex; justify-content: flex-end; width: 200px; }
@@ -183,7 +159,7 @@
   height: 64px;
   margin-bottom: 8px;
 }
-.mobileMenu .search { margin-bottom: 16px; }
+.mobileMenu form { margin-bottom: 16px; }
 .mobileNav > li { border-bottom: 1px solid #ffffff1f; }
 .mobileNav > li > a, .mobileNav > li > button {
   display: flex;

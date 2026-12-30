@@ -1,5 +1,6 @@
 /**
- * Oblik figure prema BMI-ju i procentu masti. Ovo je ilustracija, a ne tačan prikaz tela.
+ * Oblik figure prema stvarnim obimima, a za obime koji nisu uneti prema BMI-ju i procentu masti.
+ * Ovo je ilustracija, a ne tačan prikaz tela.
  *
  * Crtež je širok 200 i visok 400 (teme je na 4, tabani na 394), a osa tela je x = 0.
  * Telo je simetrično: računa se samo desna polovina, pa se preslika.
@@ -20,10 +21,35 @@ const BODY = {
   },
 }
 
+// Obim u odnosu na visinu, za telo koje je nacrtano sa širinama iz `base`.
+// Ko ima ovakve obime, dobija baš te širine; 10 % veći obim znači 10 % širi taj deo tela.
+const USUAL = {
+  male: { shoulder: 0.64, chest: 0.535, waist: 0.445, hips: 0.53, arm: 0.175, thigh: 0.31, calf: 0.205 },
+  female: { shoulder: 0.6, chest: 0.53, waist: 0.425, hips: 0.57, arm: 0.165, thigh: 0.335, calf: 0.213 },
+}
+const GIRTH_FIELDS = {
+  shoulder: ['shoulders_cm'], chest: ['chest_cm'], waist: ['waist_cm'], hips: ['hips_cm'],
+  arm: ['left_arm_cm', 'right_arm_cm'], thigh: ['left_thigh_cm', 'right_thigh_cm'], calf: ['calf_cm'],
+}
+// Delovi koje korisnik ne meri prate najbliži deo koji je izmeren
+const FOLLOWS = { forearm: 'arm', knee: 'thigh', ankle: 'calf' }
+
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 
-/** Ne crtamo telo ispod zdravog BMI-ja, ma kakav cilj neko upisao. */
-export function measure({ figure, bmi = 22, fat = null }) {
+/**
+ * Obimi za crtanje: { waist: 0.48, ... } u odnosu na visinu, ili null ako nijedan nije unet.
+ * valueOf: vraća poslednju vrednost polja u cm, ili null. Leva i desna strana se uprosečavaju.
+ */
+export function girthsFrom(valueOf, height) {
+  const found = Object.entries(GIRTH_FIELDS).flatMap(([part, fields]) => {
+    const values = fields.map(valueOf).filter(Boolean)
+    return values.length ? [[part, values.reduce((sum, value) => sum + value, 0) / values.length / height]] : []
+  })
+  return found.length ? Object.fromEntries(found) : null
+}
+
+/** Procena iz BMI-ja i masti. Ne crtamo telo ispod zdravog BMI-ja, ma kakav cilj neko upisao. */
+function estimate({ figure, bmi = 22, fat = null }) {
   const { base, growth, fat: usual } = BODY[figure] ?? BODY.male
   const size = (clamp(bmi, 18.5, 40) - 22) / 10
   // Isti BMI sa manje masti znači više mišića: uži struk, šira ramena i jače ruke
@@ -37,6 +63,32 @@ export function measure({ figure, bmi = 22, fat = null }) {
   // 0 = mišići se ne vide, 1 = vide se jasno
   w.lean = clamp(0.55 - soft * 0.5 - Math.max(size, 0) * 0.45, 0, 1)
   w.belly = clamp(size * 0.75 + Math.max(soft, 0) * 0.35 - 0.2, 0, 1)
+  return w
+}
+
+/**
+ * Širine svih delova tela. Obimi koje je korisnik uneo imaju prednost nad procenom.
+ * girths: { sizes, bmi, fat }, obimi i stanje pri kome su izmereni. Za cilj i početak nema izmerenih
+ * obima, pa se sadašnji smanjuju ili povećavaju onoliko koliko se menja procena.
+ */
+export function measure({ figure, bmi, fat, girths }) {
+  const w = estimate({ figure, bmi, fat })
+  if (!girths) return w
+  const kind = BODY[figure] ? figure : 'male'
+  const { base } = BODY[kind]
+  const then = estimate({ figure, bmi: girths.bmi, fat: girths.fat })
+  const sizes = {}
+  for (const [part, size] of Object.entries(girths.sizes)) {
+    // Granice čuvaju crtež od greške u kucanju (npr. struk 880 cm) i od nezdravo mršavog tela
+    sizes[part] = clamp((size / USUAL[kind][part]) * (w[part] / then[part]), 0.75, 1.9)
+    w[part] = base[part] * sizes[part]
+  }
+  for (const [part, source] of Object.entries(FOLLOWS)) {
+    if (sizes[source]) w[part] = base[part] * (1 + (sizes[source] - 1) * 0.6)
+  }
+  if (sizes.waist) w.belly = clamp((sizes.waist - 1) * 2 - 0.2, 0, 1)
+  // Ruka mora da stane uz grudi
+  w.shoulder = Math.max(w.shoulder, w.chest + 5)
   return w
 }
 

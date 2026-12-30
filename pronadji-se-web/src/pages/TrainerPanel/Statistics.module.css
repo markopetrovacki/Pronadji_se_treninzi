@@ -9,10 +9,10 @@
 .total span { padding: 3px 12px; border-radius: 12px; background: var(--mint); color: #15703c; font-size: 13px; font-weight: 500; line-height: 20px; }
 .total .less { background: var(--partial-soft); color: var(--partial); }
 
-.bars { flex: 1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; min-height: 180px; margin-top: 16px; }
+.bars { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; min-height: 180px; margin-top: 16px; }
 .bars li { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; padding: 20px 0 24px; height: 100%; }
 .bars b { font-size: 13px; font-weight: 500; line-height: 20px; }
-.bars span { width: min(26px, 80%); min-height: 2px; border-radius: 4px 4px 0 0; background: var(--purple); }
+.bars span { width: min(48px, 70%); min-height: 2px; border-radius: 4px 4px 0 0; background: var(--purple); }
 .bars .current { background: var(--coral); }
 .bars small { position: absolute; bottom: 0; color: var(--field-muted); font-size: 11px; line-height: 18px; white-space: nowrap; }
 .cards .legend { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; }
@@ -23,7 +23,10 @@
 .ranking a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ranking a:hover { color: var(--purple); text-decoration: underline; }
 .ranking strong { font-weight: 500; }
-.ranking span { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: #e3dcf1; overflow: hidden; }
+/* Providna ivica širi mesto na koje može da se priđe mišem */
+.ranking .bar { position: relative; grid-column: 1 / -1; height: 20px; margin: -6px 0; border: solid #0000; border-width: 6px 0; border-radius: 10px; background: #e3dcf1 padding-box; }
+.bar[data-tip]::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; z-index: 1; padding: 5px 10px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 13px; line-height: 19px; white-space: nowrap; transform: translateX(-50%); visibility: hidden; pointer-events: none; }
+.bar[data-tip]:is(:hover, :focus)::after { visibility: visible; }
 .ranking i { display: block; height: 100%; border-radius: 4px; background: var(--purple); }
 .cards .none { margin: auto 0; padding: 32px 0; font-size: 15px; text-align: center; }
 

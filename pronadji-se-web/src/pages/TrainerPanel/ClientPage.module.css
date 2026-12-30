@@ -7,7 +7,7 @@
 .head p { font-size: 18px; line-height: 27px; }
 .head small { color: var(--field-muted); font-size: 15px; line-height: 24px; }
 .headActions { flex: none; display: flex; flex-wrap: wrap; gap: 12px; }
-.head button { gap: 8px; min-height: 46px; }
+.headActions :global(.button) { gap: 8px; min-height: 46px; }
 .avatar { flex: none; display: grid; place-items: center; width: 104px; height: 104px; border-radius: 50%; background: #e6def7; color: var(--purple); font-size: 36px; font-weight: 500; }
 
 .columns { display: grid; grid-template-columns: minmax(0, 1fr) 380px; align-items: start; gap: 24px; }
@@ -64,7 +64,7 @@
   .head h1 { font-size: 26px; line-height: 36px; }
   .head p { font-size: 16px; line-height: 24px; }
   .headActions { width: 100%; }
-  .head button { flex: 1; padding: 0 12px; min-height: 49px; font-size: 17px; }
+  .headActions :global(.button) { flex: 1 1 40%; padding: 0 12px; min-height: 49px; font-size: 17px; }
   /* Plan, cilj, termini i beleške idu pre merenja */
   .columns { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
   .columns > div, .columns aside { display: contents; }

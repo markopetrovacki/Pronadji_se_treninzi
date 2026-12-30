@@ -4,6 +4,7 @@ import { longDay } from '../../dates.js'
 import { clientPlan } from '../../planApi.js'
 import { getClient } from '../../trainerApi.js'
 import { fullName } from '../../trainers.js'
+import { isUnstarted } from '../../training.js'
 import { useLoad } from '../../useLoad.js'
 import Loading from '../Profile/Loading.jsx'
 import TrainingEditor from '../Training/TrainingEditor.jsx'
@@ -31,7 +32,7 @@ export default function ClientWorkout() {
 
   const { client, workout, form } = data
   const page = `/trener/klijenti/${id}`
-  const editable = ['planned', 'missed'].includes(workout.status) && workout.plan_id
+  const editable = isUnstarted(workout) && (workout.plan_id || workout.by_trainer)
   return (
     <div className={panel.page}>
       <title>Izmena treninga klijenta | Pronađi se</title>
@@ -47,7 +48,7 @@ export default function ClientWorkout() {
           <p className={training.info}>
             {editable
               ? `Menjaš samo ovaj trening. ${client.first_name} dobija obaveštenje da je plan izmenjen.`
-              : 'Ovaj trening je započet ili nije deo plana, pa možeš samo da ga pogledaš.'}
+              : 'Ovaj trening je započet ili ga je klijent dodao van plana, pa možeš samo da ga pogledaš.'}
           </p>
           <TrainingEditor
             initial={form}

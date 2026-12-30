@@ -101,6 +101,7 @@ function Page({ id, user }) {
               {contacts.length > 0 && (
                 <section id="kontakt" className={styles.card}>
                   <h2>Kontakt</h2>
+                  <p className={styles.muted}>Prvo se upoznajte: javi se treneru na mrežama ili emailom i pitaj ga šta te zanima. Kad se dogovorite, ovde zajedno pratite plan i treninge.</p>
                   <ul className={styles.contacts}>
                     {contacts.map((item) => (
                       <li key={item.label}>
@@ -211,7 +212,7 @@ function WhereAndWhen({ trainer }) {
   )
 }
 
-const contactsOf = (trainer) => [
+export const contactsOf = (trainer) => [
   trainer.contact_email && { sign: '@', label: 'Email', text: trainer.contact_email, href: `mailto:${trainer.contact_email}` },
   trainer.instagram && { sign: 'IG', label: 'Instagram', text: `@${trainer.instagram}`, href: `https://www.instagram.com/${trainer.instagram}`, external: true },
   // Drugačija adresa bi mogla da pokrene kod, pa se prikazuje samo https

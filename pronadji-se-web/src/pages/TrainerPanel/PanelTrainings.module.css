@@ -1,0 +1,5 @@
+.send { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--card-line); }
+.send h3 { font-size: 20px; line-height: 30px; }
+.send p { color: var(--muted); font-size: 15px; line-height: 22px; }
+.send :global(.button) { min-height: 46px; margin-top: 4px; }
+.send .done { color: #15703c; }

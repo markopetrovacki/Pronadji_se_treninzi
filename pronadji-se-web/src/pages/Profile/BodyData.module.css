@@ -1,4 +1,5 @@
 .basics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+@media (min-width: 1200px) { .basics.four { grid-template-columns: repeat(4, 1fr); } }
 .basics li { padding: 20px 22px; border-radius: 20px; background: #fff; }
 .basicLabel { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; }
 .basicLabel span { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--purple-soft); }

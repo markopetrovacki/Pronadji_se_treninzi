@@ -1,12 +1,11 @@
 .card { flex: none; display: flex; flex-direction: column; gap: 14px; width: 360px; padding: 26px; border-radius: 20px; background: var(--page-soft); }
 .head { display: flex; align-items: center; justify-content: space-between; }
 .head h3 { font-size: 20px; line-height: 30px; }
-.head button { padding: 5px 14px; border: 1px solid var(--coral); border-radius: 16px; background: #fff; color: #d93c3c; font-size: 13px; font-weight: 500; }
 
 .card dl > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #39393914; line-height: 24px; }
 .card dt { flex: none; color: var(--muted); font-size: 14px; }
 .card dd { min-width: 0; font-size: 15px; text-align: right; overflow-wrap: anywhere; }
-.card dd button { color: var(--purple); font-weight: 500; }
+.missing { color: var(--muted); }
 
 .goal { display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 13px; letter-spacing: 0.6px; text-transform: uppercase; }
 .goal select {

@@ -1,6 +1,6 @@
 .head { padding: 32px 0 20px; background: #fff; }
-.path { color: var(--gray); font-size: 14px; white-space: pre; }
-.path a:hover { color: var(--purple); }
+.up { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 20px 0 14px; border-radius: 20px; background: var(--purple-soft); color: var(--purple); font-size: 16px; font-weight: 500; line-height: 24px; }
+.up:hover { background: var(--purple-pale); }
 .back, .phone { display: none; }
 .row { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-top: 14px; }
 .row h1 { font-size: 52px; font-weight: 700; line-height: 77px; }
@@ -21,7 +21,8 @@
 }
 @media (max-width: 767px) {
   /* Na telefonu kartice klize levo-desno, a na unutrašnjim stranicama je umesto njih link nazad */
-  .path, .wide { display: none; }
+  .wide { display: none; }
+  .up { min-height: 44px; margin-bottom: 10px; }
   .phone { display: inline; }
   .tabs > div { width: max-content; margin: 0; padding: 10px 16px; }
   .tabs a.wide, .tabs.wide { display: none; }

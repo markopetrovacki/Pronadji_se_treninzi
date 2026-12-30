@@ -153,8 +153,7 @@ function Hero({ appointments, now }) {
         <h1>Zdravo, {user.first_name}!</h1>
         <p>Upravljaj svojim klijentima i terminima, i prati njihov napredak na jednom mestu.</p>
         <div className={styles.heroActions}>
-          <Link to="/trener/klijenti" className="button button-coral">Moji klijenti</Link>
-          <Link to="/trener/profil" className="button button-light"><Icon name="korisnik-beli" />Trenerski profil<Icon name="strelica-desno-bela" /></Link>
+          <Link to="/moj-profil" className="button button-light"><Icon name="korisnik-beli" />Moj profil<Icon name="strelica-desno-bela" /></Link>
         </div>
       </div>
       <div className={styles.todayCard}>

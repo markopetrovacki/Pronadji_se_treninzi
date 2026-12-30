@@ -38,6 +38,7 @@ function Menu() {
   const links = [
     { to: '/trener', label: 'Pregled', end: true },
     { to: '/trener/klijenti', label: 'Klijenti' },
+    { to: '/trener/treninzi', label: 'Treninzi' },
     { to: '/trener/zahtevi', label: 'Zahtevi', badge: summary.pending },
     { to: '/trener/poruke', label: 'Poruke', badge: unread.trainer_messages + unread.trainer_notifications },
     { to: '/trener/utisci', label: 'Utisci' },

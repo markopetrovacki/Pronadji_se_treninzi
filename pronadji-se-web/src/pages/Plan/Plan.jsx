@@ -1,10 +1,14 @@
 import { Suspense, lazy, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { addDays, firstOfMonth, isDay, lastOfMonth, mondayOf, planWeek, today, weekTitle } from '../../dates.js'
+import { asWorkouts } from '../../appointments.js'
 import { getPlans, getStats, getTemplates, getWorkouts } from '../../planApi.js'
+import { getMyAppointments } from '../../trainerApi.js'
 import { useLoad } from '../../useLoad.js'
 import { usePhone } from '../../usePhone.js'
 import Loading from '../Profile/Loading.jsx'
+import Schedule from '../Training/Schedule.jsx'
+import Trainings from '../Training/Trainings.jsx'
 import { useLogPage } from '../Workout/logPage.js'
 import AddWorkoutModal from './AddWorkoutModal.jsx'
 import Calendar from './Calendar.jsx'
@@ -33,7 +37,11 @@ function overviewRange(day) {
   return [first, [addDays(day, 14), lastOfMonth(day)].sort()[1]]
 }
 
-/** Moj plan treninga: pregled, kalendar, evidencija, ciljevi, istorija i statistika, jedno ispod drugog. */
+const termName = (item) => `Termin: ${item.other_name}`
+/** Termini sa trenerom, od prvog do poslednjeg dana */
+const appointmentsIn = (first, last) => getMyAppointments(`${first}T00:00`, `${addDays(last, 1)}T00:00`)
+
+/** Moj plan treninga: pregled, kalendar, moji treninzi, evidencija, ciljevi, istorija i statistika, jedno ispod drugog. */
 export default function Plan() {
   const phone = usePhone()
   const [params, setParams] = useSearchParams()
@@ -44,13 +52,21 @@ export default function Plan() {
   const day = isDay(params.get('dan')) ? params.get('dan') : now
 
   const base = useLoad(async () => {
-    const [plans, templates, recent, stats] = await Promise.all([
-      getPlans(), getTemplates(), getWorkouts(...overviewRange(now)), getStats(1),
+    const [plans, templates, recent, stats, soon] = await Promise.all([
+      getPlans(), getTemplates(), getWorkouts(...overviewRange(now)), getStats(1), appointmentsIn(now, addDays(now, 14)),
     ])
-    return { plans, templates, recent, streak: stats.streak }
+    // „Sledeće“: treninzi i termini zajedno, po vremenu
+    const upcoming = [...recent, ...asWorkouts(soon, termName)]
+      .toSorted((a, b) => `${a.scheduled_on}${a.scheduled_time ?? '99'}`.localeCompare(`${b.scheduled_on}${b.scheduled_time ?? '99'}`))
+    return { plans, templates, recent, upcoming, streak: stats.streak }
   }, now)
   const range = visibleRange(view, day)
-  const shown = useLoad(() => getWorkouts(...range), range.join())
+  const shown = useLoad(async () => {
+    const [workouts, appointments] = await Promise.all([
+      getWorkouts(...range, { proposed: true }), appointmentsIn(...range),
+    ])
+    return { workouts, appointments }
+  }, range.join())
 
   if (!base.data || !shown.data) {
     return (
@@ -61,7 +77,8 @@ export default function Plan() {
     )
   }
 
-  const { plans, templates, recent, streak } = base.data
+  const { plans, templates, recent, upcoming, streak } = base.data
+  const { workouts, appointments } = shown.data
   const plan = plans.find((item) => item.status === 'active')
   const reload = () => {
     setVersion((old) => old + 1)
@@ -71,20 +88,31 @@ export default function Plan() {
     await reload()
     setOpen(null)
   }
+  const template = params.get('sablon') // otvoren u delu Moji treninzi
   const show = (changes) => setParams(
-    { prikaz: view === 'week' ? 'nedelja' : 'mesec', dan: day, ...changes },
+    { prikaz: view === 'week' ? 'nedelja' : 'mesec', dan: day, ...(template && { sablon: template }), ...changes },
     { replace: true, preventScrollReset: true },
   )
-  const isNew = !plans.length && !recent.length && !shown.data.length
+  const isNew = !plans.length && !recent.length && !workouts.length && !appointments.length
   const error = base.error || shown.error
+  const trainings = (
+    <PlanSection id="treninzi" title="Moji treninzi" text="Napravi trening jednom, pa ga zakaži za sve dane koji ti odgovaraju.">
+      <Trainings
+        templates={templates}
+        after={(item, dirty) => <Schedule template={item} plans={plans} dirty={dirty} onAdded={reload} />}
+        onChanged={reload}
+      />
+    </PlanSection>
+  )
 
   return (
     <>
       <title>Moj plan treninga | Pronađi se</title>
       {isNew ? (
         <>
-          <TrainerAppointments />
-          <Start onTaken={reload} onCreate={() => setOpen({ name: 'plan' })} onAdd={() => setOpen({ name: 'add', day: now })} />
+          <TrainerAppointments version={version} onChanged={reload} />
+          <Start onCreate={() => setOpen({ name: 'plan' })} onAdd={() => setOpen({ name: 'add', day: now })} />
+          {trainings}
         </>
       ) : (
         <>
@@ -102,7 +130,7 @@ export default function Plan() {
             )}
           >
             <button type="button" className={styles.planPill} onClick={() => setOpen({ name: 'plan', plan })}>
-              {plan ? <><span className={styles.wide}>Plan: {plan.name} · {planWeek(plan)}</span><span className={styles.phoneOnly}>Izmeni plan</span></> : 'Napravi plan'}
+              {plan ? <><span className={styles.wide}>Plan: {plan.name} · {planWeek(plan)} · <u>Izmeni</u></span><span className={styles.phoneOnly}>Izmeni plan</span></> : 'Napravi plan'}
             </button>
             <TodayButton workouts={recent.filter((item) => item.scheduled_on === now)} />
             <button
@@ -115,7 +143,7 @@ export default function Plan() {
           </PlanHead>
           {error && <p className={`container ${styles.error}`} role="alert">{error}</p>}
           <PlanSection id="pregled" quiet title="Pregled" text={`Nedelja ${weekTitle(mondayOf(now))}`}>
-            <TrainerAppointments />
+            <TrainerAppointments version={version} onChanged={reload} />
             <Overview workouts={recent} streak={streak} />
           </PlanSection>
           <PlanSection id="kalendar" white quiet title="Kalendar treninga" text="Klikni na dan da vidiš detalje treninga.">
@@ -123,8 +151,9 @@ export default function Plan() {
               view={view}
               day={day}
               range={range}
-              workouts={shown.data}
-              upcoming={recent}
+              workouts={[...workouts, ...asWorkouts(appointments, termName)]}
+              appointments={appointments}
+              upcoming={upcoming}
               templates={templates}
               plans={plans}
               onShow={show}
@@ -133,6 +162,7 @@ export default function Plan() {
               onChanged={reload}
             />
           </PlanSection>
+          {trainings}
           {/* Na telefonu se evidencija otvara preko celog ekrana, iz kalendara */}
           {!phone && (
             <PlanSection id="evidencija" title="Evidencija treninga" text="Izaberi dan u nedelji, pogledaj planirani trening i upiši svaku seriju posebno.">
@@ -151,7 +181,6 @@ export default function Plan() {
           <Goals id="ciljevi" version={version} />
           <TrainingHistory id="istorija" version={version} />
           <TrainingStats id="statistika" version={version} />
-          <More count={templates.filter((item) => !item.is_official).length} />
         </>
       )}
 
@@ -177,25 +206,5 @@ function TodayButton({ workouts }) {
     <Link to={logPage(next)} className={`button button-outline ${styles.wide}`}>
       {next.status === 'planned' ? 'Započni trening' : 'Nastavi trening'}
     </Link>
-  )
-}
-
-/** Samo na telefonu, gde nema kartica na vrhu. */
-function More({ count }) {
-  const links = [
-    { to: '/moj-plan/treninzi', label: 'Moji treninzi', note: count ? `sačuvano: ${count}` : 'napravi prvi' },
-    { to: '/moj-plan/gotovi', label: 'Gotovi planovi' },
-  ]
-  return (
-    <div className={`container ${styles.more}`}>
-      <h2>Više</h2>
-      <ul>
-        {links.map((link) => (
-          <li key={link.to}>
-            <Link to={link.to}>{link.label}<span>{link.note}</span></Link>
-          </li>
-        ))}
-      </ul>
-    </div>
   )
 }

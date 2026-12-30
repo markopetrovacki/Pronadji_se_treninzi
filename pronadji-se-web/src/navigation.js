@@ -30,6 +30,9 @@ export const userLinks = (user, unread) => [
   { to: '/podesavanja', label: 'Podešavanja' },
 ]
 
+/** Kontakt adresa sajta, prikazuje se u footeru */
+export const EMAIL = 'pronadji.se.treninzi@gmail.com'
+
 // Upiši adrese kada napraviš profile. Dok su prazne, oznaka se vidi, ali nije link.
 export const SOCIAL = [
   { short: 'FB', name: 'Facebook', url: '' },

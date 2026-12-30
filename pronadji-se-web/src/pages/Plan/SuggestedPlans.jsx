@@ -10,7 +10,10 @@ import SuggestedPlan from './SuggestedPlan.jsx'
 import { sortByFit } from './suggest.js'
 import styles from './SuggestedPlans.module.css'
 
-/** Gotovi planovi sajta. Najbolji za korisnika su prvi. */
+/**
+ * Gotovi planovi sajta. Najbolji za korisnika su prvi.
+ * Trenutno se ne prikazuju: kad planovi budu spremni, vrati rutu /moj-plan/gotovi u App.jsx i karticu u PlanHead.jsx.
+ */
 export default function SuggestedPlans() {
   const [place, setPlace] = useState('')
   const [experience, setExperience] = useState('')
@@ -61,7 +64,7 @@ export default function SuggestedPlans() {
             <div className={styles.nothing}>
               <h2>{data.plans.length ? 'Nema plana za izabrani filter' : 'Gotovi planovi uskoro stižu'}</h2>
               <p>Do tada napravi svoj trening i zakaži ga za dane koji ti odgovaraju.</p>
-              <Link to="/moj-plan/treninzi/novi" className="button button-coral">Napravi trening</Link>
+              <Link to="/moj-plan/kalendar?sablon=novi#treninzi" className="button button-coral">Napravi trening</Link>
             </div>
           )}
         </div>

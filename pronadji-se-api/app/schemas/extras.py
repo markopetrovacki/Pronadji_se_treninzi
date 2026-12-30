@@ -86,6 +86,8 @@ class AppointmentIn(BaseModel):
     ends_at: AwareDatetime
     location: text_field(160) | None = None
     focus: text_field(200) | None = None
+    # Trening uz termin: ili nov iz šablona (template_id), ili trening koji je već u kalendaru
+    template_id: int | None = None
     workout_id: int | None = None
 
     @model_validator(mode="after")
@@ -93,6 +95,8 @@ class AppointmentIn(BaseModel):
         minutes = (self.ends_at - self.starts_at).total_seconds() / 60
         if not 10 <= minutes <= 8 * 60:
             raise ValueError("Termin može da traje od 10 minuta do 8 sati.")
+        if self.template_id is not None and self.workout_id is not None:
+            raise ValueError("Pošalji ili template_id ili workout_id.")
         return self
 
 
@@ -105,6 +109,7 @@ class AppointmentOut(BaseModel):
     location: str | None
     focus: str | None
     workout_id: int | None
+    workout_name: str | None
     status: AppointmentStatus
 
 

@@ -9,8 +9,9 @@ const planCalls = (base) => ({
   /** Sa id menja postojeći plan, a bez njega pravi novi. */
   savePlan: (data, id) =>
     api(id ? `${base}/plans/${id}` : `${base}/plans`, { method: id ? 'PATCH' : 'POST', body: data }),
-  /** Svi treninzi od prvog do poslednjeg dana („2026-12-01“) */
-  getWorkouts: (first, last) => api(`${base}/workouts?first=${first}&last=${last}`),
+  /** Svi treninzi od prvog do poslednjeg dana („2026-12-01“). proposed: i predlozi trenera koji čekaju odobrenje */
+  getWorkouts: (first, last, { proposed = false } = {}) =>
+    api(`${base}/workouts?first=${first}&last=${last}${proposed ? '&proposed=true' : ''}`),
   getWorkout: (id) => api(`${base}/workouts/${id}`),
   addWorkout: (data) => api(`${base}/workouts`, { method: 'POST', body: data }),
   updateWorkout: (id, content) => api(`${base}/workouts/${id}`, { method: 'PUT', body: content }),
@@ -25,6 +26,10 @@ export const clientPlan = (collaborationId) => planCalls(`/trainer/clients/${col
 export const {
   getPlans, savePlan, getWorkouts, getWorkout, addWorkout, updateWorkout, moveWorkout, deleteWorkout,
 } = ownPlan
+
+/** Klijentov odgovor na trening koji je predložio trener */
+export const acceptWorkout = (id) => api(`/workouts/${id}/accept`, { method: 'POST' })
+export const rejectWorkout = (id) => api(`/workouts/${id}/reject`, { method: 'POST' })
 
 /** Samo vlasnik može da obriše plan */
 export const deletePlan = (id) => api(`/plans/${id}`, { method: 'DELETE' })

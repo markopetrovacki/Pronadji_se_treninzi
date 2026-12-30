@@ -3,7 +3,7 @@ import styles from './HowTo.module.css'
 const STEPS = [
   { title: 'Napravi nalog', text: 'Da bi kreirao/la svoj plan treninga, prvo je potrebno da napraviš nalog.' },
   { title: 'Unesi lične podatke', text: 'Popuni osnovne podatke o sebi:', fields: ['Ime', 'Prezime', 'Datum rođenja', 'Kilaža', 'Visina', 'Telefon', 'Cilj treninga'] },
-  { title: 'Unesi telesna merenja', text: 'Za vizuelni prikaz svog stanja unesi i sledeće vrednosti:', fields: ['Telesna težina', 'BMI', 'Telesne masti', 'Procenat telesne masti', 'Proteinska masa', 'Mišićna masa'] },
+  { title: 'Unesi telesna merenja', text: 'Za vizuelni prikaz svog stanja unesi sledeće vrednosti:', fields: ['Visina', 'Telesna masa', 'Obim ramena', 'Obim grudi', 'Obim struka', 'Obim kukova', 'Obim ruku', 'Obim butina', 'Obim lista'] },
   { title: 'Napravi svoj plan', text: 'Sam/a sebi složi plan treninga – dane, vežbe i obim koji ti najviše odgovaraju.' },
   { title: 'Upiši odrađen trening', text: 'Posle svakog treninga upiši koliko si serija i ponavljanja uradio/la od svake vežbe. Tako statistika ostaje tačna i kvalitetna.' },
   { title: 'Prati dijagrame', text: 'Dijagrami ti pokazuju napredak kroz vreme – mere, snagu i redovnost treninga.' },

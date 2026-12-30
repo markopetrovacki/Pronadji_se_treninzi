@@ -1,0 +1,39 @@
+.form { position: relative; }
+.field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid #ffffff38;
+  border-radius: 20px;
+  background: #ffffff1f;
+}
+.field:focus-within { border-color: #fff; }
+.field input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: #fff;
+  font-size: 14px;
+  appearance: none;
+}
+.field input::placeholder { color: #ffffffb8; opacity: 1; }
+.field input::-webkit-search-cancel-button { filter: invert(1); }
+
+.panel { position: absolute; top: calc(100% + 10px); left: 0; z-index: 1; width: 360px; max-height: min(480px, calc(100dvh - 120px)); padding: 8px; border: 1px solid #ede7f7; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px #1f144024; color: var(--ink); overflow-y: auto; }
+.panel li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding: 8px 12px; border-radius: 8px; font-size: 15px; line-height: 22px; cursor: pointer; }
+.panel li:hover, .panel [aria-selected='true'] { background: var(--purple-soft); }
+.panel li span { min-width: 0; overflow-wrap: anywhere; }
+.panel small { flex: none; color: var(--muted); font-size: 12px; }
+.panel .all { margin-top: 4px; color: var(--purple); font-weight: 500; }
+.panel p { padding: 10px 12px; color: var(--muted); font-size: 14px; line-height: 21px; }
+
+@media (max-width: 1199px) {
+  /* U meniju na telefonu lista gura ostatak menija nadole */
+  .panel { position: static; width: 100%; max-height: none; margin-top: 8px; box-shadow: none; }
+  .panel li { min-height: 44px; font-size: 16px; }
+}

@@ -15,6 +15,7 @@
 .confirmed { --tone: #15703c; --soft: var(--mint); --dot: #2ecc71; }
 .pending { --tone: #735400; --soft: #fff4cc; --dot: #e5b400; }
 .done { --tone: var(--purple); --soft: #f1ecfb; --dot: var(--purple); }
+.own { --tone: #005bb0; --soft: #e3f1fc; --dot: var(--blue); }
 .cancelled { --tone: var(--error); --soft: #ffecec; --dot: var(--coral); }
 
 .legend { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 20px 0 14px; }
@@ -27,6 +28,7 @@
 .dayHead { padding: 14px 8px 12px 14px; border-bottom: 1px solid #ececec; border-left: 1px solid #ececec; }
 .dayHead strong { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; font-size: 16px; font-weight: 500; line-height: 24px; text-transform: uppercase; }
 .dayHead strong span { padding: 0 8px; border-radius: 10px; background: var(--coral); color: #fff; font-size: 11px; line-height: 18px; }
+.dayHead .chip { display: block; width: 100%; margin-top: 4px; }
 .dayHead small { color: var(--field-muted); font-size: 13px; }
 .dayHead.now strong { color: #c62828; }
 .now.dayHead, .now.column { background-color: #fff4f3; }
@@ -42,6 +44,9 @@
 .item strong { display: block; font-size: 14px; font-weight: 500; line-height: 19px; }
 .item em { display: block; color: var(--muted); font-size: 12px; font-style: normal; line-height: 18px; }
 .item.cancelled strong { text-decoration: line-through; }
+/* Više termina u isto vreme: malo mesta, pa ime staje u jedan red */
+.narrow { padding-right: 2px; padding-left: 5px; border-left-width: 3px; }
+.narrow strong { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .short { padding-top: 1px; }
 .short small { display: none; }
 .covered { left: 78%; z-index: 1; }

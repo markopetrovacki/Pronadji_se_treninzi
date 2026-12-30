@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react'
-import { Navigate, Route, Routes, useLocation, useMatch } from 'react-router'
+import { Navigate, Route, Routes, useLocation, useMatch, useParams } from 'react-router'
 import Footer from './components/Footer.jsx'
 import Header from './components/Header.jsx'
 import RequireUser from './components/RequireUser.jsx'
@@ -16,7 +16,6 @@ import Home from './pages/Home/Home.jsx'
 import Messages from './pages/Messages/Messages.jsx'
 import Notifications from './pages/Messages/Notifications.jsx'
 import Plan from './pages/Plan/Plan.jsx'
-import SuggestedPlans from './pages/Plan/SuggestedPlans.jsx'
 import Loading from './pages/Profile/Loading.jsx'
 import Profile from './pages/Profile/Profile.jsx'
 import Requests from './pages/Requests/Requests.jsx'
@@ -24,7 +23,7 @@ import AccountDeleted from './pages/Settings/AccountDeleted.jsx'
 import SendRequest from './pages/Trainers/SendRequest.jsx'
 import Trainer from './pages/Trainers/Trainer.jsx'
 import Trainers from './pages/Trainers/Trainers.jsx'
-import Trainings from './pages/Training/Trainings.jsx'
+import { trainingsPage } from './pages/Training/trainingsPage.js'
 import { usePhone } from './usePhone.js'
 
 // Učitavaju se tek kada zatrebaju, da bi se ostatak sajta otvarao brže
@@ -78,6 +77,12 @@ function ScrollManager() {
   return null
 }
 
+/** Stare adrese: /moj-plan/treninzi, /moj-plan/treninzi/novi i /moj-plan/treninzi/12 */
+function OldTrainings() {
+  const { id } = useParams()
+  return <Navigate to={trainingsPage(id)} replace />
+}
+
 export default function App() {
   const phone = usePhone()
   // Na telefonu evidencija treninga i razgovor imaju svoju traku na vrhu, bez menija i footera
@@ -107,8 +112,8 @@ export default function App() {
             <Route path="/moj-profil/ciljevi" element={<Navigate to="/moj-profil#cilj" replace />} />
             <Route path="/moj-plan" element={<PlanGuide />} />
             <Route path="/moj-plan/kalendar" element={<RequireUser><Plan /></RequireUser>} />
-            <Route path="/moj-plan/treninzi/:id?" element={<RequireUser><Trainings /></RequireUser>} />
-            <Route path="/moj-plan/gotovi" element={<RequireUser><SuggestedPlans /></RequireUser>} />
+            {/* Moji treninzi su sada deo Mog plana treninga */}
+            <Route path="/moj-plan/treninzi/:id?" element={<OldTrainings />} />
             <Route path="/moj-plan/trening/:id" element={<RequireUser><Workout /></RequireUser>} />
             <Route path="/moj-plan/trening/:id/izmena" element={<RequireUser><EditWorkout /></RequireUser>} />
             <Route path="/treneri" element={<Trainers />} />

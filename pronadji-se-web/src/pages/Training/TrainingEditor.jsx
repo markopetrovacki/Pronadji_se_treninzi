@@ -83,7 +83,7 @@ export default function TrainingEditor({ initial, readOnly, withNote, saveLabel,
 
           <div className={styles.head}>
             <h3>Vežbe ({form.exercises.length}) · plan po serijama</h3>
-            {!readOnly && <p>Za svaku seriju upiši vrednost; težina nije obavezna</p>}
+            {!readOnly && <p>Za svaku seriju upiši vrednost; težina nije obavezna i može da ima decimale (12,5 ili 1.25)</p>}
           </div>
           <ol className={styles.exercises}>
             {form.exercises.map((row, index) => (
@@ -235,8 +235,8 @@ function Exercise({ row, number, totals, errors, readOnly, first, last, onChange
         {exercise.measure === 'reps' && <p>{totals.volume ? `obim ${short(totals.volume)} kg` : 'bez težine'}</p>}
         {!readOnly && (
           <div>
-            <button type="button" disabled={first} aria-label={`Pomeri gore: ${exercise.name}`} onClick={() => onMove(-1)}>↑</button>
-            <button type="button" disabled={last} aria-label={`Pomeri dole: ${exercise.name}`} onClick={() => onMove(1)}>↓</button>
+            <button type="button" className={styles.move} data-tip="Pomeri vežbu nagore" disabled={first} aria-label={`Pomeri vežbu nagore: ${exercise.name}`} onClick={() => onMove(-1)}>↑</button>
+            <button type="button" className={styles.move} data-tip="Pomeri vežbu nadole" disabled={last} aria-label={`Pomeri vežbu nadole: ${exercise.name}`} onClick={() => onMove(1)}>↓</button>
             <button type="button" className={styles.remove} aria-label={`Ukloni: ${exercise.name}`} onClick={onRemove}>Ukloni</button>
           </div>
         )}

@@ -9,8 +9,10 @@ import styles from './BodyData.module.css'
 
 const shortDate = (date) => formatDate(date, { year: false })
 
-export default function BodyData({ data, onMeasure }) {
+/** viewer: gleda trener; onMeasure tada postoji samo ako sme da upiše merenje */
+export default function BodyData({ data, onMeasure, viewer = false }) {
   const { profile, measurements, goals } = data
+  if (!measurements.length && viewer) return <p className={styles.noGirths}>Još nema podeljenih merenja.</p>
   if (!measurements.length) return <Empty onMeasure={onMeasure} />
 
   const target = activeGoal(goals, 'weight_kg')
@@ -20,26 +22,30 @@ export default function BodyData({ data, onMeasure }) {
 
   return (
     <>
-      <Basics profile={profile} measurements={measurements} target={target} />
-      <Composition measurements={measurements} />
+      <Basics profile={profile} measurements={measurements} target={target} viewer={viewer} />
+      <Composition measurements={measurements} viewer={viewer} />
 
       <div className={styles.titleRow}>
         <div>
-          <h3>Moja telesna merenja</h3>
+          <h3>{viewer ? 'Telesna merenja' : 'Moja telesna merenja'}</h3>
           <p>
             Poslednje merenje: {formatDate(measurements[0].measured_on)}
             {comparedWith && ` · prethodno ${formatDate(comparedWith)}`}
           </p>
         </div>
         <div className={styles.actions}>
-          <Link to="/moj-profil/istorija" className={styles.history}>
-            <Icon name="istorija" />
-            Istorija merenja
-          </Link>
-          <button type="button" className={styles.add} onClick={onMeasure}>
-            <Icon name="plus-beli" />
-            Unesi nova merenja
-          </button>
+          {!viewer && (
+            <Link to="/moj-profil/istorija" className={styles.history}>
+              <Icon name="istorija" />
+              Istorija merenja
+            </Link>
+          )}
+          {onMeasure && (
+            <button type="button" className={styles.add} onClick={onMeasure}>
+              <Icon name="plus-beli" />
+              Unesi nova merenja
+            </button>
+          )}
         </div>
       </div>
 
@@ -54,15 +60,16 @@ export default function BodyData({ data, onMeasure }) {
         </>
       ) : (
         <p className={styles.noGirths}>
-          Još nemaš upisane obime. Dodaj ih ako imaš krojački metar: često pokažu napredak i kada
-          vaga stoji.
+          {viewer
+            ? 'Obimi nisu upisani ili ih klijent ne deli.'
+            : 'Još nemaš upisane obime. Dodaj ih ako imaš krojački metar: često pokažu napredak i kada vaga stoji.'}
         </p>
       )}
     </>
   )
 }
 
-function Basics({ profile, measurements, target }) {
+function Basics({ profile, measurements, target, viewer }) {
   const weight = latestOf(measurements, 'weight_kg')
   const fat = latestOf(measurements, 'body_fat_pct')
   const age = profile.birth_date ? ageFrom(profile.birth_date) : null
@@ -75,7 +82,7 @@ function Basics({ profile, measurements, target }) {
     )
 
   return (
-    <ul className={styles.basics}>
+    <ul className={`${styles.basics} ${viewer ? styles.four : ''}`}>
       <Basic icon="lenjir" label="Visina" value={profile.height_cm} unit="cm" />
       <Basic icon="vaga" label="Telesna masa" value={weight?.value} digits={1} unit="kg">
         {change('weight_kg', weight)}
@@ -87,9 +94,12 @@ function Basics({ profile, measurements, target }) {
       <Basic icon="kap" label="Telesne masti" value={fat?.value} digits={1} unit="%">
         {change('body_fat_pct', fat)}
       </Basic>
-      <Basic icon="torta" label="Godine" value={age} unit="god.">
-        {profile.birth_date && <Badge>Rođendan {shortDate(profile.birth_date)}</Badge>}
-      </Basic>
+      {/* Datum rođenja klijent ne deli sa trenerom */}
+      {!viewer && (
+        <Basic icon="torta" label="Godine" value={age} unit="god.">
+          {profile.birth_date && <Badge>Rođendan {shortDate(profile.birth_date)}</Badge>}
+        </Basic>
+      )}
     </ul>
   )
 }
@@ -112,7 +122,7 @@ export function Badge({ rating = 'neutral', children }) {
 }
 
 /** Ostali podaci sa vage, svaki iz poslednjeg merenja koje ga ima. */
-function Composition({ measurements }) {
+function Composition({ measurements, viewer }) {
   const kgAndPercent = (m, name) =>
     `${formatNumber(m[`${name}_kg`], 1)} kg${m[`${name}_pct`] === null ? '' : ` · ${formatNumber(m[`${name}_pct`], 1)} %`}`
   const items = [
@@ -135,7 +145,7 @@ function Composition({ measurements }) {
         <h3>Sastav tela</h3>
         <p>
           {together
-            ? `${formatDate(newest.measured_on)} · ${newest.by_trainer ? 'trener' : 'tvoj unos'}`
+            ? `${formatDate(newest.measured_on)} · ${newest.by_trainer ? 'trener' : viewer ? 'klijentov unos' : 'tvoj unos'}`
             : 'Poslednje upisane vrednosti'}
         </p>
       </div>
@@ -157,7 +167,7 @@ function Legend({ goal }) {
       <span className={styles.neutralDot}>Bez značajne promene</span>
       <span className={styles.info}>
         <Icon name="info" />
-        Boja promene zavisi od tvog cilja, a ne samo od rasta ili pada.
+        Boja promene zavisi od cilja, a ne samo od rasta ili pada.
       </span>
     </div>
   )

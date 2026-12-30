@@ -5,7 +5,7 @@ const PASSED = '#58e08f'
 
 /**
  * Figura cilja sa linijom trenutnog stanja.
- * start, now, goal: { bmi, fat }; start može i da ne postoji
+ * start, now, goal: { bmi, fat, girths }; start može i da ne postoji
  *
  * Kad se mršavi, sadašnje telo je veće od cilja i viri iza njega. Kad se dobija masa, sadašnje telo je
  * manje, pa se njegova linija crta preko figure. Zeleno je put koji je već pređen.

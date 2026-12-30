@@ -94,6 +94,7 @@ export default function Trainers() {
       <section id="svi-treneri" ref={list} className={styles.list}>
         <div className="container">
           <h2>Svi treneri</h2>
+          <p className={styles.note}>Savet: pre zahteva se javi treneru na mrežama, da se upoznate. Ovde se nalazite i zajedno pratite treninge.</p>
           {filters.sort === 'random' && <p className={styles.note}>Redosled je nasumičan, da svaki trener dobije istu priliku.</p>}
 
           <div className={styles.areas} role="group" aria-label="Oblast">

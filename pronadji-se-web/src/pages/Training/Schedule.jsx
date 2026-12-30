@@ -24,8 +24,8 @@ function plannedDays({ weekdays, repeat, from, to }) {
     weekdays.includes(weekday(day)) && (repeat !== 'biweekly' || weekOf(day) % 2 === 0))
 }
 
-/** Zakazivanje istog treninga za jedan ili više dana. */
-export default function Schedule({ template, plans, dirty }) {
+/** Zakazivanje istog treninga za jedan ili više dana. onAdded: osvežava kalendar */
+export default function Schedule({ template, plans, dirty, onAdded }) {
   const now = today()
   const active = plans.find((plan) => plan.status === 'active' && (!plan.ends_on || plan.ends_on >= now))
   const [weekdays, setWeekdays] = useState([weekday(now)])
@@ -77,6 +77,7 @@ export default function Schedule({ template, plans, dirty }) {
     }
     setSending(0)
     reload()
+    if (saved) onAdded()
   }
 
   return (
@@ -117,7 +118,7 @@ export default function Schedule({ template, plans, dirty }) {
 
       {added > 0 ? (
         <p className={styles.added} role="status">
-          Dodato u kalendar: {terms(added)}. <Link to={`/moj-plan/kalendar?dan=${days[0]}`}>Pogledaj kalendar</Link>
+          Dodato u kalendar: {terms(added)}. <Link to={`/moj-plan/kalendar?dan=${days[0]}&sablon=${template.id}#kalendar`}>Pogledaj kalendar</Link>
         </p>
       ) : (
         <>

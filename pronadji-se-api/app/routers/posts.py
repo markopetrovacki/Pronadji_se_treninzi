@@ -44,6 +44,7 @@ def list_posts(
     category: Annotated[str | None, Query(description="slug kategorije")] = None,
     tag: str | None = None,
     search: Annotated[str | None, Query(max_length=80)] = None,
+    title_only: Annotated[bool, Query(description="traži samo u naslovu")] = False,
     featured: bool | None = None,
     sort: PostSort = PostSort.newest,
     limit: Limit = 12,
@@ -57,6 +58,9 @@ def list_posts(
     if tag:
         query = query.where(with_tag(tag))
     for word in (search or "").split():
+        if title_only:
+            query = query.where(has_word(word, Post.title))
+            continue
         tags = (
             select(func.string_agg(Tag.name, " "))
             .join(PostTag, PostTag.tag_id == Tag.id)

@@ -19,27 +19,28 @@ const Both = ({ points, ...line }) => (
 )
 
 /**
- * Figura čoveka čiji oblik zavisi od BMI-ja i procenta masti.
+ * Figura čoveka čiji oblik zavisi od unetih obima, a bez njih od BMI-ja i procenta masti.
+ * girths: vidi measure u bodyShape.js
  * outline: samo isprekidan obris, dok nema merenja
  * tint: jedna boja umesto kože i odeće (za male međufaze)
  * behind, front: obrisi drugih stanja, vidi Silhouette
  */
-export default function BodyFigure({ figure, bmi = 22, fat = null, outline = false, tint, behind, front, className }) {
+export default function BodyFigure({ figure, bmi = 22, fat = null, girths, outline = false, tint, behind, front, className }) {
   return (
     <svg viewBox={BOX} className={className} aria-hidden="true">
       {behind}
       {outline
-        ? <Silhouette figure={figure} bmi={bmi} fat={fat} fill="none" stroke="#ffffffd9" strokeWidth="2" strokeDasharray="6 4" />
-        : <Person figure={figure} bmi={bmi} fat={fat} tint={tint} />}
+        ? <Silhouette figure={figure} bmi={bmi} fat={fat} girths={girths} fill="none" stroke="#ffffffd9" strokeWidth="2" strokeDasharray="6 4" />
+        : <Person figure={figure} bmi={bmi} fat={fat} girths={girths} tint={tint} />}
       {front}
     </svg>
   )
 }
 
 /** Samo obris tela u jednoj boji, da se dva stanja vide jedno preko drugog. */
-export function Silhouette({ figure, bmi, fat, head = true, ...paint }) {
+export function Silhouette({ figure, bmi, fat, girths, head = true, ...paint }) {
   const id = useId()
-  const { outline, female } = bodyShape({ figure, bmi, fat })
+  const { outline, female } = bodyShape({ figure, bmi, fat, girths })
   return (
     <g {...paint} strokeLinejoin="round">
       {/* Telo se crta tek od brade nadole, da linija vrata ne pređe preko lica */}
@@ -50,9 +51,9 @@ export function Silhouette({ figure, bmi, fat, head = true, ...paint }) {
   )
 }
 
-function Person({ figure, bmi, fat, tint }) {
+function Person({ figure, bmi, fat, girths, tint }) {
   const id = useId()
-  const { w, female, legs, limb, outline, trunk } = bodyShape({ figure, bmi, fat })
+  const { w, female, legs, limb, outline, trunk } = bodyShape({ figure, bmi, fat, girths })
   const [light, dark] = tint ? [tint, tint] : COLORS.skin
   const [cloth, clothDark] = tint ? [tint, tint] : COLORS.shorts
   const soft = { fill: 'none', stroke: tint ? '#ffffff' : COLORS.shade, strokeWidth: 1.3, strokeLinecap: 'round' }

@@ -10,7 +10,7 @@ import YourBody from './YourBody.jsx'
 import styles from './PlanGuide.module.css'
 
 const STEPS = [
-  ['korak-profil', 'Napravi profil', 'Unesi visinu, telesnu masu i procente masti i mišića.'],
+  ['korak-profil', 'Napravi profil', 'Unesi visinu, telesnu masu i obime tela.'],
   ['telo', 'Vidi svoje telo', 'Pogledaj vizuelni prikaz svojih trenutnih mera.'],
   ['kalendar', 'Složi plan', 'Izaberi cilj, dane i vežbe samostalno ili uz ličnog trenera.'],
   ['korak-napredak', 'Prati napredak', 'Ažuriraj mere i prati kako se približavaš svom cilju.'],
@@ -52,7 +52,7 @@ export default function PlanGuide() {
         theme="mint"
         title="Napravi svoj plan treninga"
         text="Izaberi cilj, mesto, broj dana i nivo treninga za svoj nedeljni raspored."
-        action={<Link to={user ? '/moj-plan/gotovi' : '/registracija'} className="button button-dark">{user ? 'Pogledaj gotove planove' : 'Isprobaj plan'}</Link>}
+        action={!user && <Link to="/registracija" className="button button-dark">Isprobaj plan</Link>}
       >
         <PlanMaker />
       </GuideSection>
@@ -93,9 +93,8 @@ function Hero({ user }) {
             {user
               ? <Link to="/moj-plan/kalendar" className={`button ${styles.main}`}>Otvori moj plan treninga</Link>
               : <Link to="/registracija" className={`button ${styles.main}`}>Napravi profil</Link>}
-            {user && !user.is_trainer
-              ? <Link to="/moj-profil" className="button button-light">Moj profil</Link>
-              : <Link to={trainerPage(user)} className="button button-light">{user ? 'Trenerski panel' : 'Ja sam trener'}</Link>}
+            {user && <Link to="/moj-profil" className="button button-light">Moj profil</Link>}
+            {(!user || user.is_trainer) && <Link to={trainerPage(user)} className="button button-light">{user ? 'Trenerski panel' : 'Ja sam trener'}</Link>}
           </div>
         </div>
         <div className={styles.picture}><img src="/slike/moj-plan.png" alt="" /></div>

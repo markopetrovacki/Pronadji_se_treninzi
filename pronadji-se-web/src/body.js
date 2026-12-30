@@ -23,6 +23,7 @@ export const FIGURE_OPTIONS = toOptions(FIGURES)
 export const DAYS_OPTIONS = ['2', '3', '4', '5', '6'].map((value) => ({ value, label: value }))
 
 export const GIRTHS = [
+  { field: 'shoulders_cm', label: 'Obim ramena' },
   { field: 'chest_cm', label: 'Obim grudi' },
   { field: 'waist_cm', label: 'Obim struka' },
   { field: 'hips_cm', label: 'Obim kukova' },
@@ -45,9 +46,9 @@ const LEFT_RIGHT = { left_arm_cm: 'arms', right_arm_cm: 'arms', left_thigh_cm: '
 // Kuda svaka vrednost treba da ide za izabrani cilj. Čega nema, to se ne ocenjuje.
 const DIRECTIONS = {
   weight_loss: { weight_kg: 'down', body_fat_pct: 'down', chest_cm: 'down', waist_cm: 'down', hips_cm: 'down', thighs: 'down' },
-  recomposition: { weight_kg: 'down', body_fat_pct: 'down', muscle_mass_kg: 'up', chest_cm: 'up', waist_cm: 'down', hips_cm: 'down', arms: 'up', thighs: 'down' },
-  muscle_gain: { weight_kg: 'up', muscle_mass_kg: 'up', chest_cm: 'up', arms: 'up', thighs: 'up', calf_cm: 'up' },
-  strength: { muscle_mass_kg: 'up', chest_cm: 'up', arms: 'up', thighs: 'up' },
+  recomposition: { weight_kg: 'down', body_fat_pct: 'down', muscle_mass_kg: 'up', shoulders_cm: 'up', chest_cm: 'up', waist_cm: 'down', hips_cm: 'down', arms: 'up', thighs: 'down' },
+  muscle_gain: { weight_kg: 'up', muscle_mass_kg: 'up', shoulders_cm: 'up', chest_cm: 'up', arms: 'up', thighs: 'up', calf_cm: 'up' },
+  strength: { muscle_mass_kg: 'up', shoulders_cm: 'up', chest_cm: 'up', arms: 'up', thighs: 'up' },
 }
 
 export const DIRECTION_TEXT = { up: '↑ povećanje', down: '↓ smanjenje' }

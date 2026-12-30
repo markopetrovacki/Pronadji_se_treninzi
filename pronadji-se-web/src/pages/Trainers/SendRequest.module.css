@@ -21,6 +21,10 @@ aside .card { gap: 12px; padding: 28px; font-size: 16px; line-height: 24px; }
 .avatar { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--purple-soft); color: var(--purple); font-size: 23px; font-weight: 500; }
 .open { color: #215b37; font-weight: 500; }
 .limited { color: var(--partial); font-weight: 500; }
+.meet li { margin-top: 8px; overflow-wrap: anywhere; }
+.meet a { color: var(--purple); font-weight: 500; }
+.meet a:hover { text-decoration: underline; }
+
 .next { padding: 28px; border-radius: 20px; background: var(--purple); color: #fff; }
 .next h2 { font-size: 22px; line-height: 33px; }
 .next li { position: relative; margin-top: 12px; padding-left: 14px; font-size: 16px; line-height: 24px; }

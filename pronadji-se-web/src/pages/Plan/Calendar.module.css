@@ -17,6 +17,7 @@
 .done { --dot: var(--done-dot); --tone: var(--done); --soft: var(--done-soft); }
 .partial { --dot: var(--gold); --tone: var(--partial); --soft: var(--partial-soft); }
 .planned, .in_progress { --dot: var(--planned-dot); --tone: var(--purple); --soft: var(--purple-soft); }
+.proposed { --dot: #e5b400; --tone: #735400; --soft: #fff4cc; }
 .missed { --dot: var(--coral); --tone: var(--missed); --soft: var(--missed-soft); }
 .rest { --dot: var(--line); --tone: var(--gray); --soft: #f4f4f5; }
 

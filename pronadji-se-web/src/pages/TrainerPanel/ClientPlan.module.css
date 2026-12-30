@@ -18,6 +18,7 @@
 
 .done { color: #15703c; }
 .partial, .in_progress { color: var(--partial); }
+.proposed { color: #735400; }
 .missed { color: var(--error); }
 .planned { color: var(--muted); }
 

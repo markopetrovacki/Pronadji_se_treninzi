@@ -1,4 +1,7 @@
-"""Termini: trener zakazuje, klijent potvrđuje, a oboje mogu da otkažu."""
+"""Termini: trener zakazuje, klijent potvrđuje, a oboje mogu da otkažu.
+
+Uz termin trener može da pošalje i trening (vidi app/services/appointments.py).
+"""
 
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
@@ -6,6 +9,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import AwareDatetime
 from sqlalchemy import or_, select
+from sqlalchemy.orm import selectinload
 
 from app.dependencies import CurrentTrainer, CurrentUser, DbSession
 from app.models import (
@@ -19,6 +23,7 @@ from app.models import (
 from app.routers.trainer_clients import ActiveClient
 from app.schemas.extras import AppointmentIn, AppointmentOut
 from app.services import notifications
+from app.services.appointments import attach_training, detach_training, sync_training
 from app.services.notifications import full_name, trainer_user
 
 router = APIRouter(tags=["Termini"])
@@ -41,9 +46,11 @@ Period = Annotated[tuple[datetime, datetime], Depends(period)]
 
 
 def to_out(appointment: Appointment, other_name: str) -> AppointmentOut:
-    names = set(AppointmentOut.model_fields) - {"other_name"}
+    names = set(AppointmentOut.model_fields) - {"other_name", "workout_name"}
     return AppointmentOut(
-        **{name: getattr(appointment, name) for name in names}, other_name=other_name
+        **{name: getattr(appointment, name) for name in names},
+        other_name=other_name,
+        workout_name=appointment.workout.name if appointment.workout else None,
     )
 
 
@@ -83,11 +90,11 @@ def require_open(appointment: Appointment) -> None:
 
 def check_slot(
     db: DbSession,
-    trainer: TrainerProfile,
     collaboration: Collaboration,
     data: AppointmentIn,
     ignore_id: int = 0,
 ) -> None:
+    """Trener može da radi sa više klijenata odjednom, ali isti klijent ne može na dva termina."""
     if data.starts_at <= datetime.now(timezone.utc):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Termin mora biti u budućnosti.")
     if data.workout_id is not None:
@@ -95,12 +102,13 @@ def check_slot(
         if workout is None or workout.user_id != collaboration.client_id:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Trening ne postoji.")
     # Zaključavanje sprečava da dva istovremena zahteva zauzmu isto vreme
-    db.execute(select(TrainerProfile.id).where(TrainerProfile.id == trainer.id).with_for_update())
+    db.execute(
+        select(Collaboration.id).where(Collaboration.id == collaboration.id).with_for_update()
+    )
     busy = db.scalar(
         select(Appointment.id)
-        .join(Collaboration, Collaboration.id == Appointment.collaboration_id)
         .where(
-            Collaboration.trainer_id == trainer.id,
+            Appointment.collaboration_id == collaboration.id,
             Appointment.id != ignore_id,
             Appointment.status.in_(OPEN),
             Appointment.starts_at < data.ends_at,
@@ -109,7 +117,7 @@ def check_slot(
         .limit(1)
     )
     if busy:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Već imaš termin u to vreme.")
+        raise HTTPException(status.HTTP_409_CONFLICT, "Ovaj klijent već ima termin u to vreme.")
 
 
 # ---------- TRENER ----------
@@ -128,6 +136,7 @@ def trainer_calendar(
             Appointment.ends_at > dates[0],
             Appointment.starts_at < dates[1],
         )
+        .options(selectinload(Appointment.workout))
         .order_by(Appointment.starts_at, Appointment.id)
     )
     return [to_out(appointment, full_name(client)) for appointment, client in rows]
@@ -139,20 +148,22 @@ def trainer_calendar(
 def create_appointment(
     data: AppointmentIn,
     collaboration: ActiveClient,
-    trainer: CurrentTrainer,
     user: CurrentUser,
     db: DbSession,
 ) -> AppointmentOut:
-    check_slot(db, trainer, collaboration, data)
+    check_slot(db, collaboration, data)
     appointment = Appointment(
         collaboration_id=collaboration.id,
         status=AppointmentStatus.pending,
-        **data.model_dump(),
+        **data.model_dump(exclude={"template_id"}),
     )
+    client = db.get_one(User, collaboration.client_id)
+    if data.template_id is not None:
+        attach_training(db, appointment, client, user, data.template_id)
     db.add(appointment)
     notifications.tell_client(db, collaboration.client_id, user, "novi_termin", "Novi termin")
     db.commit()
-    return to_out(appointment, full_name(db.get_one(User, collaboration.client_id)))
+    return to_out(appointment, full_name(client))
 
 
 @router.put("/trainer/appointments/{appointment_id}")
@@ -163,24 +174,33 @@ def change_appointment(
     user: CurrentUser,
     db: DbSession,
 ) -> AppointmentOut:
-    """Ako se promeni vreme ili mesto, klijent mora ponovo da potvrdi."""
+    """Ako se promeni vreme, mesto ili trening, klijent mora ponovo da potvrdi."""
     appointment = lock_for_trainer(db, trainer, appointment_id)
     require_open(appointment)
     collaboration = db.get_one(Collaboration, appointment.collaboration_id)
-    check_slot(db, trainer, collaboration, data, ignore_id=appointment.id)
-    needs_confirmation = any(
+    check_slot(db, collaboration, data, ignore_id=appointment.id)
+    client = db.get_one(User, collaboration.client_id)
+    needs_confirmation = data.template_id is not None or any(
         getattr(appointment, name) != getattr(data, name)
         for name in ("starts_at", "ends_at", "location")
     )
-    for name, value in data.model_dump().items():
+    if data.template_id is not None or data.workout_id != appointment.workout_id:
+        detach_training(db, appointment)
+        db.flush()
+        appointment.workout_id = data.workout_id
+    for name, value in data.model_dump(exclude={"template_id", "workout_id"}).items():
         setattr(appointment, name, value)
+    if data.template_id is not None:
+        attach_training(db, appointment, client, user, data.template_id)
     if needs_confirmation:
         appointment.status = AppointmentStatus.pending
+    db.flush()
+    sync_training(db, appointment)
     notifications.tell_client(
         db, collaboration.client_id, user, "termin_izmenjen", "Izmenjen termin"
     )
     db.commit()
-    return to_out(appointment, full_name(db.get_one(User, collaboration.client_id)))
+    return to_out(appointment, full_name(client))
 
 
 @router.post(
@@ -192,6 +212,7 @@ def trainer_cancel(
     appointment = lock_for_trainer(db, trainer, appointment_id)
     require_open(appointment)
     appointment.status = AppointmentStatus.cancelled
+    detach_training(db, appointment)
     client_id = db.get_one(Collaboration, appointment.collaboration_id).client_id
     notifications.tell_client(db, client_id, user, "termin_otkazan", "Otkazan termin")
     db.commit()
@@ -206,6 +227,8 @@ def mark_done(appointment_id: int, trainer: CurrentTrainer, db: DbSession) -> No
     if appointment.starts_at > datetime.now(timezone.utc):
         raise HTTPException(status.HTTP_409_CONFLICT, "Termin još nije počeo.")
     appointment.status = AppointmentStatus.done
+    # Termin je održan, pa klijent može da upiše trening i ako ga nije stigao da potvrdi
+    sync_training(db, appointment)
     db.commit()
 
 
@@ -228,6 +251,7 @@ def my_appointments(
             Appointment.starts_at < dates[1],
             or_(include_cancelled, Appointment.status != AppointmentStatus.cancelled),
         )
+        .options(selectinload(Appointment.workout))
         .order_by(Appointment.starts_at, Appointment.id)
     ).all()
     names = {
@@ -243,6 +267,7 @@ def confirm(appointment_id: int, user: CurrentUser, db: DbSession) -> None:
     if appointment.status != AppointmentStatus.pending:
         raise HTTPException(status.HTTP_409_CONFLICT, "Termin ne čeka potvrdu.")
     appointment.status = AppointmentStatus.confirmed
+    sync_training(db, appointment)
     notifications.tell_trainer(db, user, "termin_potvrdjen", "Potvrđen termin")
     db.commit()
 
@@ -254,5 +279,6 @@ def client_cancel(appointment_id: int, user: CurrentUser, db: DbSession) -> None
     if appointment.starts_at <= datetime.now(timezone.utc):
         raise HTTPException(status.HTTP_409_CONFLICT, "Termin je već počeo.")
     appointment.status = AppointmentStatus.cancelled
+    detach_training(db, appointment)
     notifications.tell_trainer(db, user, "termin_otkazan", "Otkazan termin")
     db.commit()

@@ -5,7 +5,7 @@ import { ageFrom, formatDate, formatNumber } from '../../format.js'
 import { updateProfile } from '../../profileApi.js'
 import styles from './PersonalCard.module.css'
 
-export default function PersonalCard({ data, onEdit, onChanged }) {
+export default function PersonalCard({ data, onChanged }) {
   const { profile, city, collaboration } = data
   const rows = [
     ['Datum rođenja', profile.birth_date && `${formatDate(profile.birth_date)} (${ageFrom(profile.birth_date)} god.)`],
@@ -19,13 +19,12 @@ export default function PersonalCard({ data, onEdit, onChanged }) {
     <div className={styles.card}>
       <div className={styles.head}>
         <h3>Lični podaci</h3>
-        <button type="button" onClick={onEdit}>Izmeni</button>
       </div>
       <dl>
         {rows.map(([label, value]) => (
           <div key={label}>
             <dt>{label}</dt>
-            <dd>{value || <button type="button" onClick={onEdit} aria-label={`Dodaj: ${label}`}>Dodaj</button>}</dd>
+            <dd>{value || <span className={styles.missing}>nije dodato</span>}</dd>
           </div>
         ))}
       </dl>

@@ -22,6 +22,7 @@ export const TYPE_COLORS = {
   other: 'var(--gray)',
 }
 export const STATUSES = {
+  proposed: 'Čeka odobrenje', // trener predložio, a klijent još nije odgovorio
   planned: 'Planiran',
   in_progress: 'U toku',
   done: 'Završen',
@@ -34,6 +35,8 @@ export const MEASURES = { reps: 'Ponavljanja', seconds: 'Trajanje u sekundama', 
 export const MEASURE_OPTIONS = toOptions(MEASURES)
 export const MUSCLE_GROUPS = ['Noge', 'Zadnja loža', 'Leđa', 'Gluteus', 'Listovi', 'Grudi', 'Ramena', 'Ruke', 'Trbuh', 'Kondicija', 'Celo telo']
 
+/** Trening koji još nije započet, pa sme da se menja */
+export const isUnstarted = (workout) => ['planned', 'missed', 'proposed'].includes(workout.status)
 export const isDone = (workout) => ['done', 'partial'].includes(workout.status)
 
 /** 1 vežba, 2 vežbe, 5 vežbi, 21 vežba */

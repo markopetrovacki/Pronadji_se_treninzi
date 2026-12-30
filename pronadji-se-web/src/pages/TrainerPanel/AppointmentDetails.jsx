@@ -20,6 +20,7 @@ export default function AppointmentDetails({ appointment, client, onEdit, onClos
     ['termin-dan', longDay(dayOf(appointment.starts_at))],
     ['termin-sat', `${hoursText(appointment)} (${duration(minutesOf(appointment))})`],
     ['termin-mesto', appointment.location],
+    ['tegic', appointment.workout_name && `Trening: ${appointment.workout_name}`],
     ['termin-fokus', appointment.focus && `Fokus: ${appointment.focus}`],
   ].filter(([, text]) => text)
 
@@ -44,7 +45,7 @@ export default function AppointmentDetails({ appointment, client, onEdit, onClos
           <Status value={appointment.status} />
         </div>
         <ul>
-          {rows.map(([icon, text]) => <li key={icon}><Icon name={icon} />{text}</li>)}
+          {rows.map(([icon, text]) => <li key={icon}><Icon name={icon} size={20} />{text}</li>)}
         </ul>
         {!client && <p className={styles.note}>Saradnja je završena, pa termin više ne može da se menja.</p>}
         {client && late && <p className={styles.note}>Vreme termina je prošlo. Označi da li je održan.</p>}

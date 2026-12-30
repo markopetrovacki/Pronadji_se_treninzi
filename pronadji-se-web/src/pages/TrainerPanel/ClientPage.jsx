@@ -39,7 +39,7 @@ export default function ClientPage() {
 }
 
 /** Klijent, ili null ako ne postoji ili je saradnja završena. */
-const loadClient = (id) => (/^\d{1,15}$/.test(id) ? getClient(id) : Promise.resolve(null)).catch((error) => {
+export const loadClient = (id) => (/^\d{1,15}$/.test(id) ? getClient(id) : Promise.resolve(null)).catch((error) => {
   if (error.status === 404) return null
   throw error
 })
@@ -87,6 +87,7 @@ function Page({ id }) {
             <small>{facts.join(' · ')}</small>
           </div>
           <div className={styles.headActions}>
+            <Link to={`/trener/klijenti/${id}/pregled`} className="button button-outline">Vidi kao klijent</Link>
             <MessageButton collaborationId={client.collaboration_id} base="/trener/poruke" />
             <button type="button" className="button button-coral" onClick={() => setOpen({ name: 'appointment' })}>
               <Icon name="plus-beli" />Zakaži termin

@@ -16,7 +16,9 @@ from app.models import (
     TemplateExercise,
     TrainerProfile,
     User,
+    Workout,
     WorkoutExercise,
+    WorkoutStatus,
 )
 from app.services.notifications import account_deleted, full_name
 
@@ -64,6 +66,13 @@ def delete_account(db: Session, user: User) -> None:
 
     # Park koji je predložio ostaje na mapi, ali bez njegovog imena
     db.execute(update(Park).where(Park.submitted_by == user.id).values(submitted_name=None))
+
+    # Predlozi trenera koji briše nalog više nemaju ko da važe
+    db.execute(
+        delete(Workout).where(
+            Workout.created_by == user.id, Workout.status == WorkoutStatus.proposed
+        )
+    )
 
     own_exercises = db.scalars(
         select(Exercise.id).where(Exercise.created_by == user.id, Exercise.is_official.is_(False))

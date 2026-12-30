@@ -165,7 +165,7 @@ function Details({ data, onSaved }) {
       <p className={styles.muted}>Nije obavezno. Ovo je javno i vide ga svi posetioci sajta.</p>
       <div className={modal.grid}>
         <TextField label="Email" name="contact_email" type="email" autoCapitalize="none" maxLength={254} defaultValue={trainer.contact_email ?? ''} error={errors.contact_email} />
-        <TextField label="Instagram" name="instagram" autoCapitalize="none" maxLength={31} placeholder="@korisnicko.ime" defaultValue={trainer.instagram ?? ''} error={errors.instagram} />
+        <TextField label="Instagram" name="instagram" autoCapitalize="none" maxLength={31} placeholder="@korisnicko.ime" help="Klijentima savetujemo da ti se prvo jave na mrežama, pa ga obavezno upiši." defaultValue={trainer.instagram ?? ''} error={errors.instagram} />
         <TextField label="YouTube" name="youtube" type="url" autoCapitalize="none" maxLength={200} placeholder="https://www.youtube.com/@kanal" defaultValue={trainer.youtube ?? ''} error={errors.youtube} />
       </div>
       <FormError>{error}</FormError>

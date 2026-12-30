@@ -18,6 +18,7 @@ import Loading from '../Profile/Loading.jsx'
 import { saveConsent } from '../Profile/measurementForm.js'
 import NoTrainer from './NoTrainer.jsx'
 import ShareFields from './ShareFields.jsx'
+import { contactsOf } from './Trainer.jsx'
 import { loadTrainer } from './loadTrainer.js'
 import styles from './SendRequest.module.css'
 
@@ -82,6 +83,20 @@ export default function SendRequest() {
                 {[AVAILABILITY[trainer.availability], trainer.availability !== 'full' && trainer.free_places > 0 && count(trainer.free_places, 'slobodno mesto', 'slobodna mesta', 'slobodnih mesta')].filter(Boolean).join(' · ')}
               </p>
               <p>{[experienceText(trainer) && `Iskustvo: ${experienceText(trainer)}`, trainer.has_verified_certificate && 'Proverena diploma'].filter(Boolean).join(' · ')}</p>
+            </div>
+            <div className={`${styles.card} ${styles.meet}`}>
+              <h2>Prvo se upoznajte</h2>
+              <p>
+                Za prvi razgovor su bolje društvene mreže: tamo vidiš kako trener radi i lakše se dogovorite.
+                Pronađi se je mesto gde se nađete i gde zatim zajedno pratite treninge.
+              </p>
+              {contactsOf(trainer).length > 0 && (
+                <ul>
+                  {contactsOf(trainer).map((item) => (
+                    <li key={item.label}>{item.label}: <a href={item.href} {...(item.external && { target: '_blank', rel: 'noopener noreferrer nofollow' })}>{item.text}</a></li>
+                  ))}
+                </ul>
+              )}
             </div>
             <div className={styles.next}>
               <h2>Šta se dešava dalje</h2>

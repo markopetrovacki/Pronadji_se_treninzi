@@ -53,20 +53,24 @@ def get_summary(db: Session, trainer: TrainerProfile) -> PanelSummary:
 
 
 def _workouts(db: Session, client_ids: list[int]) -> dict:
-    """Po klijentu: poslednji urađen, sledeći planiran i broj urađenih u poslednjih 30 dana."""
+    """Po klijentu: poslednji urađen, sledeći zakazan, i broj urađenih i zakazanih u 30 dana."""
     done = Workout.status.in_([WorkoutStatus.done, WorkoutStatus.partial])
-    planned = Workout.status == WorkoutStatus.planned
+    planned = Workout.status.in_([WorkoutStatus.planned, WorkoutStatus.proposed])
+    recent = Workout.scheduled_on > today() - timedelta(days=30)
     rows = db.execute(
         select(
             Workout.user_id,
             func.max(Workout.scheduled_on).filter(done),
             func.min(Workout.scheduled_on).filter(planned, Workout.scheduled_on >= today()),
-            func.count().filter(done, Workout.scheduled_on > today() - timedelta(days=30)),
+            func.count().filter(done, recent),
+            func.count().filter(
+                Workout.status != WorkoutStatus.proposed, recent, Workout.scheduled_on <= today()
+            ),
         )
         .where(Workout.user_id.in_(client_ids))
         .group_by(Workout.user_id)
     )
-    return {user_id: (last, following, count) for user_id, last, following, count in rows}
+    return {user_id: tuple(values) for user_id, *values in rows}
 
 
 def _appointments(db: Session, collaboration_ids: list[int]) -> dict:
@@ -117,7 +121,7 @@ def list_clients(db: Session, trainer: TrainerProfile) -> list[ClientListItem]:
 
     result = []
     for client, collaboration, requested_goal in rows:
-        last_workout, next_workout, recent = workouts.get(client.id, (None, None, 0))
+        last_workout, next_workout, done, planned = workouts.get(client.id, (None, None, 0, 0))
         last_appointment, next_appointment = appointments.get(collaboration.id, (None, None))
         trained = [last_workout] if last_workout else []
         if last_appointment:
@@ -142,7 +146,8 @@ def list_clients(db: Session, trainer: TrainerProfile) -> list[ClientListItem]:
                 last_training_on=last_training,
                 next_workout_on=next_workout,
                 next_appointment_at=next_appointment,
-                workouts_30_days=recent,
+                workouts_30_days=done,
+                planned_30_days=planned,
                 progress_pct=_progress(db, collaboration, goals.get(client.id, [])),
                 attention=attention,
             )

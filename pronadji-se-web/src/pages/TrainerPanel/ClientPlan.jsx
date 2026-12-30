@@ -7,17 +7,16 @@ import { weekOf } from '../../appointments.js'
 import { DAY_SHORT, addDays, longDay, planWeek, today, weekTitle, weekday } from '../../dates.js'
 import { formatDate } from '../../format.js'
 import { clientPlan, getTemplates } from '../../planApi.js'
-import { FEELINGS, STATUSES, describe, isDone, planText, weightText } from '../../training.js'
+import { FEELINGS, STATUSES, describe, isDone, isUnstarted, planText, weightText } from '../../training.js'
 import { useLoad } from '../../useLoad.js'
 import AddWorkoutModal from '../Plan/AddWorkoutModal.jsx'
 import MoveModal from '../Plan/MoveModal.jsx'
 import PlanModal from '../Plan/PlanModal.jsx'
-import { planFor } from '../Plan/planFor.js'
 import { outcomeOf } from './outcome.js'
 import panel from './Panel.module.css'
 import styles from './ClientPlan.module.css'
 
-/** Klijentov plan po nedeljama. Trener dodaje i menja treninge, a urađeno upisuje samo klijent. */
+/** Klijentov plan po nedeljama. Trener predlaže i menja treninge, a klijent ih odobrava i upisuje urađeno. */
 export default function ClientPlan({ id, client }) {
   const calls = clientPlan(id)
   const now = today()
@@ -28,7 +27,7 @@ export default function ClientPlan({ id, client }) {
     const [plans, templates] = await Promise.all([calls.getPlans(), getTemplates()])
     return { plans, templates }
   }, id)
-  const week = useLoad(() => calls.getWorkouts(days[0], days[6]), `${id}-${days[0]}`)
+  const week = useLoad(() => calls.getWorkouts(days[0], days[6], { proposed: true }), `${id}-${days[0]}`)
   const error = base.error || week.error
   if (!base.data || !week.data) {
     return <section className={panel.card}><h2>Plan treninga</h2>{error ? <FormError>{error}</FormError> : <p className={styles.none}>Učitavam...</p>}</section>
@@ -38,7 +37,7 @@ export default function ClientPlan({ id, client }) {
   const plan = plans.find((item) => item.status === 'active')
   const byDay = Object.groupBy(week.data, (item) => item.scheduled_on)
   const list = byDay[day] ?? []
-  const canAdd = day >= now && planFor(plans, day)
+  const canAdd = day >= now
   const done = async () => {
     await Promise.all([base.reload(), week.reload()])
     setOpen(null)
@@ -81,9 +80,8 @@ export default function ClientPlan({ id, client }) {
       ))}
       {!list.length && <p className={styles.none}>{longDay(day)}: nema treninga.</p>}
       {canAdd && (
-        <button type="button" className={`button button-purple ${styles.add}`} onClick={() => setOpen({ name: 'add' })}>+ Dodaj trening za ovaj dan</button>
+        <button type="button" className={`button button-purple ${styles.add}`} onClick={() => setOpen({ name: 'add' })}>+ Predloži trening za ovaj dan</button>
       )}
-      {!canAdd && plan && day >= now && <p className={styles.none}>Ovaj dan je van datuma plana. Produži plan da bi dodao/la trening.</p>}
 
       {open?.name === 'add' && (
         <AddWorkoutModal day={day} templates={templates} plans={plans} calls={calls} onClose={() => setOpen(null)} onSaved={done} />
@@ -101,7 +99,7 @@ export default function ClientPlan({ id, client }) {
 function DayWorkout({ card, calls, id, onMove, onDeleted }) {
   const { data, error } = useLoad(() => calls.getWorkout(card.id), card.id)
   // Klijentove treninge van plana trener samo vidi
-  const editable = ['planned', 'missed'].includes(card.status) && card.plan_id
+  const editable = isUnstarted(card) && (card.plan_id || card.by_trainer)
   const showDone = isDone(card) || card.status === 'in_progress'
   const text = (item, sets, prefix) =>
     [planText(item.exercise.measure, sets, prefix), weightText(item.exercise.measure, sets, prefix)].filter(Boolean).join(' · ') || '—'
@@ -112,7 +110,7 @@ function DayWorkout({ card, calls, id, onMove, onDeleted }) {
         <h3>{card.name}</h3>
         <span className={styles[card.status]}>{STATUSES[card.status]}</span>
       </div>
-      <p className={styles.info}>{describe(card).join(' · ')}{!card.plan_id && ' · klijentov trening van plana'}</p>
+      <p className={styles.info}>{describe(card).join(' · ')}{!card.plan_id && (card.by_trainer ? ' · van plana' : ' · klijentov trening van plana')}{card.status === 'proposed' && ' · klijent treba da ga prihvati'}</p>
       <FormError>{error}</FormError>
       {data && (
         <table className={styles.table}>

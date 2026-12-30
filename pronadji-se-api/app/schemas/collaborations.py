@@ -145,6 +145,8 @@ class ClientListItem(ClientCard):
     next_workout_on: date | None
     next_appointment_at: datetime | None
     workouts_30_days: int
+    # Koliko ih je u tih 30 dana bilo zakazano
+    planned_30_days: int
     # Prazno ako nema cilja ili ga klijent nije podelio
     progress_pct: int | None
     attention: list[Attention]

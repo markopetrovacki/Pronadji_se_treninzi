@@ -113,10 +113,14 @@ def add_shared_routes(router: APIRouter, get_access) -> None:
 
     @router.get("/workouts")
     def list_workouts(
-        first: PlanDate, last: PlanDate, access: Access, db: DbSession
+        first: PlanDate,
+        last: PlanDate,
+        access: Access,
+        db: DbSession,
+        proposed: Annotated[bool, Query(description="i predlozi koji čekaju odobrenje")] = False,
     ) -> list[WorkoutCard]:
         """Svi treninzi u periodu, na primer za jedan mesec."""
-        return service.list_workouts(db, access, first, last)
+        return service.list_workouts(db, access, first, last, proposed)
 
     @router.post("/workouts", status_code=status.HTTP_201_CREATED)
     def create_workout(data: WorkoutCreate, access: Access, db: DbSession) -> WorkoutOut:
@@ -187,6 +191,17 @@ def start_running_plan(data: RunningPlanCreate, access: OwnAccess, db: DbSession
 def delete_plan(plan_id: int, access: OwnAccess, db: DbSession) -> None:
     """Nezapočeti treninzi se brišu, a urađeni ostaju."""
     service.delete_plan(db, access, plan_id)
+
+
+@router.post("/workouts/{workout_id}/accept", status_code=status.HTTP_204_NO_CONTENT)
+def accept_workout(workout_id: int, access: OwnAccess, db: DbSession) -> None:
+    """Prihvata trening koji je predložio trener, zajedno sa terminom ako je vezan za njega."""
+    service.answer_proposal(db, access, workout_id, accept=True)
+
+
+@router.post("/workouts/{workout_id}/reject", status_code=status.HTTP_204_NO_CONTENT)
+def reject_workout(workout_id: int, access: OwnAccess, db: DbSession) -> None:
+    service.answer_proposal(db, access, workout_id, accept=False)
 
 
 @router.post("/workouts/{workout_id}/start")

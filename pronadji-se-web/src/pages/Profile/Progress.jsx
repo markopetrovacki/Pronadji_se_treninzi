@@ -9,6 +9,7 @@ import styles from './Progress.module.css'
 const DAY = 86_400_000
 const TABS = [
   ['Struk', ['waist_cm']],
+  ['Ramena', ['shoulders_cm']],
   ['Grudi', ['chest_cm']],
   ['Ruke', ['left_arm_cm', 'right_arm_cm']],
   ['Kukovi', ['hips_cm']],
@@ -26,7 +27,7 @@ const pointsOf = (measurements, field) => measurements
 const kg = (value) => `${formatNumber(value, 1)} kg`
 
 /** „Moj napredak“: masa, ciljevi i obimi kroz vreme. */
-export default function Progress({ data, onGoal, onMeasure }) {
+export default function Progress({ data, onGoal, onMeasure, viewer = false }) {
   const { measurements, goals, profile } = data
   const goal = activeGoal(goals, 'weight_kg')
   const fatGoal = activeGoal(goals, 'body_fat_pct')
@@ -63,11 +64,11 @@ export default function Progress({ data, onGoal, onMeasure }) {
           )}
           {!goal && !fatGoal && (
             <div className={styles.noGoal}>
-              <p>Postavi ciljnu masu ili procenat masti, pa ovde pratiš koliko si blizu.</p>
-              <button type="button" className="button button-coral" onClick={onGoal}>Postavi cilj</button>
+              <p>{viewer ? 'Klijent nema cilj za masu ili masti, ili ga ne deli.' : 'Postavi ciljnu masu ili procenat masti, pa ovde pratiš koliko si blizu.'}</p>
+              {!viewer && <button type="button" className="button button-coral" onClick={onGoal}>Postavi cilj</button>}
             </div>
           )}
-          {(goal || fatGoal) && <button type="button" className={styles.link} onClick={onGoal}>Izmeni cilj</button>}
+          {(goal || fatGoal) && !viewer && <button type="button" className={styles.link} onClick={onGoal}>Izmeni cilj</button>}
         </section>
       </div>
       {girths.length > 0 && <Girths girths={girths} goal={profile.goal} />}
@@ -99,7 +100,7 @@ function Weight({ points, goal, profile, onMeasure }) {
       ) : (
         <div className={styles.noGoal}>
           <p>{points.length ? 'Posle još jednog merenja ovde će se videti linija napretka. Sledeće merenje je za 1 do 3 meseca.' : 'Unesi telesnu masu da bi počeo/la da pratiš napredak.'}</p>
-          <button type="button" className="button button-outline" onClick={onMeasure}>Unesi merenje</button>
+          {onMeasure && <button type="button" className="button button-outline" onClick={onMeasure}>Unesi merenje</button>}
         </div>
       )}
     </section>
@@ -142,7 +143,7 @@ function Goal({ kicker, title, goal, unit, verb, note }) {
         <div><dt>Trenutno</dt><dd className={styles.purple}>{text(goal.current_value)}</dd></div>
         <div><dt>Cilj</dt><dd className={styles.green}>{text(goal.target_value)}</dd></div>
       </dl>
-      <p className={styles.passed}><span>{verb} {formatNumber(passed, 1)} od {text(all)}</span><strong>{percent} % puta</strong></p>
+      <p className={styles.passed}><span>{verb} {formatNumber(passed, 1)} od {text(all)}</span><strong>Ostvareno {percent} %</strong></p>
       {note && <small>{note}</small>}
     </article>
   )
