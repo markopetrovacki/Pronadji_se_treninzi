@@ -18,7 +18,7 @@ export const SPORTS = [
 export const totalUnread = (unread) => Object.values(unread).reduce((all, number) => all + number, 0)
 
 /** Dok je false, posetioci na blogu vide „Uskoro“, a administratori i autori pravi blog. Kad objave budu spremne, upiši true. */
-export const BLOG_READY = false
+export const BLOG_READY = true
 
 /** Stranice naloga: u korisničkom meniju i u traci na vrhu tih stranica. badge: broj nepročitanog */
 export const accountLinks = (unread) => [

@@ -6,9 +6,10 @@ const STATS = [
   ['42,195 km', 'zvanična dužina maratona'],
   ['150 min', 'preporučena nedeljna umerena aktivnost (SZO)'],
 ]
+// to: adresa objave, koja nastaje iz njenog naslova
 const POSTS = [
-  { label: 'Zanimljivosti', color: 'var(--violet)', image: 'maraton', title: 'Zašto je maraton baš 42,195 km?', text: 'Priča o nastanku najpoznatije trkačke dužine.' },
-  { label: 'Benefiti', color: 'var(--green)', image: 'trcanje', title: 'Za šta je trčanje dobro?', text: 'Srce, pluća, raspoloženje i san: šta trčanje radi za telo i glavu.' },
+  { label: 'Zanimljivosti', color: 'var(--violet)', image: 'maraton', to: '/blog/zasto-je-maraton-bas-42-195-km', title: 'Zašto je maraton baš 42,195 km?', text: 'Priča o nastanku najpoznatije trkačke dužine.' },
+  { label: 'Benefiti', color: 'var(--green)', image: 'trcanje', to: '/blog/za-sta-je-trcanje-dobro', title: 'Za šta je trčanje dobro?', text: 'Srce, pluća, raspoloženje i san: šta trčanje radi za telo i glavu.' },
 ]
 
 export default function Running() {
@@ -27,7 +28,7 @@ export default function Running() {
             ))}
           </ul>
           {POSTS.map((post) => (
-            <Link key={post.title} to="/sportovi/trcanje" className={styles.post}>
+            <Link key={post.title} to={post.to} className={styles.post}>
               <img src={`/slike/${post.image}.webp`} alt="" loading="lazy" />
               <div>
                 <span className="pill" style={{ background: post.color }}>{post.label}</span>
