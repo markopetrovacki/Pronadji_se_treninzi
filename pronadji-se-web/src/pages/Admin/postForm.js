@@ -42,7 +42,8 @@ export function toggleTag(text, tag) {
   return (has ? tags.filter((item) => item.toLowerCase() !== tag.toLowerCase()) : [...tags, tag]).join(', ')
 }
 
-export const isImage = (url) => /^(https:\/\/|\/slike\/)[^\s"'<>]+$/.test(url)
+// http://localhost: slike dodate dok sajt radi na tvom računaru
+export const isImage = (url) => /^(https:\/\/|\/slike\/|http:\/\/localhost:8000\/uploads\/)[^\s"'<>]+$/.test(url)
 
 export function errorsOf(form) {
   const tags = tagsOf(form.tags)
@@ -51,7 +52,7 @@ export function errorsOf(form) {
     body: !form.body.trim() && 'Upiši tekst objave.',
     category_id: !form.category_id && 'Izaberi sport.',
     tags: (tags.length > 10 && 'Najviše 10 tema.') || (tags.some((tag) => tag.length > 60) && 'Tema može da ima najviše 60 znakova.'),
-    cover_url: form.cover_url.trim() && !isImage(form.cover_url.trim()) && 'Adresa slike mora da počinje sa https:// ili /slike/.',
+    cover_url: form.cover_url.trim() && !isImage(form.cover_url.trim()) && 'Ova slika ne može da se koristi. Dodaj je ponovo.',
     day: (form.day || form.time) && (
       !form.day || !form.time ? 'Izaberi i dan i sat.'
         : new Date(`${form.day}T${form.time}`) <= new Date() && 'Izaberi vreme u budućnosti, ili obriši datum da objaviš odmah.'
@@ -116,11 +117,14 @@ export function applyTool(text, start, end, tool) {
   return { text: result, start: first, end: last }
 }
 
-// ---------- SLIKE SA SAJTA ----------
+// ---------- SLIKE ----------
+
+/** Privremen opis slike dodate u tekst. Vidi se ispod slike, pa ga autor menja. */
+export const ALT = 'Opis slike'
 
 /** Slike iz public/slike/objave. Kada tamo dodaš novu, upiši njeno ime i ovde. */
 export const SITE_IMAGES = [
   'bonton', 'cucanj', 'ishrana', 'istezanje', 'istezanje-kuca', 'kutak', 'ledja', 'mobilnost',
   'mrtvo-dizanje', 'muscle-up', 'patike', 'plank', 'polumaraton', 'san', 'sklek', 'tegovi-kuca',
   'trbusnjaci', 'trcanje-par', 'trcanje-zima',
-].map((name) => `/slike/objave/${name}.png`)
+].map((name) => `/slike/objave/${name}.webp`)

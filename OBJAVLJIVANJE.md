@@ -67,6 +67,7 @@ Ostavi ovaj terminal otvoren, treba ti u koraku 6.
 | `SMTP_PASSWORD` | lozinka za aplikacije, isto kao u tvom `.env` |
 | `EMAIL_FROM` | `Pronađi se <pronadji.se.treninzi@gmail.com>` |
 | `ADMIN_EMAIL` | `pronadji.se.treninzi@gmail.com` |
+| `CRON_SECRET` | nov ključ, napravljen istom komandom kao `SECRET_KEY`; za dnevne podsetnike |
 | `SUPABASE_URL` | `https://nesto.supabase.co` |
 | `SUPABASE_SECRET_KEY` | `sb_secret_...` |
 

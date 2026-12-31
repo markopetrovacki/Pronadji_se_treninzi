@@ -26,7 +26,7 @@ const exampleCards = (tab) =>
     to: '/blog',
     label: post.tab,
     color: SPORT_COLORS[post.slug],
-    image: `/slike/${post.image}.png`,
+    image: `/slike/${post.image}.webp`,
     author: 'Tim Pronađi se',
     minutes: 6,
   }))

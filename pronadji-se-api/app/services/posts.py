@@ -5,7 +5,7 @@ import re
 import unicodedata
 
 from fastapi import HTTPException, status
-from sqlalchemy import delete, exists, func, select, tuple_
+from sqlalchemy import delete, exists, func, or_, select, tuple_
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -20,6 +20,7 @@ from app.schemas.content import (
     PostPage,
     PostUpdate,
 )
+from app.services import images
 from app.services.notifications import full_name
 
 
@@ -67,6 +68,23 @@ def _set_tags(db: Session, post: Post, names: list[str]) -> None:
         db.add(PostTag(post_id=post.id, tag_id=tag_id))
 
 
+def uploaded_images(post: Post) -> set[str]:
+    """Slike koje su dodate za objave, a koriste se u ovoj: glavna slika i slike u tekstu."""
+    text = f"{post.cover_url or ''} {post.body or ''}"
+    start = "|".join(re.escape(f"{url}{images.POSTS}/") for url in (images.PUBLIC_URL, images.LOCAL_URL))
+    return set(re.findall(rf"(?:{start})[\w-]+\.webp", text))
+
+
+def remove_unused(db: Session, urls: set[str]) -> None:
+    """Briše slike koje više nijedna objava ne koristi. Poziva se posle čuvanja u bazi."""
+    for url in urls:
+        used = select(
+            exists().where(or_(Post.cover_url == url, Post.body.contains(url, autoescape=True)))
+        )
+        if not db.scalar(used):
+            images.remove(url)
+
+
 def save_post(
     db: Session, data: PostCreate | PostUpdate, author: User, post: Post | None = None
 ) -> Post:
@@ -75,6 +93,7 @@ def save_post(
     if "category_id" in changes and db.get(PostCategory, changes["category_id"]) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Kategorija ne postoji.")
 
+    before = uploaded_images(post) if post else set()
     if post is None:
         post = Post(author_id=author.id, slug=_free_slug(db, data.title))
         db.add(post)
@@ -93,6 +112,7 @@ def save_post(
     except IntegrityError:
         db.rollback()
         raise HTTPException(status.HTTP_409_CONFLICT, "Pokušaj ponovo, naslov je upravo zauzet.")
+    remove_unused(db, before - uploaded_images(post))
     return post
 
 

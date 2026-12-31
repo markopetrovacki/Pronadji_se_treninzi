@@ -28,7 +28,7 @@ export default function Running() {
           </ul>
           {POSTS.map((post) => (
             <Link key={post.title} to="/sportovi/trcanje" className={styles.post}>
-              <img src={`/slike/${post.image}.png`} alt="" loading="lazy" />
+              <img src={`/slike/${post.image}.webp`} alt="" loading="lazy" />
               <div>
                 <span className="pill" style={{ background: post.color }}>{post.label}</span>
                 <h3>{post.title}</h3>
@@ -38,7 +38,7 @@ export default function Running() {
           ))}
         </div>
         <div className={styles.quote}>
-          <img src="/slike/maraton-trkaci.png" alt="" loading="lazy" />
+          <img src="/slike/maraton-trkaci.webp" alt="" loading="lazy" />
           <p>Svaki maraton počinje prvim kilometrom.</p>
         </div>
       </div>

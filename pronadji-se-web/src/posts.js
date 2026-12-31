@@ -35,10 +35,10 @@ export const mainTag = (post) =>
   SPORT_TAGS[post.category.slug]?.find((tag) => post.tags.includes(tag)) ?? post.tags[0]
 
 const COVERS = {
-  teretana: '/slike/teretana.png',
-  'kod-kuce': '/slike/moj-plan.png',
-  'street-workout': '/slike/street-workout.png',
-  trcanje: '/slike/trcanje.png',
+  teretana: '/slike/teretana.webp',
+  'kod-kuce': '/slike/moj-plan.webp',
+  'street-workout': '/slike/street-workout.webp',
+  trcanje: '/slike/trcanje.webp',
 }
 /** Objava bez svoje slike dobija sliku sporta */
 export const coverOf = (post) => post.cover_url ?? COVERS[post.category.slug] ?? COVERS.teretana

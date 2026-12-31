@@ -1,5 +1,5 @@
 import { Route, Routes } from 'react-router'
-import ComingSoon from '../ComingSoon.jsx'
+import NotFound from '../NotFound.jsx'
 import Messages from '../Messages/Messages.jsx'
 import Notifications from '../Messages/Notifications.jsx'
 import ClientPage from './ClientPage.jsx'
@@ -32,7 +32,7 @@ export default function TrainerPanel() {
         <Route path="utisci" element={<PanelReviews />} />
         <Route path="profil" element={<TrainerProfile />} />
       </Route>
-      <Route path="*" element={<ComingSoon />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   )
 }

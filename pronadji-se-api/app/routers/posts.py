@@ -7,18 +7,29 @@ from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 
-from app.dependencies import CurrentEditor, CurrentUser, DbSession, OptionalUser
+from app.dependencies import CurrentEditor, CurrentUser, DbSession, OptionalUser, Upload
 from app.models import Post, PostCategory, PostStatus, PostTag, SavedPost, Tag, User
 from app.schemas.content import (
     CategoryOut,
     EditorPostOut,
+    ImageOut,
     PostCard,
     PostCreate,
     PostList,
     PostPage,
     PostUpdate,
 )
-from app.services.posts import is_public, save_post, to_cards, to_editor_out, to_post_page, with_tag
+from app.services import images, limits
+from app.services.posts import (
+    is_public,
+    remove_unused,
+    save_post,
+    to_cards,
+    to_editor_out,
+    to_post_page,
+    uploaded_images,
+    with_tag,
+)
 from app.services.search import has_word
 
 router = APIRouter(tags=["Blog"])
@@ -158,6 +169,13 @@ def create_post(data: PostCreate, user: CurrentEditor, db: DbSession) -> EditorP
     return to_editor_out(db, save_post(db, data, user))
 
 
+@editor.post("/images", status_code=status.HTTP_201_CREATED)
+def add_post_image(user: CurrentEditor, data: Upload, db: DbSession) -> ImageOut:
+    """Telo zahteva je sama slika. Vraća adresu, koja se upisuje u objavu."""
+    limits.require(db, "post-image", str(user.id), limit=60, minutes=60)
+    return ImageOut(url=images.save(data, images.POSTS))
+
+
 @editor.get("/{post_id}")
 def get_post(post_id: int, user: CurrentEditor, db: DbSession) -> EditorPostOut:
     return to_editor_out(db, get_editable(db, user, post_id))
@@ -172,5 +190,8 @@ def update_post(
 
 @editor.delete("/{post_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_post(post_id: int, user: CurrentEditor, db: DbSession) -> None:
-    db.delete(get_editable(db, user, post_id))
+    post = get_editable(db, user, post_id)
+    used = uploaded_images(post)
+    db.delete(post)
     db.commit()
+    remove_unused(db, used)

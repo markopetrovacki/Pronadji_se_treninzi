@@ -61,6 +61,9 @@ if IS_PRODUCTION and not SMTP_HOST:
     # Inače bi linkovi za novu lozinku završili u logovima servera
     raise RuntimeError("Na pravom sajtu mora biti podešen SMTP_HOST")
 
+# Ovim ključem se Vercel predstavlja kada jednom dnevno pokrene podsetnike (app/routers/cron.py)
+CRON_SECRET = os.getenv("CRON_SECRET", "").strip()
+
 # Na ovu adresu stižu obaveštenja o novim parkovima, utiscima i pitanjima
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "")
 

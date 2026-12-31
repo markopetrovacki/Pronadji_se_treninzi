@@ -35,4 +35,4 @@ export default function LegalPage({ title, intro, sections }) {
 const UPDATED = '30.12.2026.'
 
 /** Ime i prezime (ili firma) i adresa onoga ko vodi sajt. Dok je prazno, stranice upućuju na „O nama“. */
-export const OWNER = ''
+export const OWNER = 'Marko Petrovački'

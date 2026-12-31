@@ -84,7 +84,7 @@ export default function StreetWorkout() {
 
       <Block title="Kako izgleda dobar park" text="Osam stvari po kojima prepoznaješ park u kom se dobro trenira.">
         <div className={styles.photo}>
-          <img src="/slike/parkovi/usce.png" alt="Park sa spravama za vežbanje" loading="lazy" />
+          <img src="/slike/parkovi/usce.webp" alt="Park sa spravama za vežbanje" loading="lazy" />
           {GOOD_PARK.map((item, index) => (
             <span key={item.title} aria-hidden="true" style={{ left: `${item.left}%`, top: `${item.top}%` }}>{index + 1}</span>
           ))}

@@ -52,14 +52,14 @@ export default function HomeTraining() {
   return (
     <>
       <title>Treninzi kod kuće | Pronađi se</title>
-      <IndoorHero page="Treninzi kod kuće" badge="Edukacija · Kod kuće 101" text="Dnevna soba, terasa ili hodnik – za dobar trening ti treba samo malo prostora i volje.">
+      <IndoorHero page="Treninzi kod kuće" badge="Edukacija" text="Dnevna soba, terasa ili hodnik – za dobar trening ti treba samo malo prostora i volje.">
         <span>Ostani u <mark>formi</mark></span> i kada ti se ne ide nigde
       </IndoorHero>
-      <Block id="osnove" title="Kod kuće 101" text="Četiri koraka do treninga koji ti odgovara – u tvom prostoru i tvojim tempom.">
+      <Block id="osnove" title="Kod kuće" text="Četiri koraka do treninga koji ti odgovara – u tvom prostoru i tvojim tempom.">
         <ol className={styles.steps}>
           {STEPS.map((step, index) => (
             <li key={step.title}>
-              <img src={`/slike/objave/${step.image}.png`} alt="" loading="lazy" />
+              <img src={`/slike/objave/${step.image}.webp`} alt="" loading="lazy" />
               <span className={styles.number} aria-hidden="true"><i>{`0${index + 1}`}</i></span>
               <div>
                 <p className={styles.label}>{`Korak 0${index + 1}`}</p>

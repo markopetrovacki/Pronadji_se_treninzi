@@ -15,7 +15,7 @@ export const VIDEOS = [
     title: 'Kako funkcioniše Pronađi se',
     video: '',
     duration: '',
-    poster: '/slike/moj-plan.png',
+    poster: '/slike/moj-plan.webp',
     chapters: [
       ['0:00', 'Pravljenje naloga'],
       ['0:40', 'Lični podaci'],
@@ -31,7 +31,7 @@ export const VIDEOS = [
     title: 'Napravi svoj plan treninga',
     video: '',
     duration: '',
-    poster: '/slike/teretana.png',
+    poster: '/slike/teretana.webp',
     chapters: [
       ['0:00', 'Gotov plan ili svoj plan'],
       ['0:45', 'Vežbe, serije i ponavljanja'],
@@ -43,7 +43,7 @@ export const VIDEOS = [
     title: 'Upiši trening i prati napredak',
     video: '',
     duration: '',
-    poster: '/slike/zagrevanje.png',
+    poster: '/slike/zagrevanje.webp',
     chapters: [
       ['0:00', 'Otvaranje današnjeg treninga'],
       ['0:30', 'Upis serija i kilograma'],
@@ -55,7 +55,7 @@ export const VIDEOS = [
     title: 'Rad sa ličnim trenerom',
     video: '',
     duration: '',
-    poster: '/slike/street-benefiti.png',
+    poster: '/slike/street-benefiti.webp',
     chapters: [
       ['0:00', 'Izbor trenera'],
       ['0:40', 'Slanje zahteva'],

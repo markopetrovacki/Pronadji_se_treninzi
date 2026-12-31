@@ -31,7 +31,7 @@ export default function Hero() {
             <div
               key={section.to}
               className={styles.image}
-              style={{ backgroundImage: `url(/slike/${section.image}.png)` }}
+              style={{ backgroundImage: `url(/slike/${section.image}.webp)` }}
             >
               <div>
                 <i style={{ background: section.color }} />
@@ -41,7 +41,7 @@ export default function Hero() {
             </div>
           ))}
         </div>
-        <img className={styles.phoneImage} src="/slike/trcanje.png" alt="" />
+        <img className={styles.phoneImage} src="/slike/trcanje.webp" alt="" />
       </div>
 
       <ul className={`container ${styles.tiles}`}>

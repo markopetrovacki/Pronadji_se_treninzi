@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router'
 import { api } from '../api.js'
 import { useAuth } from '../auth.jsx'
+import { usePhone } from '../usePhone.js'
 import styles from './FeedbackForm.module.css'
 import Icon from './Icon.jsx'
 
@@ -13,11 +15,22 @@ const TOPICS = [
   'Ostalo',
 ]
 
-/** Forma „Podeli svoje mišljenje“. Poruka stiže u admin deo i na email tima. */
+/**
+ * Forma „Podeli svoje mišljenje“. Poruka stiže u admin deo i na email tima.
+ * Na telefonu je skupljena i otvara se na dodir, ili linkom ka #podeli-misljenje.
+ */
 export default function FeedbackForm() {
   const { user } = useAuth()
   const [state, setState] = useState('idle') // idle | sending | sent
   const [error, setError] = useState('')
+  const phone = usePhone()
+  const { hash, key } = useLocation()
+  const [open, setOpen] = useState(false)
+
+  // key: isti link može da se klikne i drugi put
+  useEffect(() => {
+    if (hash === '#podeli-misljenje') setOpen(true)
+  }, [hash, key])
 
   const submit = async (event) => {
     event.preventDefault()
@@ -48,9 +61,16 @@ export default function FeedbackForm() {
 
   return (
     // key: kada saznamo ko je prijavljen, polja se popune njegovim podacima
-    <form id="podeli-misljenje" className={styles.form} onSubmit={submit} key={user?.id ?? 'gost'}>
+    <form id="podeli-misljenje" className={`${styles.form} ${phone && !open ? styles.closed : ''}`} onSubmit={submit} key={user?.id ?? 'gost'}>
       <div>
-        <h2>Podeli svoje mišljenje</h2>
+        <h2>
+          {phone ? (
+            <button type="button" className={styles.toggle} aria-expanded={open} onClick={() => setOpen(!open)}>
+              Podeli svoje mišljenje
+              <Icon name="strelica-ljubicasta" size={20} />
+            </button>
+          ) : 'Podeli svoje mišljenje'}
+        </h2>
         <p className={styles.intro}>
           Imaš predlog, ideju za unapređenje ili želiš da vidiš neku novu funkcionalnost? Pošalji
           nam svoje mišljenje. Svaka sugestija nam pomaže da unapredimo platformu.

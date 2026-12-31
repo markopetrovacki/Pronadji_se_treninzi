@@ -31,7 +31,7 @@ export default function StreetWorkout() {
         </div>
         {CARDS.map((card) => (
           <Link key={card.label} to="/sportovi/street-workout" className={styles.card}>
-            <img src={`/slike/${card.image}.png`} alt="" loading="lazy" />
+            <img src={`/slike/${card.image}.webp`} alt="" loading="lazy" />
             <span className="pill" style={{ background: card.color }}>{card.label}</span>
             <div>
               <small>Tim Pronađi se · 4 min čitanja</small>

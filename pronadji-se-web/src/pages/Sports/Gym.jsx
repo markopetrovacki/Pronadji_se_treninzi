@@ -52,16 +52,16 @@ export default function Gym() {
   return (
     <>
       <title>Treninzi u teretani | Pronađi se</title>
-      <IndoorHero page="Treninzi u teretani" badge="Edukacija · Teretana 101" text="Kratak vodič za sve koji ulaze u svet treninga – bez stresa, bez predrasuda.">
+      <IndoorHero page="Treninzi u teretani" badge="Edukacija" text="Kratak vodič za sve koji ulaze u svet treninga – bez stresa, bez predrasuda.">
         <mark>Ego</mark> ostavi na ulaznim vratima teretane
       </IndoorHero>
-      <Block id="osnove" title="Teretana 101" text="Četiri kratke priče za lakši početak. Pročitaj ih za pet minuta.">
+      <Block id="osnove" title="Teretana" text="Četiri kratke priče za lakši početak. Pročitaj ih za pet minuta.">
         <ol className={styles.stories}>
           {STORIES.map((story, index) => (
             <li key={story.title}>
-              <img src={`/slike/${story.image}.png`} alt="" loading="lazy" />
+              <img src={`/slike/${story.image}.webp`} alt="" loading="lazy" />
               <div>
-                <p className={styles.number}><span>{`0${index + 1}`}</span>Teretana 101</p>
+                <p className={styles.number}><span>{`0${index + 1}`}</span></p>
                 <h3>{story.title}</h3>
                 <p>{story.text}</p>
                 <More about={story.title} items={story.more} outlined />

@@ -1,6 +1,6 @@
 import { Route, Routes } from 'react-router'
 import { useAuth } from '../../auth.jsx'
-import ComingSoon from '../ComingSoon.jsx'
+import NotFound from '../NotFound.jsx'
 import AdminPanel, { NoAccess } from './AdminPanel.jsx'
 import Certificates from './Certificates.jsx'
 import FeedbackList from './FeedbackList.jsx'
@@ -35,7 +35,7 @@ export default function Admin() {
           </>
         ) : <Route path="*" element={<NoAccess writer />} />}
       </Route>
-      <Route path="*" element={<ComingSoon />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   )
 }

@@ -1,6 +1,6 @@
 """Slike koje korisnici dodaju: provera, smanjivanje i čuvanje.
 
-Na pravom sajtu su u Supabase Storage-u, u folderima profili i parkovi, a na tvom računaru u folderu
+Na pravom sajtu su u Supabase Storage-u, u folderima profili, parkovi i objave, a na tvom računaru u folderu
 uploads. U bazi je samo adresa slike.
 """
 
@@ -19,6 +19,7 @@ logger = logging.getLogger("uvicorn.error")
 
 PROFILES = "profili"
 PARKS = "parkovi"
+POSTS = "objave"
 
 LOCAL_FOLDER = Path(__file__).resolve().parents[2] / "uploads"
 LOCAL_URL = "http://localhost:8000/uploads/"

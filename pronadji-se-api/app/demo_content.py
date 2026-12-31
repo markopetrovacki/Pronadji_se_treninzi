@@ -52,7 +52,7 @@ progresivnog opterećenja. Ali ključna reč je „malo“: dodaj jedno ili dva 
 > Vodi dnevnik treninga. Kada zapišeš kilažu, ponavljanja i osećaj posle svake serije, tačno \
 vidiš kada si spreman za sledeći korak – i ne nagađaš.
 
-![Kontrolisano spuštanje i stabilan trup važniji su od broja tegova na šipki.](/slike/objave/mrtvo-dizanje.png)
+![Kontrolisano spuštanje i stabilan trup važniji su od broja tegova na šipki.](/slike/objave/mrtvo-dizanje.webp)
 
 ## Zaključak
 
@@ -88,7 +88,7 @@ puta.
 > Postavi tajmer na telefonu i ostavi ga na vidnom mestu. Kada ne moraš da brojiš sekunde, lakše se \
 fokusiraš na pravilno izvođenje i disanje.
 
-![Za ceo trening dovoljna je prostirka i oko dva kvadratna metra slobodnog prostora.](/slike/objave/trbusnjaci.png)
+![Za ceo trening dovoljna je prostirka i oko dva kvadratna metra slobodnog prostora.](/slike/objave/trbusnjaci.webp)
 
 ## Zaključak
 
@@ -194,7 +194,7 @@ def add_posts(db, author_ids: list[int]) -> str:
 
 
 def _image(folder: str, name: str) -> str:
-    path = f"/slike/{folder}/{name}.png"
+    path = f"/slike/{folder}/{name}.webp"
     return path.replace(f"/{folder}/../", "/")
 
 

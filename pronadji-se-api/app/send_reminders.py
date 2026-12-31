@@ -1,6 +1,7 @@
-"""Podsetnik za novo merenje. Pokreće se jednom dnevno: python -m app.send_reminders
+"""Podsetnik za novo merenje, 90 dana posle poslednjeg.
 
-Šalje se korisniku čije je poslednje merenje bilo pre tačno 90 dana.
+Na pravom sajtu ga jednom dnevno pokreće Vercel (vercel.json > crons), preko app/routers/cron.py.
+Na tvom računaru: python -m app.send_reminders
 """
 
 from datetime import timedelta
@@ -10,21 +11,25 @@ from sqlalchemy import exists, func, select
 from app.config import FRONTEND_URL
 from app.database import SessionLocal
 from app.models import BodyMeasurement, Consent, ConsentType, NotificationSettings, User
+from app.services import limits
 from app.services.emails import send_email
 from app.services.plans import today
 
 REMINDER_DAYS = 90
+# Ako slanje jednog dana ne uspe, podsetnik može da stigne i narednih dana
+LATEST_DAYS = REMINDER_DAYS + 6
 
 
-def main() -> None:
+def send_reminders() -> int:
+    """Vraća broj poslatih podsetnika. Isti korisnik ga dobija jednom, i ako se pokrene više puta."""
     with SessionLocal() as db:
         last_day = (
             select(func.max(BodyMeasurement.measured_on))
             .where(BodyMeasurement.user_id == User.id)
             .scalar_subquery()
         )
-        addresses = db.scalars(
-            select(User.email)
+        users = db.execute(
+            select(User.id, User.email)
             .join(NotificationSettings, NotificationSettings.user_id == User.id)
             .where(
                 User.is_active,
@@ -35,9 +40,16 @@ def main() -> None:
                     Consent.type == ConsentType.body_data,
                     Consent.withdrawn_at.is_(None),
                 ),
-                last_day == today() - timedelta(days=REMINDER_DAYS),
+                last_day.between(
+                    today() - timedelta(days=LATEST_DAYS), today() - timedelta(days=REMINDER_DAYS)
+                ),
             )
         ).all()
+        addresses = [
+            email
+            for user_id, email in users
+            if limits.allow(db, "reminder", str(user_id), limit=1, minutes=30 * 24 * 60)
+        ]
     for address in addresses:
         send_email(
             address,
@@ -46,8 +58,8 @@ def main() -> None:
             f"{FRONTEND_URL}/moj-profil\n\n"
             "Podsetnik možeš da isključiš u podešavanjima.\n\nPronađi se",
         )
-    print(f"Poslato podsetnika: {len(addresses)}")
+    return len(addresses)
 
 
 if __name__ == "__main__":
-    main()
+    print(f"Poslato podsetnika: {send_reminders()}")

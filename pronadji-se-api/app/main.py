@@ -17,6 +17,7 @@ from app.routers import (
     appointments,
     auth,
     collaborations,
+    cron,
     exercises,
     goals,
     google,
@@ -124,6 +125,7 @@ app.include_router(parks.router)
 app.include_router(support.router)
 app.include_router(admin.router)
 app.include_router(admin_content.router)
+app.include_router(cron.router)
 
 # Slike sa tvog računara. Na pravom sajtu su u Supabase Storage-u.
 if not IS_PRODUCTION:

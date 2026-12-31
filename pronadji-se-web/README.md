@@ -36,9 +36,12 @@ Backend mora da radi na http://localhost:8000.
 - `src/navigation.js`: linkovi u meniju i footeru
 - `src/index.css`: boje i dugmad
 
-Zvanični Google znak za dugme preuzmi sa https://developers.google.com/identity/branding-guidelines
-("Download Pre-Approved Brand Icons") i sačuvaj SVG sa samim znakom kao `public/ikone/google.svg`.
-Dok ga nema, dugme radi i prikazuje samo tekst.
+Google znak za dugme je `public/ikone/google.svg`. Pravila za njega su na
+https://developers.google.com/identity/branding-guidelines.
+
+Sajt prikazuje `.webp` slike, jer su mnogo manje. PNG fajlovi ostaju zbog objava koje ih već koriste.
+`npm run slike` preuzima samo PNG, pa novu sliku iz dizajna prvo sačuvaj i kao `.webp`.
+Slika koja se vidi kada se link podeli je `public/slike/deljenje.jpg`, a tekst uz nju je u `index.html`.
 
 ## Moj plan
 
@@ -118,8 +121,8 @@ Sve je u `src/pages/Admin` i učitava se tek kada se otvori `/admin`. Pristup da
 | `/admin/pitanja/:id` | pitanja korisnika i odgovori tima |
 | `/admin/predlozi` | poruke iz forme „Podeli svoje mišljenje“ |
 
-Slike za objave: adresa sa interneta (`https://...`) ili slika iz `public/slike/objave`. Kada tamo dodaš
-novu sliku, upiši njeno ime i u listu `SITE_IMAGES` u `src/pages/Admin/postForm.js`.
+Slike za objave (glavna i u tekstu) dodaju se dugmetom „Dodaj sliku“ i čuvaju se u folderu `objave` u
+Supabase Storage-u. Glavna može da bude i slika iz `public/slike/objave`. Kada tamo dodaš novu `.webp` sliku, upiši njeno ime i u listu `SITE_IMAGES` u `src/pages/Admin/postForm.js`.
 
 ## Slike i zatvaranje naloga
 
@@ -159,7 +162,7 @@ Tekst je u Markdown formatu. HTML se ne izvršava.
 | `1. **Naslov** tekst` | numerisana pravila |
 | `> Rečenica` | istaknuta rečenica |
 | `> **Savet trenera**`, prazan red `>`, pa `> tekst` | okvir sa savetom |
-| `![Opis](https://...)` | slika sa opisom ispod |
+| `![Opis](adresa)` | slika sa opisom ispod; upisuje je dugme „Dodaj sliku“ |
 | `[tekst](/treneri)` | link; adrese van sajta otvaraju novi tab |
 
 Teme su tagovi objave. Dugmad na stranicama sportova (Tehnika, Ishrana, Trke...) prikazuju objave sa

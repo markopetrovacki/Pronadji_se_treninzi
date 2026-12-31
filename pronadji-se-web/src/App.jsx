@@ -1,10 +1,11 @@
 import { Suspense, lazy, useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation, useMatch, useParams } from 'react-router'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Footer from './components/Footer.jsx'
 import Header from './components/Header.jsx'
 import RequireUser from './components/RequireUser.jsx'
 import BlogGate from './pages/Blog/BlogGate.jsx'
-import ComingSoon from './pages/ComingSoon.jsx'
+import NotFound from './pages/NotFound.jsx'
 import ConfirmEmail from './pages/Auth/ConfirmEmail.jsx'
 import ForgotPassword from './pages/Auth/ForgotPassword.jsx'
 import GoogleReturn from './pages/Auth/GoogleReturn.jsx'
@@ -89,6 +90,7 @@ function OldTrainings() {
 
 export default function App() {
   const phone = usePhone()
+  const { pathname } = useLocation()
   // Na telefonu evidencija treninga i razgovor imaju svoju traku na vrhu, bez menija i footera
   const workout = useMatch('/moj-plan/trening/:id')
   const chat = useMatch('/poruke/:id')
@@ -101,6 +103,7 @@ export default function App() {
       <GoogleReturn />
       {!fullScreen && <Header />}
       <main>
+        <ErrorBoundary page={pathname}>
         <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/" element={<Home />} />
@@ -146,9 +149,10 @@ export default function App() {
             <Route path="/politika-privatnosti" element={<Privacy />} />
             <Route path="/uslovi-koriscenja" element={<Terms />} />
             {/* Nove stranice dodajemo iznad ovog reda */}
-            <Route path="*" element={<ComingSoon />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
+        </ErrorBoundary>
       </main>
       {!fullScreen && <Footer />}
     </>

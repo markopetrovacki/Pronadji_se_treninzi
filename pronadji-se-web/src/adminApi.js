@@ -18,6 +18,8 @@ export const getEditorPost = (id) => nullIfMissing(api(`/editor/posts/${id}`))
 export const createPost = (data) => post('/editor/posts', data)
 /** Šalju se samo polja koja se menjaju. */
 export const updatePost = (id, changes) => patch(`/editor/posts/${id}`, changes)
+/** Šalje sliku za objavu i vraća { url }. */
+export const addPostImage = (image) => post('/editor/posts/images', image)
 export const deletePost = (id) => remove(`/editor/posts/${id}`)
 export const setFeatured = (id, featured) => patch(`/admin/posts/${id}/featured`, { is_featured: featured })
 

@@ -41,7 +41,14 @@
 .success { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--green); }
 .again { padding: 10px 20px; border: 1.5px solid var(--coral); border-radius: 22px; color: var(--coral); font-size: 15px; font-weight: 500; }
 
+/* Samo na telefonu: naslov otvara i zatvara formu, a upisan tekst ostaje */
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; color: inherit; font: inherit; text-align: left; }
+.toggle img { flex: none; transition: transform 0.2s; }
+.toggle[aria-expanded='true'] img { transform: rotate(180deg); }
+
 @media (max-width: 767px) {
+  .form.closed { padding-block: 12px; }
+  .closed > :not(:first-child), .closed .intro { display: none; }
   .form { padding: 24px 20px; }
   /* Ispod 16px iPhone sam zumira stranicu kada klikneš u polje */
   .form input, .form select, .form textarea { font-size: 16px; }

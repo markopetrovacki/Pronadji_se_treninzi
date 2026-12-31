@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import { createPost, getEditorPost, updatePost } from '../../adminApi.js'
+import { addPostImage, createPost, getEditorPost, updatePost } from '../../adminApi.js'
 import { api } from '../../api.js'
 import { FormError, SelectField, TextArea, TextField } from '../../components/form/fields.jsx'
+import ImageButton from '../../components/ImageButton.jsx'
 import { today } from '../../dates.js'
 import { SPORT_NAMES, SPORT_TAGS, coverOf } from '../../posts.js'
 import { useLoad } from '../../useLoad.js'
@@ -11,7 +12,7 @@ import Loading from '../Profile/Loading.jsx'
 import panel from '../TrainerPanel/Panel.module.css'
 import { Page } from './AdminPanel.jsx'
 import {
-  SITE_IMAGES, TOOLS, applyTool, contentOf, errorsOf, formOf, isImage, momentOf, stateLabel, stateOf,
+  ALT, SITE_IMAGES, TOOLS, applyTool, contentOf, errorsOf, formOf, isImage, momentOf, stateLabel, stateOf,
   tagsOf, toggleTag,
 } from './postForm.js'
 import styles from './Admin.module.css'
@@ -47,6 +48,7 @@ function Editor({ id, first, categories }) {
   const [notice, setNotice] = useState(arrived?.notice ?? (unsaved.has(id) ? 'Vraćen je tekst koji nije bio sačuvan.' : ''))
   const [busy, setBusy] = useState(false)
   const [preview, setPreview] = useState(false)
+  const [coverError, setCoverError] = useState('')
   const formElement = useRef(null)
 
   const changed = JSON.stringify(form) !== JSON.stringify(formOf(post))
@@ -189,12 +191,19 @@ function Editor({ id, first, categories }) {
           <section className={panel.card}>
             <h2>Glavna slika</h2>
             <img src={cover} alt="Izabrana slika" className={styles.cover} />
-            <TextField label="Adresa slike" maxLength={500} placeholder="https://..." help="Bez adrese se koristi slika sporta." {...field('cover_url')} />
+            <div className={styles.coverActions}>
+              <ImageButton className="button button-outline button-small" onError={setCoverError} onImage={async (image) => set('cover_url', (await addPostImage(image)).url)}>
+                {form.cover_url ? 'Promeni sliku' : 'Dodaj sliku'}
+              </ImageButton>
+              {form.cover_url && <button type="button" className={panel.link} onClick={() => set('cover_url', '')}>Ukloni</button>}
+            </div>
+            <FormError>{coverError || errors.cover_url}</FormError>
+            <p className={styles.muted}>JPG, PNG ili WebP sa računara ili telefona. Bez svoje slike objava dobija sliku sporta.</p>
             <details className={styles.gallery}>
               <summary>Izaberi sliku sa sajta</summary>
               <div>
                 {SITE_IMAGES.map((url) => (
-                  <button key={url} type="button" aria-label={`Slika ${url.split('/').pop().replace('.png', '')}`} aria-pressed={form.cover_url === url} onClick={() => set('cover_url', url)}>
+                  <button key={url} type="button" aria-label={`Slika ${url.split('/').pop().replace('.webp', '')}`} aria-pressed={form.cover_url === url} onClick={() => set('cover_url', url)}>
                     <img src={url} alt="" loading="lazy" />
                   </button>
                 ))}
@@ -211,6 +220,10 @@ function Editor({ id, first, categories }) {
 function Text({ value, error, onChange }) {
   const box = useRef(null)
   const selection = useRef(null)
+  const [imageError, setImageError] = useState('')
+  // Dok se slika šalje, autor može da nastavi da piše, pa je potreban poslednji tekst
+  const latest = useRef(value)
+  latest.current = value
   // Posle umetanja oznake kursor ostaje na umetnutom tekstu
   useEffect(() => {
     if (!selection.current) return
@@ -226,14 +239,26 @@ function Text({ value, error, onChange }) {
     selection.current = [start, end]
     onChange(text)
   }
+  /** Ubacuje sliku na mesto kursora i označava njen opis, da odmah može da se napiše */
+  const addImage = async (image) => {
+    const { url } = await addPostImage(image)
+    const area = box.current?.querySelector('textarea')
+    if (!area) return // u međuvremenu je otvoren „Pregled“
+    const { text, start } = applyTool(latest.current, area.selectionStart, area.selectionEnd, { insert: `![${ALT}](${url})` })
+    const from = text.lastIndexOf(`![${ALT}](${url})`, start) + 2
+    selection.current = [from, from + ALT.length]
+    onChange(text)
+  }
   const words = value.trim() ? value.trim().split(/\s+/).length : 0
   return (
     <div ref={box} className={styles.text}>
       <div className={styles.toolbar} role="toolbar" aria-label="Oznake u tekstu">
-        {[...TOOLS, { label: 'Slika', insert: '![Opis slike](https://)' }].map((tool) => (
+        {TOOLS.map((tool) => (
           <button key={tool.label} type="button" onClick={() => use(tool)}>{tool.label}</button>
         ))}
+        <ImageButton onError={setImageError} onImage={addImage}>Dodaj sliku</ImageButton>
       </div>
+      <FormError>{imageError}</FormError>
       <TextArea label="Tekst" name="body" rows={22} maxLength={100000} value={value} error={error} help={`Između pasusa ostavi prazan red. Reči: ${words}`} onChange={(event) => onChange(event.target.value)} />
     </div>
   )

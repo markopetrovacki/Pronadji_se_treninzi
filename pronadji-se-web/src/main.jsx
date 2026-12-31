@@ -10,16 +10,32 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import App from './App.jsx'
 import { AuthProvider } from './auth.jsx'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { UnreadProvider } from './unread.jsx'
+
+// Posle objavljivanja nove verzije, otvoren tab traži fajlove kojih više nema. Tada se stranica osveži,
+// ali najviše jednom u minutu, da ne bi ušla u krug ako je problem u nečem drugom.
+window.addEventListener('vite:preloadError', (event) => {
+  try {
+    if (Date.now() - Number(sessionStorage.getItem('osvezeno')) < 60_000) return
+    sessionStorage.setItem('osvezeno', Date.now())
+  } catch {
+    return
+  }
+  event.preventDefault()
+  window.location.reload()
+})
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <BrowserRouter>
-      <AuthProvider>
-        <UnreadProvider>
-          <App />
-        </UnreadProvider>
-      </AuthProvider>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <AuthProvider>
+          <UnreadProvider>
+            <App />
+          </UnreadProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </ErrorBoundary>
   </StrictMode>,
 )

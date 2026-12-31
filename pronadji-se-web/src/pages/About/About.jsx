@@ -35,7 +35,7 @@ export default function About() {
                 {VALUES.map(([title, text]) => <li key={title}><strong>{title}</strong>{text}</li>)}
               </ul>
             </div>
-            <img src="/slike/objave/polumaraton.png" alt="Grupa trkača pozdravlja pre starta trke" />
+            <img src="/slike/o-nama.webp" width={1600} height={1200} alt="Šaljiv crtež teretane u kojoj se trenira i programira: jedan diže šipku sa laptopom u krilu, drugi trči i kuca kod, a trener navija megafonom" />
           </div>
         </div>
       </section>

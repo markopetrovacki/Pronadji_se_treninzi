@@ -28,6 +28,7 @@ export default function PlanGuide() {
   const profile = user ? '/moj-profil' : '/registracija'
   return (
     <>
+      <title>Moj plan | Pronađi se</title>
       <Hero user={user} />
       <GuideSection theme="mint" title="Kako to funkcioniše" text="Četiri koraka od profila do napretka.">
         <ol className={styles.steps}>
@@ -97,7 +98,7 @@ function Hero({ user }) {
             {(!user || user.is_trainer) && <Link to={trainerPage(user)} className="button button-light">{user ? 'Trenerski panel' : 'Ja sam trener'}</Link>}
           </div>
         </div>
-        <div className={styles.picture}><img src="/slike/moj-plan.png" alt="" /></div>
+        <div className={styles.picture}><img src="/slike/moj-plan.webp" alt="" /></div>
       </div>
     </div>
   )

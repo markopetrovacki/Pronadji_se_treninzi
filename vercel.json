@@ -23,6 +23,7 @@
       "entrypoint": "app.main:app"
     }
   },
+  "crons": [{ "path": "/api/cron/podsetnici", "schedule": "0 8 * * *" }],
   "rewrites": [
     { "source": "/api/(.*)", "destination": { "service": "backend" } },
     { "source": "/(.*)", "destination": { "service": "sajt" } }

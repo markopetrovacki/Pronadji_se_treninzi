@@ -10,11 +10,14 @@ from app.models import PostStatus, ReviewStatus
 from app.schemas.auth import Email
 from app.schemas.trainers import text_field
 
-# Slika sa interneta (https://...) ili slika koja je već na sajtu (/slike/...)
+# Dodata slika ili slika sa interneta (https://...), ili slika koja je već na sajtu (/slike/...).
+# http://localhost su slike dodate dok sajt radi na tvom računaru.
 ImageUrl = Annotated[
     str,
     StringConstraints(
-        strip_whitespace=True, max_length=500, pattern=r"^(https://|/slike/)[^\s\"'<>]+$"
+        strip_whitespace=True,
+        max_length=500,
+        pattern=r"^(https://|/slike/|http://localhost:8000/uploads/)[^\s\"'<>]+$",
     ),
 ]
 
@@ -46,6 +49,10 @@ class PostCreate(BaseModel):
     published_at: AwareDatetime | None = Field(
         None, description="Datum u budućnosti zakazuje objavu. Prazno = odmah"
     )
+
+
+class ImageOut(BaseModel):
+    url: str
 
 
 class PostUpdate(PostCreate):
